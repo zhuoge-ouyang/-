@@ -22,14 +22,15 @@
     │   ├── users.py            # 本地初始化账号哈希脚本（密钥输出至外部 key 目录）
     │   ├── install.sh          # 服务器安装/更新后台服务脚本
     │   └── tryon-auth.service  # systemd 服务定义
-    └── tryon-page/             # AI 试衣工作台线上版构建与发布
-        ├── enhance.py          # 当前生效：在原件上叠加增强功能，生成 enhanced.html
+    └── tryon-page/             # AI 试衣工作台线上版源码与发布
+        ├── src/                # 独立模块化源码（base.html / features.css / retouch.js / headswap.js）
+        ├── assemble.py         # 零依赖拼装脚本：将 src/ 拼装为单文件 enhanced.html
         ├── enhanced.html       # 当前待发布页面（上传后重命名为 index.html）
         ├── samples/            # 新手示例人物与服装图
         ├── fetch-vendor.mjs    # 从 npm / HF 拉取并校验本地识别引擎与模型到 vendor/
         ├── vendor/             # 本地化识别模型与 WASM（已由 .gitignore 排除大文件，保留 MANIFEST.txt）
         ├── upload.sh           # 校验 sha256 并上传 vendor 或新版本页面到服务器
-        └── legacy/             # 旧版 12-04 服务器代理方案归档（切勿误发布）
+        └── legacy/             # 旧版补丁脚本与产物归档（build.py / enhance.py，切勿误发布）
 ```
 
 ## 日常构建与发布流程（AI 试衣工作台）
@@ -39,12 +40,12 @@
    cd deploy/tryon-page
    node fetch-vendor.mjs
    ```
-2. **重新生成线上版页面**：
+2. **重新拼装线上版页面**：
    ```bash
    cd deploy/tryon-page
-   python -I -X utf8 enhance.py
+   python -I -X utf8 assemble.py
    ```
-   产出为 `deploy/tryon-page/enhanced.html`（内置确认 Key 检测、历史照片、按账号隔离本地数据、账号菜单、国内优先识别模型、新手示例、费用估算）。
+   产出为 `deploy/tryon-page/enhanced.html`（支持换衣保头自动回擦、第 5 步软边修边画笔、换模特头与可选两步角度校准、确认 Key 检测、历史照片、按账号隔离本地数据、国内优先识别模型、新手示例与费用估算）。
 3. **上传到服务器新版本目录**（在 Git Bash 中执行，不覆盖旧版，带哈希核对）：
    ```bash
    cd deploy/tryon-page

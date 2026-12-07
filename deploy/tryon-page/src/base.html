@@ -1,0 +1,2728 @@
+<!DOCTYPE html>
+<!-- 由 deploy/tryon-page/assemble.py 从 src/ 独立源码拼装生成（支持换衣保头自动回擦、第 5 步修边画笔、换模特头与可选两步角度校准）。请改 src/ 下文件后重新运行 assemble.py。 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 试衣工作台</title>
+<style>
+/*
+VOICE  傻瓜式：每一步只做一件事，一句话说明，一个大按钮
+IDEA   像 Apple“照片”编辑：左边是向导，中间是照片，右边是自己的衣柜
+PICTURE 画布上的人物照片 + 蓝色换装区域 + 白色裁切角标
+COLOUR 系统灰底、系统蓝；深色模式同一套逻辑
+LAYOUT 顶栏五步进度；左向导 / 中画布 / 右素材库
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f5f7,#1c1c1e);--side:light-dark(rgba(250,250,252,.86),rgba(36,36,38,.86));
+--card:light-dark(#ffffff,#2c2c2e);--ink:light-dark(#1d1d1f,#f5f5f7);--ink2:light-dark(#6e6e73,#98989d);--ink3:light-dark(#aeaeb2,#636366);
+--sep:light-dark(rgba(60,60,67,.13),rgba(84,84,88,.55));--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));
+--seg:light-dark(#ffffff,#636366);--blue:light-dark(#0071e3,#0a84ff);--blue2:light-dark(rgba(0,113,227,.1),rgba(10,132,255,.18));
+--green:light-dark(#248a3d,#30d158);--red:light-dark(#d70015,#ff453a);
+--hud:light-dark(rgba(255,255,255,.8),rgba(44,44,46,.8));--shadow:0 8px 30px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+.app{display:grid;grid-template-columns:340px minmax(0,1fr) 300px;grid-template-rows:60px minmax(0,1fr);height:100vh}
+header.top{grid-column:1/-1;display:grid;grid-template-columns:340px minmax(0,1fr) 300px;align-items:center;border-bottom:1px solid var(--sep);background:var(--side);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);z-index:5}
+.brand{padding:0 20px;font-weight:700;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.brand svg{width:22px;height:22px;color:var(--blue)}
+.steps{display:flex;justify-content:center;gap:4px;list-style:none;margin:0;padding:0}
+.steps li button{border:0;background:none;display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;cursor:pointer;color:var(--ink3);font:inherit;font-size:13px;white-space:nowrap}
+.steps li button:disabled{cursor:default}
+.steps li b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--fill);color:var(--ink3);flex:none}
+.steps li.ok button{color:var(--ink2)}.steps li.ok b{background:var(--blue2);color:var(--blue)}
+.steps li.cur button{color:var(--ink);font-weight:600;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.1)}.steps li.cur b{background:var(--blue);color:#fff}
+.steps li+li::before{content:"";width:14px;height:1px;background:var(--sep);align-self:center}
+.steps li{display:flex}
+.tright{display:flex;justify-content:flex-end;gap:6px;padding:0 14px}
+.wiz{background:var(--side);border-right:1px solid var(--sep);overflow-y:auto;display:flex;flex-direction:column}
+.pane{display:flex;flex-direction:column;gap:16px;padding:26px 22px 22px;flex:1}
+.back{align-self:flex-start;margin:-12px 0 -8px -4px;font-size:14px}
+.photo-cur{display:flex;gap:12px;align-items:center;padding:12px}
+.photo-cur img{width:56px;height:74px;object-fit:cover;border-radius:8px;background:var(--fill)}
+.pane h2{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.2}
+.pane .lead{color:var(--ink2);margin:-6px 0 0;font-size:14px}
+.pane .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.card{background:var(--card);border-radius:12px;box-shadow:0 0 0 .5px var(--sep)}
+.r{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:46px;position:relative}
+.r+.r::before{content:"";position:absolute;top:0;left:14px;right:0;border-top:.5px solid var(--sep)}
+.r>span:first-child{flex:none;min-width:64px}
+.r .x{flex:1;display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.r.col{flex-direction:column;align-items:stretch}
+.v{font-variant-numeric:tabular-nums;color:var(--ink2);width:40px;text-align:right;flex:none}
+.cap{font-size:12px;color:var(--ink2);margin:0}
+.msg{font-size:13px;color:var(--ink2);display:block;background:var(--fill);border-radius:10px;padding:10px 12px}
+.msg.warn{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.msg.ok{color:var(--green);background:color-mix(in srgb,var(--green) 10%,transparent)}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+.btn{appearance:none;border:0;border-radius:9px;background:var(--fill);padding:0 14px;height:34px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:transform .1s,filter .15s}
+.btn:active{transform:scale(.97)}.btn:hover{filter:brightness(.96)}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.big{height:48px;border-radius:12px;font-size:16px;font-weight:600;width:100%}
+.btn:disabled{opacity:.38;cursor:default;transform:none}
+.btn.link{background:none;color:var(--blue);padding:0 4px;height:auto;font-weight:500}
+.btn.sm{height:28px;font-size:12px;padding:0 10px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:1px}
+select{appearance:none;border:0;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 8px center;border-radius:7px;height:30px;padding:0 26px 0 10px;cursor:pointer;max-width:100%}
+.tx,textarea{background:var(--fill);border:0;border-radius:9px;padding:8px 11px;width:100%;outline:none;font-size:14px}
+.tx:focus,textarea:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 40%,transparent)}
+textarea{resize:vertical;line-height:1.55;font-size:12.5px;min-height:160px}
+.segc{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;width:100%}
+.segc button{flex:1;border:0;background:none;border-radius:7px;height:28px;font-size:13px;cursor:pointer;white-space:nowrap;padding:0 6px;transition:background .2s}
+.segc button.on{background:var(--seg);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+input[type=range]{appearance:none;-webkit-appearance:none;flex:1;height:22px;background:none;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p,50%) 100% no-repeat,var(--fill)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--fill)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;margin-top:-8px;box-shadow:0 1px 4px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.06)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.sw{appearance:none;border:0;width:51px;height:31px;border-radius:999px;background:var(--fill);position:relative;cursor:pointer;flex:none;transition:background .25s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .25s}
+.sw[aria-checked=true]{background:#34c759}.sw[aria-checked=true]::after{transform:translateX(20px)}
+.drop{display:grid;place-items:center;text-align:center;gap:6px;border:2px dashed var(--sep);border-radius:18px;padding:34px 18px;cursor:pointer;transition:border-color .2s,background .2s;background:var(--card)}
+.drop:hover,.drop.over{border-color:var(--blue);background:var(--blue2)}
+.drop svg{width:44px;height:44px;color:var(--blue)}
+.drop b{font-size:16px}.drop small{color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:0;border-radius:999px;background:var(--fill);height:30px;padding:0 13px;font-size:13px;cursor:pointer;transition:background .2s,color .2s}
+.chip.on{background:var(--blue);color:#fff;font-weight:500}
+.prog{height:4px;border-radius:2px;background:var(--fill);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.prog.busy i{width:35%!important;animation:slide 1.2s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.live{margin:0;max-height:200px;overflow:auto;white-space:pre-wrap;font:12px/1.55 -apple-system,"PingFang SC",sans-serif;color:var(--ink);background:var(--fill);border-radius:8px;padding:8px 10px}
+.live:empty::before{content:"等待 AI 开始写…";color:var(--ink3)}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:12px;color:var(--ink2);max-height:180px;overflow:auto}
+.log li{display:flex;gap:8px}.log time{color:var(--ink3);font-variant-numeric:tabular-nums;flex:none}
+.log li.warn{color:var(--red)}.log li.ok{color:var(--green)}
+.stages{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.stages li{display:flex;align-items:center;gap:10px;color:var(--ink3);font-size:14px}
+.stages li i{width:20px;height:20px;border-radius:50%;border:2px solid var(--sep);flex:none;display:grid;place-items:center;font-style:normal;font-size:11px}
+.stages li.doing{color:var(--ink);font-weight:600}.stages li.doing i{border-color:var(--blue);border-top-color:transparent;animation:spin 1s linear infinite}
+.stages li.done{color:var(--ink2)}.stages li.done i{background:var(--green);border-color:var(--green);color:#fff}
+.stages li.done i::after{content:"✓"}
+.stages li.fail{color:var(--red);font-weight:600}.stages li.fail i{border-color:var(--red);color:var(--red)}.stages li.fail i::after{content:"✕"}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.pair figure{margin:0;text-align:center}
+.pair img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:var(--fill);display:block}
+.pair figcaption{font-size:12px;color:var(--ink2);margin-top:4px}
+.pair .plus{color:var(--ink3);font-size:20px}
+.gens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gen{border:0;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:var(--fill);position:relative;box-shadow:0 0 0 2px transparent;transition:box-shadow .2s}
+.gen img{width:100%;display:block}
+.gen.on{box-shadow:0 0 0 3px var(--blue)}
+.gen.on::after{content:"✓";position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;display:grid;place-items:center}
+details.adv{border-radius:12px}
+details.adv>summary{list-style:none;cursor:pointer;color:var(--blue);font-size:13px;padding:4px 0}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv[open]>summary{margin-bottom:8px}
+.sel-cloth{display:flex;gap:12px;align-items:center;padding:12px}
+.sel-cloth img{width:64px;height:84px;object-fit:cover;border-radius:8px;background:var(--fill)}
+.sel-cloth b{display:block;font-size:15px}
+.thumbs{display:flex;gap:6px;padding:0 12px 12px}
+.thumbs img{width:52px;height:52px;object-fit:cover;border-radius:7px;background:var(--fill)}
+.stage{position:relative;display:grid;grid-template-rows:minmax(0,1fr);min-width:0;background:var(--bg)}
+#wrap{position:relative;overflow:hidden;touch-action:none}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vtabs{position:absolute;left:14px;top:12px;z-index:2;width:auto}
+.vtabs button{padding:0 12px;flex:none}
+.vbtns{position:absolute;right:14px;top:12px;z-index:2;display:flex;gap:6px}
+.ibtn{border:0;background:var(--hud);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:9px;height:32px;min-width:32px;padding:0 10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ibtn:hover{filter:brightness(.97)}
+.ibtn.on{background:var(--blue);color:#fff}
+.ibtn svg{width:18px;height:18px;flex:none}
+.hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--ink3);pointer-events:none;padding:24px;font-size:15px}
+.hint svg{width:64px;height:64px;display:block;margin:0 auto 10px;opacity:.6}
+.hud{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:5px;border-radius:14px;background:var(--hud);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);box-shadow:var(--shadow);max-width:calc(100% - 24px)}
+.hud .ibtn{background:none;box-shadow:none;height:36px;white-space:nowrap}
+.hud .ibtn.on{background:var(--blue)}
+.hud .sep{width:1px;height:22px;background:var(--sep);margin:0 5px}
+.hud .size{display:flex;align-items:center;gap:6px;padding:0 6px;width:150px}
+.hud .size .v{width:26px}
+.toast{position:absolute;left:50%;bottom:76px;transform:translate(-50%,8px);background:var(--hud);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:var(--shadow);border-radius:12px;padding:9px 16px;font-size:13px;max-width:min(560px,calc(100% - 40px));opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:3;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{color:var(--red)}
+.lib{background:var(--side);border-left:1px solid var(--sep);display:flex;flex-direction:column;min-height:0}
+.libhead{display:flex;align-items:center;gap:8px;padding:18px 16px 10px}
+.libhead h3{margin:0;font-size:17px;flex:1}
+.libdrop{margin:0 16px 10px;border:1.5px dashed var(--sep);border-radius:12px;padding:12px;text-align:center;font-size:12px;color:var(--ink2);cursor:pointer;transition:background .2s,border-color .2s}
+.libdrop:hover,.libdrop.over{background:var(--blue2);border-color:var(--blue);color:var(--blue)}
+.libdrop b{display:block;font-size:13px;color:var(--ink)}
+.liblist{overflow-y:auto;padding:0 16px 24px;display:grid;gap:10px;align-content:start}
+.item{background:var(--card);border-radius:12px;box-shadow:0 0 0 .5px var(--sep);overflow:hidden;transition:box-shadow .2s}
+.item.on{box-shadow:0 0 0 2.5px var(--blue)}
+.item.drop{box-shadow:0 0 0 2.5px var(--green);background:color-mix(in srgb,var(--green) 8%,var(--card))}
+.item .head{display:flex;gap:10px;align-items:center;padding:8px;cursor:pointer;border:0;background:none;width:100%;text-align:left}
+.item .head img,.item .head .ph{width:48px;height:62px;object-fit:cover;border-radius:7px;background:var(--fill);flex:none}
+.item .head b{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .head small{color:var(--ink2);font-size:11.5px}
+.item .head .ck{margin-left:auto;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--sep);flex:none;display:grid;place-items:center;font-size:12px;color:#fff}
+.item.on .head .ck{background:var(--blue);border-color:var(--blue)}
+.item.on .head .ck::after{content:"✓"}
+.item .body{padding:0 8px 10px;display:grid;gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tile{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:var(--fill)}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .role{position:absolute;left:3px;bottom:3px;right:3px;border:0;border-radius:6px;font-size:10.5px;height:20px;cursor:pointer;background:rgba(255,255,255,.9);color:#1d1d1f;font-weight:600}
+.tile .del{position:absolute;right:3px;top:3px;width:20px;height:20px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;font-size:13px;line-height:1;display:grid;place-items:center;opacity:0;transition:opacity .15s}
+.tile:hover .del,.tile:focus-within .del{opacity:1}
+.tile.add{border:1.5px dashed var(--sep);background:none;color:var(--blue);cursor:pointer;display:grid;place-items:center;font-size:22px}
+.item .row2{display:flex;gap:6px;align-items:center}
+.item .row2 .tx{height:30px;padding:4px 9px;font-size:13px}
+.empty-lib{color:var(--ink2);font-size:13px;text-align:center;padding:20px 8px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.3);display:grid;place-items:center;z-index:20;padding:20px}
+.sheet{background:var(--bg);border-radius:16px;box-shadow:var(--shadow);width:min(560px,100%);max-height:calc(100vh - 40px);overflow-y:auto;padding:20px}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.sheet h4{margin:18px 0 6px 4px;font-size:12px;color:var(--ink2);font-weight:600}
+.sheet .close{float:right}
+#libToggle{display:none}
+.libhead .btn.on{background:var(--blue);color:#fff}
+.lib.multi .item .head .ck{border-color:var(--ink3)}
+.lib.multi .item.pick .head .ck{background:var(--blue);border-color:var(--blue)}
+.lib.multi .item.pick .head .ck::after{content:"✓"}
+.lib.multi .item.on:not(.pick){box-shadow:0 0 0 .5px var(--sep)}
+.lib.multi .item.on:not(.pick) .head .ck{background:none}
+.lib.multi .item.on:not(.pick) .head .ck::after{content:""}
+.batchbar{margin-top:auto;padding:12px 16px;border-top:1px solid var(--sep);background:var(--side);display:grid;gap:8px}
+.batchbar .row{display:flex;align-items:center;gap:8px;font-size:13px}
+.kind{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+.kind select{height:28px;font-size:12px;flex:1}
+.queue{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.queue li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:8px;box-shadow:0 0 0 .5px var(--sep)}
+.queue img{width:44px;height:58px;object-fit:cover;border-radius:7px;background:var(--fill)}
+.queue b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.queue small{font-size:12px;color:var(--ink2)}
+.queue li.doing{box-shadow:0 0 0 2px var(--blue)}.queue li.done small{color:var(--green)}.queue li.fail small{color:var(--red)}
+.queue .res{display:flex;gap:4px}
+.queue .res button{border:0;padding:0;border-radius:6px;overflow:hidden;cursor:pointer;width:40px;height:52px;background:var(--fill)}
+.queue .res button img{width:100%;height:100%}
+.bigprog{height:8px;border-radius:4px;background:var(--fill);overflow:hidden}.bigprog i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.board{position:absolute;inset:0;z-index:3;background:var(--bg);overflow-y:auto;padding:18px 22px 40px}
+.bhead{position:sticky;top:-18px;z-index:2;background:var(--bg);display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:6px 0 14px;margin-bottom:4px}
+.bhead h3{margin:0;font-size:20px;letter-spacing:-.01em}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;border-radius:999px;padding:3px 10px;background:var(--fill);color:var(--ink2);font-variant-numeric:tabular-nums}
+.pill.g{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.pill.b{background:var(--blue2);color:var(--blue)}
+.pill.r{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+.bhead .sp{flex:1}
+.bhead .eta{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.banner{border-radius:14px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--ink)}
+.banner b{font-size:15px}.banner .sp{flex:1}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.bc{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 0 0 .5px var(--sep),0 1px 3px rgba(0,0,0,.05);display:flex;flex-direction:column;position:relative;transition:box-shadow .25s,transform .25s}
+.bc .pic{position:relative;aspect-ratio:3/4;background:var(--fill);overflow:hidden;border:0;padding:0;cursor:default;display:block;width:100%}
+.bc .pic img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .4s,filter .4s}
+.bc.wait .pic img,.bc.fail .pic img{opacity:.55;filter:saturate(.6)}
+.bc .pic .crop{position:absolute;right:8px;bottom:8px;width:34%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.3);border:2px solid #fff;opacity:1;filter:none}
+.bc.doing{box-shadow:0 0 0 2.5px var(--blue),0 8px 24px color-mix(in srgb,var(--blue) 25%,transparent);transform:translateY(-2px)}
+.bc.doing .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:250% 100%;animation:sweep 1.6s linear infinite}
+@keyframes sweep{from{background-position:120% 0}to{background-position:-120% 0}}
+.bc.done .pic{cursor:zoom-in}
+.bc.done .pic:hover img{transform:scale(1.02)}
+.bc .tag2{position:absolute;left:8px;top:8px;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;background:rgba(0,0,0,.55);color:#fff}
+.bc.done .tag2{background:var(--green)}.bc.fail .tag2{background:var(--red)}.bc.doing .tag2{background:var(--blue)}
+.bc .more{position:absolute;right:8px;top:8px;font-size:11px;border-radius:999px;padding:2px 8px;background:rgba(255,255,255,.9);color:#1d1d1f}
+.bc .meta{padding:9px 11px 11px;display:grid;gap:5px}
+.bc .meta b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bc .meta small{font-size:12px;color:var(--ink2);min-height:1.4em}
+.bc.fail .meta small{color:var(--red)}
+.steps4{display:flex;gap:3px}
+.steps4 i{flex:1;height:4px;border-radius:2px;background:var(--fill)}
+.steps4 i.d{background:var(--green)}.steps4 i.a{background:var(--blue);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.45}to{opacity:1}}
+.bc .x{position:absolute;right:6px;top:6px;width:24px;height:24px;border:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;cursor:pointer;font-size:14px;line-height:1;opacity:0;transition:opacity .15s;z-index:2}
+.bc:hover .x{opacity:1}
+.lb{position:absolute;inset:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px 18px;gap:10px}
+.lb .top{display:flex;align-items:center;gap:10px}.lb .top b{font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmpv{position:relative;justify-self:center;align-self:center;max-width:100%;max-height:100%;aspect-ratio:var(--ar,3/4);height:100%;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);user-select:none;touch-action:none;cursor:ew-resize}
+.cmpv img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;pointer-events:none}
+.cmpv .orig{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.cmpv .line{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.4)}
+.cmpv .line::after{content:"‹ ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#fff;color:#1d1d1f;display:grid;place-items:center;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.cmpv .lab{position:absolute;top:10px;font-size:11px;font-weight:600;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:2px 9px}
+.lb .bot{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.cnt{margin-left:4px;font-size:11px;background:var(--blue);color:#fff;border-radius:999px;padding:0 6px;line-height:16px}
+.cnt:empty{display:none}
+#btnGallery.on{background:var(--blue);color:#fff}#btnGallery.on .cnt{background:#fff;color:var(--blue)}
+.bhead select{height:30px;font-size:12px}
+.gc .pic{cursor:zoom-in}
+.gc .when{font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.gc .badge{position:absolute;left:8px;top:8px;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;background:rgba(0,0,0,.55);color:#fff}
+#gallery.picking .gc .pic{cursor:pointer}
+.gc .ck2{position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);display:none;place-items:center;color:#fff;font-size:13px}
+#gallery.picking .gc .ck2{display:grid}
+.gc.sel .ck2{background:var(--blue);border-color:var(--blue)}.gc.sel .ck2::after{content:"✓"}
+.gc.sel{box-shadow:0 0 0 2.5px var(--blue)}
+.ref{position:absolute;z-index:4;background:var(--card);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:120px;min-height:120px}
+.ref .bar{height:26px;display:flex;align-items:center;gap:6px;padding:0 6px 0 10px;font-size:11.5px;color:var(--ink2);cursor:move;background:var(--hud);flex:none;user-select:none}
+.ref .bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ref .bar button{border:0;background:none;cursor:pointer;color:var(--ink2);font-size:15px;line-height:1;width:20px;height:20px;border-radius:50%}
+.ref .bar button:hover{background:var(--fill)}
+.ref img{flex:1;min-height:0;width:100%;object-fit:contain;background:#fff;display:block;pointer-events:none}
+.ref .rs{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--ink3) 50%,var(--ink3) 58%,transparent 58%,transparent 70%,var(--ink3) 70%,var(--ink3) 78%,transparent 78%)}
+.tile img{-webkit-user-drag:element}
+@media(max-width:1180px){
+  .app{grid-template-columns:320px minmax(0,1fr)}header.top{grid-template-columns:auto minmax(0,1fr) auto}
+  .steps li button span{display:none}
+  .lib{position:fixed;right:0;top:60px;bottom:0;width:320px;z-index:10;box-shadow:var(--shadow);transform:translateX(105%);transition:transform .25s}
+  .lib.open{transform:none}#libToggle{display:inline-flex}
+}
+@media(max-width:760px){body{overflow:auto}.app{grid-template-columns:1fr;grid-template-rows:auto auto 70vh;height:auto}header.top{grid-template-columns:1fr auto}.steps{grid-column:1/-1;grid-row:2;padding:6px}.brand{padding:10px 14px}.wiz{border-right:0}.hud .size{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ===== 以下由 柴柴网站/deploy/tryon-page/enhance.py 加入 ===== */
+/* 右上角账号菜单 */
+.acct{position:relative;display:flex}
+.acct svg{width:15px;height:15px}
+.acct-menu{position:absolute;right:0;top:calc(100% + 6px);width:250px;background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:6px;z-index:30;font-size:13px}
+.acct-menu .info{padding:8px 10px 10px;color:var(--ink2);line-height:1.6;border-bottom:1px solid var(--sep);margin-bottom:4px}
+.acct-menu .info b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.acct-menu a{display:block;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none}
+.acct-menu a:hover{background:var(--fill)}
+@media(max-width:760px){.acct .nm{display:none}}
+/* 确认 Key */
+.keyrow{display:flex;gap:8px}
+.keyrow .tx{flex:1;min-width:0}
+.api-msg{line-height:1.5}
+.api-msg.ok{color:var(--green)}
+.api-msg.bad{color:var(--red)}
+/* 上传过的照片 */
+.ph-box{padding:12px;display:grid;gap:10px}
+.ph-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ph-head b{font-size:14px}
+.ph-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:min(46vh,520px);overflow-y:auto}
+.ph{position:relative;aspect-ratio:3/4;border-radius:9px;overflow:hidden;background:var(--fill)}
+.ph .pick{border:0;padding:0;width:100%;height:100%;cursor:pointer;display:block;background:none}
+.ph .pick img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+.ph .pick:hover img{transform:scale(1.04)}
+.ph .del{position:absolute;right:4px;top:4px;height:22px;min-width:22px;padding:0 6px;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;line-height:22px;cursor:pointer;opacity:0;transition:opacity .15s}
+.ph:hover .del,.ph .del:focus-visible,.ph .del.sure{opacity:1}
+.ph .del.sure{background:var(--red)}
+@media(hover:none){.ph .del{opacity:1}}
+/* 新手示例 */
+.sample-box b{font-size:14px}
+/* __FEATURES_CSS__ */
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3L5 5 3 9l3 2v10h12V11l3-2-2-4-3-2c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/></svg><span class="brand-t">AI 试衣工作台</span><div class="segc mode-sw" data-seg="workmode" title="切换换衣服或换模特头"><button data-v="cloth" class="on">换衣服</button><button data-v="head">换头</button></div></div>
+  <ol class="steps" id="steps">
+    <li data-s="1"><button data-go="1"><b>1</b><span>上传照片</span></button></li>
+    <li data-s="2"><button data-go="2"><b>2</b><span id="step2Nav">选衣服</span></button></li>
+    <li data-s="3"><button data-go="3"><b>3</b><span>确认区域</span></button></li>
+    <li data-s="4"><button data-go="4"><b>4</b><span id="step4Nav">AI 试穿</span></button></li>
+    <li data-s="5"><button data-go="5"><b>5</b><span>回擦与下载</span></button></li>
+  </ol>
+  <div class="tright">
+    <button class="btn sm" id="btnGallery" title="所有生成过的结果">我的作品<span class="cnt" id="galCnt"></span></button>
+    <button class="btn sm" id="libToggle">我的衣服</button>
+    <button class="btn sm" id="btnSet" title="设置"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>设置</button>
+    <div class="acct" id="acctWrap" hidden>
+      <button class="btn sm" id="acctBtn" aria-haspopup="true" aria-expanded="false" title="账号"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span class="nm" id="acctName">账号</span></button>
+      <div class="acct-menu" id="acctMenu" hidden>
+        <div class="info" id="acctInfo"></div>
+        <a href="/tryon/admin" id="acctAdmin" hidden>管理后台</a>
+        <a href="/tryon/logout">退出登录</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<aside class="wiz">
+  <!-- 1 上传照片 -->
+  <section class="pane" data-pane="1">
+    <h2>上传人物照片</h2>
+    <p class="lead">选一张要换衣服的人物照，全身照或半身照都可以。</p>
+    <label class="drop" id="dropPhoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg><b>点这里选照片</b><small>或者把照片拖进来</small><input type="file" id="filePhoto" accept="image/*" hidden></label>
+    <div class="card photo-cur" id="photoKeep" hidden><img id="photoThumb1" alt=""><div style="flex:1;min-width:0"><span class="cap">当前照片</span><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="photoName1"></b></div><button class="btn sm pri" id="btnKeepPhoto">继续用这张</button></div>
+    <div class="msg" id="restoreBox" hidden style="display:flex;align-items:center;gap:8px"><span style="flex:1">上次做到一半？</span><button class="btn link" id="btnRestore">继续上次</button></div>
+    <div class="card ph-box" id="photoHist" hidden>
+      <div class="ph-head"><b>上传过的照片</b><span class="cap" id="photoHistN"></span></div>
+      <div class="ph-grid" id="photoHistGrid"></div>
+      <p class="cap">点一张直接用。照片只存在这台电脑的浏览器里；生成过的图在右上角「我的作品」。</p>
+    </div>
+    <div class="card sample-box" id="sampleBox" hidden>
+      <div class="r"><div style="flex:1;min-width:0"><b>第一次用？</b><span class="cap" style="display:block">用示例照片和示例衣服，把五步完整走一遍。</span></div><button class="btn sm" id="sampleGo">用示例试一下</button></div>
+    </div>
+  </section>
+
+  <!-- 2 选衣服 / 选模特头 -->
+  <section class="pane" data-pane="2" hidden>
+    <button class="btn link back" data-back>‹ 上一步</button>
+    <h2 id="step2Title">选一件衣服</h2>
+    <p class="lead" id="step2Lead">在右边“我的衣服”里点一件。还没有衣服？把衣服图片或整个文件夹拖进右边。</p>
+    <div class="card photo-cur" id="photoCard"><img id="photoThumb" alt=""><div style="flex:1;min-width:0"><span class="cap">当前照片</span><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="photoName"></b></div><button class="btn sm" id="btnChangePhoto">换一张</button></div>
+    <div class="card" id="curCloth"></div>
+    <div class="msg" id="step2Tip">每件衣服最好有三张图：<b>白底图</b>（看款式）、<b>细节图</b>（看面料）、<b>fitting 图</b>（看上身效果）。只有一张白底图也能用。</div>
+    <div class="foot"><button class="btn pri big" id="next2" disabled>下一步</button></div>
+  </section>
+
+  <!-- 3 确认区域 -->
+  <section class="pane" data-pane="3" hidden>
+    <button class="btn link back" data-back>‹ 上一步</button>
+    <h2 id="step3Title">确认要换的区域</h2>
+    <p class="lead" id="step3Lead">照片上<b style="color:var(--blue)">蓝色</b>的部分会被换成新衣服。</p>
+    <div class="msg" id="detMsg">正在自动识别衣服…</div>
+    <div class="prog" id="prog" hidden><i></i></div>
+    <div class="card"><div class="r col"><p class="cap" id="step3PartsCap">要换掉的部位（已按衣服类型自动选好）</p><div class="chips" id="chips"></div></div></div>
+    <p class="cap" id="step3Hint">不准确？用照片下方的<b>画笔</b>涂上漏掉的地方，用<b>橡皮</b>擦掉多余的地方。蓝色不用很精确，大致盖住就行。</p>
+    <div class="card"><div class="r col"><p class="cap">画面比例（AI 出图也按这个比例）</p><div class="chips ratios"><button class="chip" data-r="0.75">3:4</button><button class="chip" data-r="1.3333">4:3</button><button class="chip" data-r="1">1:1</button><button class="chip" data-r="0.6667">2:3</button><button class="chip" data-r="1.5">3:2</button><button class="chip" data-r="0.5625">9:16</button><button class="chip" data-r="1.7778">16:9</button><button class="chip" data-r="0">自由</button></div><p class="cap" id="frameWarn" hidden style="color:var(--red);margin-top:6px">这个比例的框比照片还宽（或还高），超出照片的部分会补成白边。竖版全身照建议用 3:4、2:3 或 9:16。</p></div><div class="r"><span class="cap" style="flex:1;min-width:0">白色虚线框 = AI 看到的范围。拖<b>四个角</b>调大小，拖<b>边框</b>移动位置。</span><button class="btn sm" id="btnAutoFrame" hidden>恢复自动</button></div></div>
+    <div class="foot"><button class="btn pri big" id="next3" disabled>区域没问题，下一步</button><button class="btn link" id="btnRedetect">重新自动识别</button></div>
+  </section>
+
+  <!-- 4 AI 试穿 / AI 换头 -->
+  <section class="pane" data-pane="4" hidden>
+    <button class="btn link back" data-back>‹ 上一步</button>
+    <h2 id="step4Title">AI 试穿</h2>
+    <p class="lead" id="step4Lead">点一下按钮，AI 会自动分析衣服、生成试穿效果，并贴回你的照片。</p>
+    <div class="pair"><figure><img id="pairA" alt=""><figcaption id="pairAText">你的照片</figcaption></figure><span class="plus">+</span><figure><img id="pairB" alt=""><figcaption><span id="pairBName">衣服</span><span class="pair-sub" id="pairBSub" hidden></span></figcaption></figure></div>
+    <div class="card head-opts" id="headOptsCard" hidden>
+      <div class="r col"><p class="cap">换头范围</p><div class="segc" data-seg="headscope"><button data-v="full" class="on">换整个头</button><button data-v="face">仅换脸（留发型）</button></div></div>
+      <div class="r"><span>提取大头特写</span><div class="x"><span class="cap">传全身照时自动裁出头肩</span><button class="sw" id="swAutoHeadCrop" role="switch" aria-checked="true" aria-label="自动提取大头特写"></button></div></div>
+      <div class="r"><span>先校准角度</span><div class="x"><span class="cap">两步精修，专治大角度差</span><button class="sw" id="swHeadCalib" role="switch" aria-checked="false" aria-label="先校准角度（两步精修）"></button></div></div>
+      <div class="calib-box" id="calibBox" hidden>
+        <div class="calib-head"><b>第 1 步 · 已校准角度的新头</b><span class="calib-badge" id="calibStatus">已选定</span></div>
+        <div class="calib-grid" id="calibGrid"></div>
+        <div class="calib-actions">
+          <button class="btn sm" id="btnCalibPreview">大图对比</button>
+          <button class="btn sm" id="btnRecalib">重抽校准头</button>
+          <button class="btn sm" id="btnClearCalib">清除</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="keyCard" hidden>
+      <div class="r col"><p class="cap">第一次使用：粘贴你的 API Key（只保存在这台电脑上）</p><div class="keyrow"><input class="tx" id="quickKey" type="password" autocomplete="off" placeholder="粘贴 Key"><button class="btn pri" id="quickKeyOk">确认</button></div><p class="cap api-msg" id="quickKeyMsg" hidden></p><p class="cap">国内网络如需中转地址，在右上角“设置”里填写。</p></div>
+    </div>
+    <div class="card"><div class="r col"><p class="cap">一次出几张</p><div class="segc" data-seg="gcount"><button data-v="1">1 张</button><button data-v="2" class="on">2 张</button><button data-v="4">4 张</button></div><p class="cap" id="genCost"></p></div></div>
+    <ol class="stages" id="stages" hidden><li data-k="infer"><i></i><span>分析衣服、写提示词</span></li><li data-k="gen"><i></i><span>生成试穿图</span></li><li data-k="paste"><i></i>贴回照片并校色</li></ol>
+    <div class="msg warn" id="genErr" hidden></div>
+    <div class="card" id="liveBox" hidden>
+      <div class="r col"><p class="cap">AI 写的提示词（实时）</p><pre class="live" id="livePrompt"></pre></div>
+      <div class="r col"><p class="cap">过程记录</p><ol class="log" id="log"></ol></div>
+    </div>
+    <details class="adv" open><summary>提示词（可以修改）</summary>
+      <div class="card"><div class="r col">
+        <textarea id="prompt" spellcheck="false" placeholder="点「开始生成」时，AI 会先看衣服图，自动把提示词写在这里。也可以先点下面的「重新分析衣服」提前看看。"></textarea>
+        <div style="display:flex;gap:8px"><button class="btn sm" id="btnInfer">重新分析衣服</button><button class="btn sm" id="btnTpl">换成通用模板</button></div>
+        <p class="cap">改过的提示词会被直接使用，不会再被自动覆盖。换衣服后会重新生成。</p>
+      </div>
+      <div class="r col"><p class="cap">清晰度</p><div class="segc" data-seg="gsize"><button data-v="1K">1K</button><button data-v="2K" class="on">2K</button><button data-v="4K">4K</button></div></div>
+      <div class="r"><span>比例</span><div class="x"><span class="cap" id="genRatio"></span></div></div></div>
+    </details>
+    <div class="foot"><button class="btn pri big" id="btnGo">开始生成</button><label class="btn link" style="cursor:pointer">已经在别的平台生成好了？导入结果<input type="file" id="fileAI" accept="image/*" hidden></label></div>
+  </section>
+
+  <!-- 批量 -->
+  <section class="pane" data-pane="batch" hidden>
+    <button class="btn link back" id="batchBack">‹ 返回单件模式</button>
+    <h2>批量生成</h2>
+    <p class="lead" id="batchLead">用当前这张照片，把选中的衣服一件件换上去。中间是要跑的衣服，确认没问题就点开始，然后挂着就行。</p>
+    <div class="card photo-cur"><img id="batchPhoto" alt=""><div style="flex:1;min-width:0"><span class="cap">人物照片</span><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="batchPhotoName"></b></div><button class="btn sm" id="batchPhotoChange">换一张</button></div>
+    <div class="card" id="batchOpts">
+      <div class="r col"><p class="cap">每件衣服出几张</p><div class="segc" data-seg="bcount"><button data-v="1" class="on">1 张</button><button data-v="2">2 张</button></div></div>
+      <div class="r col"><p class="cap">画面比例</p><div class="chips ratios"><button class="chip" data-r="0.75">3:4</button><button class="chip" data-r="1.3333">4:3</button><button class="chip" data-r="1">1:1</button><button class="chip" data-r="0.6667">2:3</button><button class="chip" data-r="1.5">3:2</button><button class="chip" data-r="0.5625">9:16</button><button class="chip" data-r="1.7778">16:9</button><button class="chip" data-r="0">自由</button></div></div>
+      <div class="r col"><p class="cap">清晰度</p><div class="segc" data-seg="bsize"><button data-v="1K">1K（快）</button><button data-v="2K" class="on">2K</button><button data-v="4K">4K</button></div></div>
+      <div class="r"><span>逐件分析衣服</span><div class="x"><span class="cap">提示词更准，每件多花几秒</span><button class="sw" id="swInfer" role="switch" aria-checked="true" aria-label="逐件分析衣服"></button></div></div>
+      <div class="r"><span>预计费用</span><div class="x"><span class="cap" id="batchCost"></span></div></div>
+    </div>
+    <div class="card" id="batchProg" hidden><div class="r col"><div style="display:flex;justify-content:space-between;font-size:13px"><b id="bpText">0 / 0</b><span class="cap" id="bpTime"></span></div><div class="bigprog"><i id="bpBar"></i></div><p class="cap" id="bpNote">每件的实时进度看中间。可以切到别的窗口，但不要关掉这个网页，电脑也不要休眠。</p></div></div>
+    <ol class="queue" id="queue" hidden></ol>
+    <div class="card" id="batchSum" hidden><div class="r"><span class="cap" id="batchSumT" style="flex:1"></span></div></div>
+    <div class="foot">
+      <button class="btn pri big" id="batchGo">开始批量生成</button>
+      <div style="display:flex;gap:8px"><button class="btn" style="flex:1" id="batchPause" hidden>暂停</button><button class="btn" style="flex:1" id="batchStop" hidden>停止</button></div>
+      <button class="btn" id="batchZip" hidden>全部下载（zip）</button>
+    </div>
+  </section>
+
+  <!-- 5 下载与回擦精修 -->
+  <section class="pane" data-pane="5" hidden>
+    <button class="btn link back" data-back>‹ 上一步</button>
+    <h2>回擦精修与下载</h2>
+    <p class="lead">已自动回擦保护未改部位；领口、发丝有小瑕疵，直接用画布下方画笔轻抹即净。</p>
+    <div class="gens" id="gens"></div>
+    <div class="card retouch-card" id="retouchCard">
+      <div class="r"><span>自动回擦原图</span><div class="x"><span class="cap" id="protectInfo"></span><button class="sw" id="swProtect" role="switch" aria-checked="true" aria-label="自动回擦原图"></button></div></div>
+      <div id="protectBody">
+        <div class="r col"><p class="cap">受保护部位（自动擦回原图，点击开关）</p><div class="chips" id="protectChips"></div><p class="cap" id="protectTip" style="margin-top:4px"></p></div>
+        <div class="r"><span>保护收放</span><div class="x"><input type="range" id="rProtGrow" min="-20" max="20" value="-2"><span class="v" id="vProtGrow"></span></div></div>
+        <div class="r"><span>回擦柔化</span><div class="x"><input type="range" id="rProtFeather" min="0" max="40" value="8"><span class="v" id="vProtFeather"></span></div></div>
+      </div>
+      <div class="r"><div class="rt-actions" style="width:100%"><button class="btn sm rt-btn-mask" id="btnShowProt" title="在画面上以淡红色标出正在保护回原图的区域">显示保护区</button><button class="btn sm" id="btnResetRt" disabled>重置手修</button></div></div>
+    </div>
+    <div class="card">
+      <div class="r"><span>自动校色</span><div class="x"><span class="cap" id="cmInfo"></span><button class="sw" id="swColor" role="switch" aria-checked="true" aria-label="自动校色"></button></div></div>
+      <div class="r" id="rowColor"><span>校色强度</span><div class="x"><input type="range" id="rColor" min="0" max="100" value="100"><span class="v" id="vColor"></span></div></div>
+      <div class="r"><span>边缘过渡</span><div class="x"><input type="range" id="rFeather" min="0" max="80" value="16"><span class="v" id="vFeather"></span></div></div>
+    </div>
+    <div class="foot">
+      <button class="btn pri big" id="btnPng" disabled>下载成品</button>
+      <div style="display:flex;gap:8px"><button class="btn" style="flex:1" id="btnSaveHist" disabled title="把包含当前自动回擦和手动修边后的最终成品存入「我的作品」">存精修到作品</button><button class="btn" style="flex:1" id="btnPatch" disabled title="AI 生成的那块局部图，已按当前“自动校色”设置追色，保持 AI 原始清晰度">下载局部图</button></div>
+      <div style="display:flex;gap:8px"><button class="btn" style="flex:1" id="btnAgain">再生成几张</button><button class="btn" style="flex:1" id="btnOther">换件衣服</button></div>
+      <button class="btn link" id="btnNewPhoto">换一张照片</button>
+    </div>
+  </section>
+</aside>
+
+<main class="stage">
+  <div id="wrap">
+    <canvas id="view"></canvas>
+    <div class="hint" id="hint"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>照片会显示在这里<br><small>也可以直接把照片拖到这里</small></div></div>
+    <div class="segc vtabs" data-seg="tab" hidden><button data-v="sel" class="on">原图</button><button data-v="crop">AI 看到的</button><button data-v="res">结果</button></div>
+    <div class="vbtns" id="vbtns" hidden>
+      <button class="ibtn" id="btnCmp" title="按住看原图（C）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16"/></svg>对比</button>
+      <button class="ibtn" id="btnFit" title="适应窗口（F）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V5a1 1 0 011-1h4M15 4h4a1 1 0 011 1v4M20 15v4a1 1 0 01-1 1h-4M9 20H5a1 1 0 01-1-1v-4"/></svg></button>
+    </div>
+    <div class="board" id="board" hidden>
+      <div class="bhead"><h3>批量进度</h3><div class="pills" id="bpills"></div><span class="sp"></span><span class="eta" id="beta"></span><button class="btn sm pri" id="bZip2" hidden>全部下载（zip）</button></div>
+      <div class="banner" id="bdone" hidden><div><b id="bdoneT">全部完成</b><div class="cap" id="bdoneS"></div></div><span class="sp"></span><button class="btn pri" id="bZip3">全部下载（zip）</button></div>
+      <div class="bgrid" id="bgrid"></div>
+    </div>
+    <div class="board" id="gallery" hidden>
+      <div class="bhead"><h3>我的作品</h3><span class="pill" id="galN"></span>
+        <select id="galCloth" aria-label="按衣服筛选"></select><select id="galPhoto" aria-label="按照片筛选"></select>
+        <span class="sp"></span>
+        <button class="btn sm" id="galPick">多选</button><button class="btn sm pri" id="galZip">下载（zip）</button><button class="btn sm" id="galDel" hidden>删除选中</button><button class="btn sm" id="galClose">返回</button></div>
+      <div class="bgrid" id="galGrid"></div>
+    </div>
+    <div class="lb" id="lb" hidden>
+      <div class="top"><button class="btn sm" id="lbPrev" title="上一件（←）">‹</button><b id="lbName"></b><span class="cap" id="lbIdx"></span><button class="btn sm" id="lbNext" title="下一件（→）">›</button><button class="btn sm" id="lbClose">关闭</button></div>
+      <div class="cmpv" id="cmpv"><img id="lbRes" alt="结果"><img class="orig" id="lbOrig" alt="原图"><span class="lab" style="left:10px">原图</span><span class="lab" style="right:10px">试穿结果</span><i class="line"></i></div>
+      <div class="bot"><button class="btn pri" id="lbDl">下载这张</button><button class="btn" id="lbPatch">下载局部图（已追色）</button><button class="btn" id="lbRedo">再生成一张</button><button class="btn" id="lbRef">把衣服图放旁边对比</button></div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="hud" id="hud" hidden>
+      <button class="ibtn on" data-t="brush" title="画笔：涂上漏掉的地方（B）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 2.6a2 2 0 012.9 2.9L10 16.8 7.2 14z"/><path d="M7 14c-2 0-3.5 1.5-3.5 3.5 0 1.5-.8 2.5-1.5 3 3 .5 7-1 7-4"/></svg>画笔</button>
+      <button class="ibtn" data-t="erase" title="橡皮：擦掉多余的地方（E）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h13M16.5 3.5l4 4a1.5 1.5 0 010 2L10 20H6l-3-3a1.5 1.5 0 010-2L14.5 3.5a1.5 1.5 0 012 0z"/></svg>橡皮</button>
+      <button class="ibtn" data-t="rect" title="框选：拖一个框整块加上（R）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/><path d="M12 8v8M8 12h8"/></svg>框选</button>
+      <span class="sep"></span>
+      <div class="size" title="笔刷大小（[ ]）"><input type="range" id="rBrush" min="4" max="240" value="50"><span class="v" id="vBrush"></span></div>
+      <span class="sep"></span>
+      <button class="ibtn" id="btnUndo" title="撤销（⌘Z）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
+      <button class="ibtn" id="btnRedo" title="重做（⇧⌘Z）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
+    </div>
+    <div class="hud hud5" id="hud5" hidden>
+      <button class="ibtn rt-orig on" data-rt="orig" title="擦回原图：涂抹处还原为原图（B）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h13M16.5 3.5l4 4a1.5 1.5 0 010 2L10 20H6l-3-3a1.5 1.5 0 010-2L14.5 3.5a1.5 1.5 0 012 0z"/></svg>擦回原图</button>
+      <button class="ibtn rt-ai" data-rt="ai" title="恢复 AI：涂抹处显示 AI 生成效果，可突破自动保护（E）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 2.6a2 2 0 012.9 2.9L10 16.8 7.2 14z"/><path d="M7 14c-2 0-3.5 1.5-3.5 3.5 0 1.5-.8 2.5-1.5 3 3 .5 7-1 7-4"/></svg>恢复 AI</button>
+      <button class="ibtn" data-rt="hand" title="抓手平移（H 或按住空格）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 00-4 0v4M14 10V4a2 2 0 00-4 0v6M10 10V5a2 2 0 00-4 0v9l-1.8-1.8a2 2 0 00-2.8 2.8l4.7 4.7A5 5 0 009.6 21H14a6 6 0 006-6v-4a2 2 0 00-4 0"/></svg></button>
+      <span class="sep"></span>
+      <div class="size" title="修边笔刷大小（[ ]）"><input type="range" id="rRtBrush" min="6" max="200" value="44"><span class="v" id="vRtBrush"></span></div>
+      <div class="soft" title="笔刷边缘柔化程度"><span class="lab">柔边</span><input type="range" id="rRtSoft" min="0" max="100" value="55"><span class="v" id="vRtSoft"></span></div>
+      <span class="sep"></span>
+      <button class="ibtn rt-mask" id="btnRtMask" title="叠加红色遮罩，看清哪里正在被保护回原图">红遮罩</button>
+      <button class="ibtn" id="btnRtUndo" title="撤销修边（⌘Z）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
+      <button class="ibtn" id="btnRtRedo" title="重做修边（⇧⌘Z）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
+    </div>
+  </div>
+</main>
+
+<aside class="lib" id="lib">
+  <div class="libhead"><h3 id="libTitle">我的衣服</h3><button class="btn sm" id="libMulti" title="一次选多件衣服，挂着自动跑">批量</button><button class="btn sm" id="libNew">＋ 新建</button></div>
+  <label class="libdrop" id="libDrop"><b id="libDropTitle">拖到这里 = 新建一件衣服</b><span id="libDropSub">同一件衣服的几张图请一起拖进来；拖到下面某件衣服上 = 给它加图</span><input type="file" id="fileLib" accept="image/*" multiple hidden></label>
+  <div class="row2" style="display:flex;justify-content:center;margin:-4px 0 10px"><label class="btn link" style="cursor:pointer;font-size:12px">选择文件夹导入<input type="file" id="fileLibDir" webkitdirectory multiple hidden></label></div>
+  <div class="liblist" id="libList"></div>
+  <input type="file" id="fileAdd" accept="image/*" multiple hidden>
+  <div class="batchbar" id="batchBar" hidden>
+    <div class="row"><b id="pickCount" style="flex:1">已选 0 件</b><button class="btn link" id="pickAll">全选</button><button class="btn link" id="pickNone">清空</button></div>
+    <button class="btn pri" id="toBatch" disabled>下一步：批量生成</button>
+  </div>
+</aside>
+</div>
+
+<div class="modal" id="setModal" hidden>
+  <div class="sheet" role="dialog" aria-label="设置">
+    <button class="btn sm close" id="setClose">完成</button>
+    <h3>设置</h3><p class="cap">一般不用改，默认值就能用。</p>
+    <h4>AI 接口（Nano Banana 2.1）</h4>
+    <div class="card"><details id="apiBox" open style="display:contents">
+      <div class="r"><span>API Key</span><div class="x"><input class="tx" id="apiKey" type="password" autocomplete="off" placeholder="粘贴你的 Key"></div></div>
+      <div class="r"><span>接口地址</span><div class="x"><input class="tx" id="apiBase" placeholder="https://generativelanguage.googleapis.com"></div></div>
+      <div class="r"><span>生图模型</span><div class="x"><input class="tx" id="apiModel" placeholder="gemini-nano-banana-2.1"></div></div>
+      <div class="r"><span>分析模型</span><div class="x"><input class="tx" id="apiText" placeholder="gemini-3.8-flash"></div></div>
+      <div class="r"><span>最长等待</span><div class="x"><select id="selTimeout"><option value="120">120 秒</option><option value="180" selected>180 秒</option><option value="300">300 秒</option></select></div></div>
+      <div class="r"><span>鉴权方式</span><div class="x"><select id="apiAuth"><option value="google">x-goog-api-key（谷歌官方）</option><option value="bearer">Bearer（多数中转）</option></select></div></div>
+      <div class="r"><span class="cap api-msg" id="apiMsg" style="flex:1;min-width:0">填好后点「确认」：保存并检测 Key 能不能用（不会生成图片）</span><button class="btn sm pri" id="apiOk">确认</button></div>
+    </details></div>
+    <p class="cap" style="margin:6px 4px 0">国内无法直连谷歌时，填支持 Gemini 原生格式（/v1beta/models/…:generateContent）的中转地址。<span id="modelTag" hidden></span></p>
+    <h4>截取</h4>
+    <div class="card">
+      <div class="r"><span>边距</span><div class="x"><input type="range" id="rPad" min="0" max="40" value="6"><span class="v" id="vPad"></span></div></div>
+      <div class="r"><span>比例</span><div class="x"><select id="selRatio"><option value="0.75" selected>3:4</option><option value="1.3333">4:3</option><option value="1">1:1</option><option value="0.6667">2:3</option><option value="1.5">3:2</option><option value="0.5625">9:16</option><option value="1.7778">16:9</option><option value="0">自由（不锁比例）</option></select></div></div>
+      <div class="r"><span>长边</span><div class="x"><select id="selSize"><option value="0">原始像素</option><option value="1536">1536 px</option><option value="2048" selected>2048 px</option><option value="2880">2880 px</option><option value="4096">4096 px</option></select></div></div>
+      <div class="r col"><p class="cap">区域以外</p><div class="segc" data-seg="bg"><button data-v="keep" class="on">原图</button><button data-v="white">白</button><button data-v="gray">灰</button><button data-v="clear">透明</button></div></div>
+    </div>
+    <h4>贴回</h4>
+    <div class="card">
+      <div class="r col"><p class="cap">贴回范围</p><div class="segc" data-seg="mode"><button data-v="rect" class="on">整个区域框（推荐）</button><button data-v="mask">只贴蓝色区域</button></div></div>
+      <div class="r col"><p class="cap">尺寸适配</p><div class="segc" data-seg="fit"><button data-v="stretch" class="on">拉伸</button><button data-v="cover">等比填满</button></div></div>
+      <div class="r"><span>区域扩展</span><div class="x"><input type="range" id="rGrow" min="-30" max="60" value="4"><span class="v" id="vGrow"></span></div></div>
+    </div>
+    <h4>自动识别</h4>
+    <div class="card">
+      <div class="r"><span>模型来源</span><div class="x"><select id="selSrc"><option value="auto">自动</option><option value="mirror">hf-mirror（国内）</option><option value="hf">Hugging Face</option><option value="self">本站服务器（国内）</option></select></div></div>
+      <div class="r"><span>精度</span><div class="x"><select id="selPrec"><option value="q8">快速 · 29MB</option><option value="fp32">精细 · 110MB</option></select></div></div>
+    </div>
+    <h4>文件</h4>
+    <div class="card"><div class="r" style="flex-wrap:wrap;gap:6px">
+      <button class="btn sm" id="btnDlCrop" disabled>下载 AI 看到的图</button>
+      <button class="btn sm" id="btnMask" disabled>下载蒙版</button>
+      <button class="btn sm" id="btnJob" disabled>保存任务文件</button>
+      <label class="btn sm" style="cursor:pointer">打开任务文件<input type="file" id="fileJob" accept=".json,application/json" hidden></label>
+      <button class="btn sm" id="btnJpg" disabled>下载成品 JPG</button>
+    </div></div>
+  </div>
+</div>
+
+<script type="module">
+{
+// ---------- 按登录账号分开存（柴柴网站/deploy/tryon-page/enhance.py 加的） ----------
+// 页面放在本站 /tryon/ 下时，先问后台“当前登录的是谁”，照片、衣服、作品和 Key 都按账号分开存在本机浏览器里：
+// 同一台电脑换个账号登录，看不到上一个人的东西，也不会用到别人的 Key。
+// 不在 /tryon/ 下（双击打开本地文件）时照原样不分账号。
+let keyHold = false;                     // Key 已保存但检测没通过（连不上、检测不了）时，第 4 步的 Key 卡片先留着显示提示
+const OLD_DB = 'cloth-crop-paste', OLD_API = 'ccp-api';
+const ON_SITE = /^https?:$/.test(location.protocol) && location.pathname.startsWith('/tryon/');
+const ACCT = ON_SITE ? await (async () => {
+  for (let i = 0; i < 2; i++) {
+    try {
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 5000);
+      const r = await fetch('/tryon/api/me', { credentials: 'same-origin', cache: 'no-store', signal: ac.signal }).finally(() => clearTimeout(t));
+      if (r.status === 401) { location.href = '/tryon/login'; await new Promise(() => {}); }   // 登录过期：去登录页，不往下走
+      const j = r.ok ? await r.json() : null;
+      if (j && /^[a-z0-9_-]{2,32}$/.test(j.user || '')) return j;
+    } catch {}
+    await new Promise(r => setTimeout(r, 800));
+  }
+  // 问不到账号就停下：退回“不分账号”会把这台电脑上别人的东西混进来
+  const bar = document.createElement('div');
+  bar.id = 'acctErr';
+  bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99;padding:12px 16px;background:#d70015;color:#fff;font:14px/1.6 system-ui,sans-serif;text-align:center';
+  bar.innerHTML = '没取到当前登录的账号（网络或服务器出了问题），先刷新页面试试；还不行就 <a href="/tryon/logout" style="color:#fff;text-decoration:underline">重新登录</a>。';
+  document.body.appendChild(bar);
+  throw new Error('取不到当前登录的账号，页面停止加载');
+})() : null;
+const NS = ACCT ? '@' + ACCT.user : '';
+// 自动识别用的识别程序、运算组件和模型：本站服务器 /tryon/vendor/ 上放了一份（deploy/tryon-page/fetch-vendor.mjs 下载并核对），
+// 页面放在本站时才用；双击打开本地文件时照原样从国外网站下载。
+const VENDOR = ON_SITE ? location.origin + '/tryon/vendor/' : '';
+const SELF_LIB = VENDOR && VENDOR + 'transformers@3.5.1/', SELF_MODELS = VENDOR && VENDOR + '__HF_DIR__/';
+let costReady = false;                   // 单张预计费用要等后面的价格表（PRICE）准备好才算
+// 把分账号以前的本机库抄一份到当前账号的库（衣服、上次进度、批量队列、作品、照片）。只补不覆盖：账号库里已有的不动。
+async function copyOldDB(from, to) {
+  const open = (name, ver, up) => new Promise((ok, no) => {
+    const r = ver ? indexedDB.open(name, ver) : indexedDB.open(name);
+    if (up) r.onupgradeneeded = () => up(r.result);
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  });
+  const done = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+  const src = await open(from), data = {};
+  try {
+    for (const n of ['k', 'hist', 'photos']) {
+      if (!src.objectStoreNames.contains(n)) continue;
+      const st = src.transaction(n).objectStore(n), vq = st.getAll(), kq = n === 'k' ? st.getAllKeys() : null;
+      data[n] = { vals: await done(vq), keys: kq ? await done(kq) : null };
+    }
+  } finally { src.close(); }
+  if (!Object.values(data).some(d => d.vals.length)) return;
+  const dst = await open(to, 2, d => { for (const n of ['k', 'hist', 'photos']) if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, n === 'k' ? undefined : { keyPath: 'id' }); });
+  try {
+    await new Promise((ok, no) => {
+      const tx = dst.transaction(['k', 'hist', 'photos'], 'readwrite');
+      // add 遇到已有的会报错：拦下这条错误，不让整批作废
+      const add = (n, v, k) => { const q = k === undefined ? tx.objectStore(n).add(v) : tx.objectStore(n).add(v, k); q.onerror = e => { e.preventDefault(); e.stopPropagation(); }; };
+      if (data.k) data.k.keys.forEach((k, i) => add('k', data.k.vals[i], k));
+      for (const n of ['hist', 'photos']) if (data[n]) data[n].vals.forEach(v => add(n, v));
+      tx.oncomplete = ok; tx.onerror = () => no(tx.error); tx.onabort = () => no(tx.error);
+    });
+  } finally { dst.close(); }
+}
+// 分账号以前存的东西（不带账号名）：第一个在这台浏览器上登录的账号自动接手，接完记一笔，以后不再接；原数据不删。
+// 最多等 8 秒，接不完下次打开再接（只补不覆盖，重来也不会弄乱）。
+if (NS && !localStorage.getItem('ccp-legacy-owner')) {
+  await Promise.race([(async () => {
+    try {
+      const api = localStorage.getItem(OLD_API);
+      if (api && !localStorage.getItem(OLD_API + NS)) localStorage.setItem(OLD_API + NS, api);
+      const names = indexedDB.databases ? (await indexedDB.databases()).map(d => d.name) : [OLD_DB];
+      if (names.includes(OLD_DB)) await copyOldDB(OLD_DB, OLD_DB + NS);
+      localStorage.setItem('ccp-legacy-owner', ACCT.user);
+    } catch (e) { console.warn('接手分账号以前的数据失败，下次打开再试', e); }
+  })(), new Promise(r => setTimeout(r, 8000))]);
+}
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const view = $('#view'), vctx = view.getContext('2d'), wrap = $('#wrap');
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; };
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+const hosted = !!window.claude;
+let toastTimer = 0;
+function status(t, err) {
+  const el = $('#toast'); el.textContent = t; el.classList.toggle('err', !!err); el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), err ? 8000 : 3500);
+}
+const PARTS = [
+  ['上衣', ['Upper-clothes']], ['连衣裙', ['Dress']], ['裙子', ['Skirt']], ['裤子', ['Pants']], ['手臂', ['Left-arm', 'Right-arm']], ['腿', ['Left-leg', 'Right-leg']],
+  ['围巾', ['Scarf']], ['腰带', ['Belt']], ['鞋', ['Left-shoe', 'Right-shoe']], ['包', ['Bag']], ['帽子', ['Hat']]
+];
+const S = {
+  workMode: 'cloth',
+  name: 'photo', srcBlob: null, orig: null, W: 0, H: 0, mask: null, mctx: null, seg: null,
+  sel: new Set(['Upper-clothes', 'Dress', 'Left-arm', 'Right-arm']),
+  tool: 'brush', undo: [], redo: [], bbox: null, live: null, rect: null, out: null,
+  crop: null, cropURL: '', ai: null, result: null, tab: 'sel', cmp: false, showMask: false,
+  views: { sel: { s: 1, x: 0, y: 0 }, crop: { s: 1, x: 0, y: 0 } },
+  step: 1, lib: [], libSel: null, headLib: [], headSel: null, gens: [], genSel: -1, partsKey: null, detState: 'idle', detErr: ''
+};
+const activeLib = () => S.workMode === 'head' ? S.headLib : S.lib;
+const curId = () => S.workMode === 'head' ? S.headSel : S.libSel;
+const setCurId = id => { if (S.workMode === 'head') S.headSel = id; else S.libSel = id; };
+const cur = () => activeLib().find(x => x.id === curId()) || null;
+const curName = () => ((cur() || {}).name || '').trim();
+Object.defineProperty(S, 'prods', { get() { const c = cur(); return c ? c.items : []; } });
+const stepState = () => refresh();
+function showLock() {}
+
+// ---------- 分段控件 ----------
+const segVal = n => $(`[data-seg=${n}] .on`).dataset.v;
+function segSet(n, v) { document.querySelectorAll(`[data-seg=${n}] button`).forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+document.querySelectorAll('[data-seg]').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  segSet(g.dataset.seg, b.dataset.v); g.dispatchEvent(new Event('change'));
+}));
+
+// ---------- 部位：按衣服名称自动选 ----------
+const KINDS = { auto: '自动（按名称）', top: '上衣 / 外套', dress: '短裙 / 连衣短裙', 'dress-long': '长裙 / 中长裙', pants: '长裤', bottom: '短裤 / 半身裙' };
+function partsForItem(it) {
+  const k = (it && it.kind) || 'auto';
+  if (k === 'top') return partsFor('上衣');
+  if (k === 'dress') return partsFor('连衣裙');
+  if (k === 'dress-long') return partsFor('长裙');
+  if (k === 'pants') return partsFor('长裤');
+  if (k === 'bottom') return partsFor('短裤');
+  return partsFor((it && it.name) || '');
+}
+function partsFor(name) {
+  const dress = /裙/.test(name) && !/半身裙/.test(name), long = /长裙|中长|拖地|maxi/i.test(name);
+  if (dress) return ['Upper-clothes', 'Dress', 'Skirt', 'Pants', 'Belt', 'Left-arm', 'Right-arm', ...(long ? ['Left-leg', 'Right-leg'] : [])];
+  if (/裤|半身裙/.test(name)) return /短裤|短裙/.test(name) ? ['Pants', 'Skirt', 'Belt'] : ['Pants', 'Skirt', 'Belt', 'Left-leg', 'Right-leg'];
+  return ['Upper-clothes', 'Dress', 'Scarf', 'Left-arm', 'Right-arm'];
+}
+function renderChips() {
+  const list = curPartsList();
+  $('#chips').innerHTML = list.map((p, i) => `<button class="chip${p[1].every(l => S.sel.has(l)) ? ' on' : ''}" data-i="${i}">${p[0]}</button>`).join('');
+}
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const labels = curPartsList()[+b.dataset.i][1], on = !labels.every(l => S.sel.has(l));
+  labels.forEach(l => on ? S.sel.add(l) : S.sel.delete(l)); renderChips();
+  if (S.seg) composeAuto(); else status('自动识别还没完成，可以先用画笔涂');
+});
+function applyParts() {
+  S.sel = new Set(isHeadMode() ? headDefaultParts() : partsForItem(cur()));
+  S.partsKey = `${S.workMode}|${curId()}`;
+  renderChips();
+  if (S.seg) composeAuto();
+}
+function composeAuto() {
+  pushUndo();
+  const x = S.mctx; x.clearRect(0, 0, S.W, S.H); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  for (const p of S.seg) if (S.sel.has(p.label)) x.drawImage(p.c, 0, 0, S.W, S.H);
+  updateBBox(); render();
+}
+
+// ---------- 读图 ----------
+const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('图片读取失败')); im.src = src; });
+async function blobToCanvas(blob) {
+  const url = URL.createObjectURL(blob);
+  try { const im = await loadImg(url); const c = mk(im.naturalWidth, im.naturalHeight); c.getContext('2d').drawImage(im, 0, 0); return c; }
+  finally { URL.revokeObjectURL(url); }
+}
+const baseName = n => (n || 'photo').replace(/\.[^.]+$/, '').replace(/[^\p{L}\p{N} ._-]/gu, '_');
+async function openPhoto(blob, name, maskBlob) {
+  status('正在读取照片…');
+  S.orig = await blobToCanvas(blob); S.srcBlob = blob; S.name = baseName(name);
+  S.W = S.orig.width; S.H = S.orig.height;
+  S.mask = mk(S.W, S.H); S.mctx = S.mask.getContext('2d', { willReadFrequently: true });
+  Object.assign(S, { manual: null, seg: null, undo: [], redo: [], rect: null, out: null, crop: null, cropURL: '', ai: null, result: null, cm: null, gens: [], genSel: -1, partsKey: null, detState: 'idle' });
+  promptDirty = false; S.promptKey = '';
+  clearCalibs(); RT.origC = null; RT.aiC = null; RT.dirty = false; RT.showOverlay = false; RT.overlayC = null;
+  if (maskBlob) { S.mctx.drawImage(await blobToCanvas(maskBlob), 0, 0, S.W, S.H); S.detState = 'restored'; S.partsKey = `${S.workMode}|${curId()}`; }
+  renderGens(); updateBBox(); fitView('sel');
+  goStep(cur() && S.prods.length ? 3 : 2);
+  if (!maskBlob) autoDetect();
+  photoHistSave();   // 记进“上传过的照片”（enhance.py 加的）
+  status(`已导入照片 · ${S.W}×${S.H}`);
+}
+
+// ---------- 自动识别（后台进行） ----------
+function detUI() {
+  const m = $('#detMsg'), st = S.detState;
+  m.className = 'msg' + (st === 'ok' || st === 'restored' ? ' ok' : st === 'fail' || st === 'off' ? ' warn' : '');
+  m.textContent = {
+    idle: '准备自动识别衣服…',
+    loading: '正在自动识别衣服…第一次使用要下载识别模型，请稍等。',
+    ok: '已自动识别。看看蓝色是否盖住了要换的衣服。',
+    restored: '已恢复上次的区域。',
+    fail: '自动识别没成功：' + S.detErr + ' 请用画笔把要换的衣服涂成蓝色。',
+    off: '在线版不能自动识别。请用画笔把要换的衣服涂成蓝色（大致涂满即可）。'
+  }[st];
+  $('#btnRedetect').hidden = hosted || st === 'loading';
+}
+let detecting = false;
+async function autoDetect() {
+  if (hosted) { S.detState = 'off'; detUI(); return; }
+  if (detecting || !S.orig) return;
+  detecting = true; S.detState = 'loading'; detUI();
+  const photo = S.orig;
+  try {
+    await loadModel();
+    const sc = Math.min(1, 2048 / Math.max(S.W, S.H)), c = mk(Math.round(S.W * sc), Math.round(S.H * sc));
+    c.getContext('2d').drawImage(photo, 0, 0, c.width, c.height);
+    const url = URL.createObjectURL(await new Promise(r => c.toBlob(r, 'image/png')));
+    let out; try { out = await segmenter(url); } finally { URL.revokeObjectURL(url); }
+    if (photo !== S.orig) return; // 期间换了照片
+    S.seg = out.map(p => ({ label: p.label, c: maskToCanvas(p.mask, p.label) }));
+    S.detState = 'ok';
+    if (S.partsKey !== `${S.workMode}|${curId()}` || !S.bbox) applyParts(); else composeAuto();
+    rtRefreshUI();
+  } catch (e) { console.error(e); S.detState = 'fail'; S.detErr = e.message || String(e); setTool('brush'); }
+  finally { detecting = false; detUI(); refresh(); }
+}
+$('#btnRedetect').onclick = () => { S.seg = null; autoDetect(); };
+// 连通区域：给每块相连的像素编号，返回每块的面积
+function components(on, w, h) {
+  const lab = new Int32Array(w * h), sizes = [0], st = new Int32Array(w * h);
+  for (let i = 0; i < on.length; i++) {
+    if (!on[i] || lab[i]) continue;
+    const id = sizes.length; let sp = 0, cnt = 0; st[sp++] = i; lab[i] = id;
+    while (sp) {
+      const k = st[--sp], x = k % w; cnt++;
+      if (x > 0 && on[k - 1] && !lab[k - 1]) { lab[k - 1] = id; st[sp++] = k - 1; }
+      if (x < w - 1 && on[k + 1] && !lab[k + 1]) { lab[k + 1] = id; st[sp++] = k + 1; }
+      if (k >= w && on[k - w] && !lab[k - w]) { lab[k - w] = id; st[sp++] = k - w; }
+      if (k < on.length - w && on[k + w] && !lab[k + w]) { lab[k + w] = id; st[sp++] = k + w; }
+    }
+    sizes.push(cnt);
+  }
+  return { lab, sizes };
+}
+// 识别模型常在墙上、地上留下零星小斑点：每个部位只保留主体块，删掉远小于主体的碎块
+// 背景、头发、手臂天然可能被身体切成多块，放宽小块保留阈值，避免回擦时漏掉腋下背景或垂肩长发
+function maskToCanvas(m, label = '') {
+  const { width: w, height: h, data, channels } = m, n = w * h, on = new Uint8Array(n);
+  for (let i = 0; i < n; i++) on[i] = data[i * (channels || 1)] > 127 ? 1 : 0;
+  const { lab, sizes } = components(on, w, h);
+  let max = 0; for (const z of sizes) if (z > max) max = z;
+  const multiPart = label === 'Background' || label === 'Hair' || label === 'Left-arm' || label === 'Right-arm';
+  const keep = sizes.map(z => z >= max * (multiPart ? 0.008 : 0.15) && z >= n * 0.0004);
+  const c = mk(w, h), x = c.getContext('2d'), id = x.createImageData(w, h);
+  for (let i = 0; i < n; i++) { const j = i * 4; id.data[j] = id.data[j + 1] = id.data[j + 2] = 255; id.data[j + 3] = lab[i] && keep[lab[i]] ? 255 : 0; }
+  x.putImageData(id, 0, 0); return c;
+}
+
+// ---------- 识别模型 ----------
+let T = null, segmenter = null, segKey = '';
+const inCN = /Shanghai|Chongqing|Harbin|Urumqi|Hong_Kong|Macau|Taipei/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+async function loadModel() {
+  const prec = $('#selPrec').value;
+  if (segmenter && segKey === prec) return;
+  const bar = $('#prog'), fill = bar.firstElementChild; bar.hidden = false;
+  status('正在加载识别库…');
+  try { T ??= await loadTransformers(); }   // 先从本站服务器取识别程序（enhance.py 改的，loadTransformers 在文件末尾）
+  catch (e) { bar.hidden = true; throw new Error('识别库加载失败，请检查网络。'); }
+  T.env.allowLocalModels = false;
+  const v = $('#selSrc').value;
+  // 模型来源（enhance.py 加了本站）：这个浏览器以前从本站下载过模型、还存着，就直接用本站的（不联网）；
+  // 否则国内先用 hf-mirror（大文件实际从 Hugging Face 海外下载点发，不占本站 3 兆带宽，但链接每次不同、每次打开都重新下载），
+  // 不通再用本站（第一次下载 29MB，之后浏览器存一年），最后 Hugging Face。本站只放了“快速”精度的模型。
+  if (v === 'self' && prec !== 'q8') { bar.hidden = true; throw new Error('本站服务器只放了“快速”精度的识别模型：请在“识别设置”里把精度换成“快速”，或换个模型来源。'); }
+  const useSelf = !!SELF_MODELS && prec === 'q8';
+  const selfFirst = useSelf && v === 'auto' && await selfModelCached();
+  const order = v === 'hf' ? ['hf'] : v === 'mirror' ? ['mirror'] : v === 'self' ? ['self'] : selfFirst ? (inCN ? ['self', 'mirror', 'hf'] : ['self', 'hf', 'mirror']) : useSelf ? (inCN ? ['mirror', 'self', 'hf'] : ['hf', 'mirror', 'self']) : inCN ? ['mirror', 'hf'] : ['hf', 'mirror'];
+  const files = {};
+  const progress_callback = d => {
+    if (d.status === 'progress' && d.total) {
+      files[d.file] = [d.loaded, d.total];
+      let a = 0, b = 0; for (const k in files) { a += files[k][0]; b += files[k][1]; }
+      fill.style.width = (a / b * 100).toFixed(1) + '%';
+      status(`下载识别模型 ${(a / 1048576).toFixed(1)} / ${(b / 1048576).toFixed(1)} MB · 只需下载一次`);
+    }
+  };
+  const devices = prec === 'fp32' && navigator.gpu ? ['webgpu', 'wasm'] : ['wasm'];
+  let err;
+  for (const src of order) {
+    T.env.remoteHost = src === 'self' ? SELF_MODELS : src === 'mirror' ? 'https://hf-mirror.com/' : 'https://huggingface.co/';
+    for (const device of devices) {
+      try {
+        segmenter = await T.pipeline('image-segmentation', 'Xenova/segformer_b2_clothes', { device, dtype: prec, progress_callback });
+        segKey = prec; bar.hidden = true; return;
+      } catch (e) { err = e; console.warn(src, device, e); }
+    }
+  }
+  bar.hidden = true;
+  if (hosted) throw new Error('在线版无法下载识别模型。自动识别请用离线版 HTML 文件；画笔和框选在这里照常可用。');
+  throw new Error('模型下载失败，请在“识别设置”里换个模型来源再试。' + (err ? '（' + (err.message || err) + '）' : ''));
+}
+
+// ---------- 撤销 ----------
+function snap() { const c = mk(S.W, S.H); c.getContext('2d').drawImage(S.mask, 0, 0); return c; }
+function pushUndo() { if (!S.mask) return; S.undo.push(snap()); if (S.undo.length > 20) S.undo.shift(); S.redo = []; }
+function restore(from, to) {
+  if (!from.length) return; to.push(snap()); const c = from.pop();
+  S.mctx.clearRect(0, 0, S.W, S.H); S.mctx.drawImage(c, 0, 0); updateBBox(); render();
+}
+$('#btnUndo').onclick = () => restore(S.undo, S.redo);
+$('#btnRedo').onclick = () => restore(S.redo, S.undo);
+
+// ---------- 裁切框 ----------
+// 裁切框按“蓝色区域的主体”计算：忽略零星的小点（识别碎斑、误点的画笔）
+function updateBBox() {
+  if (!S.mask) return;
+  S.bbox = bboxOf(S.mask);
+  S.live = calcRect(); stepState();
+}
+function bboxOf(mask) {
+  const sc = Math.min(1, 512 / Math.max(S.W, S.H)), w = Math.max(1, Math.round(S.W * sc)), h = Math.max(1, Math.round(S.H * sc));
+  const c = mk(w, h), cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(mask, 0, 0, w, h);
+  const d = cx.getImageData(0, 0, w, h).data, on = new Uint8Array(w * h);
+  for (let i = 0; i < on.length; i++) on[i] = d[i * 4 + 3] > 40 ? 1 : 0;
+  const { lab, sizes } = components(on, w, h);
+  let max = 0; for (const z of sizes) if (z > max) max = z;
+  const keep = sizes.map(z => z >= Math.max(6, max * 0.03));
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let i = 0; i < on.length; i++) if (lab[i] && keep[lab[i]]) { const x = i % w, y = (i / w) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return x1 < 0 ? null : {
+    x0: Math.max(0, Math.floor(x0 / sc)), y0: Math.max(0, Math.floor(y0 / sc)),
+    x1: Math.min(S.W, Math.ceil((x1 + 1) / sc)), y1: Math.min(S.H, Math.ceil((y1 + 1) / sc))
+  };
+}
+function calcRect(b = S.bbox, useManual = true) {
+  if (useManual && S.manual) return { ...S.manual };
+  if (!b) return null;
+  if (isHeadMode()) return calcHeadRect(b);
+  const bw = b.x1 - b.x0, bh = b.y1 - b.y0, pad = Math.round(Math.max(bw, bh) * +$('#rPad').value / 100);
+  let w = bw + pad * 2, h = bh + pad * 2;
+  const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, r = +$('#selRatio').value;
+  if (r) { if (w / h < r) w = h * r; else h = w / r; }
+  w = Math.round(w); h = Math.round(h);
+  let x = Math.round(cx - w / 2), y = Math.round(cy - h / 2);
+  x = w <= S.W ? Math.min(Math.max(0, x), S.W - w) : Math.round((S.W - w) / 2);
+  y = h <= S.H ? Math.min(Math.max(0, y), S.H - h) : Math.round((S.H - h) / 2);
+  return { x, y, w, h };
+}
+$('#rPad').addEventListener('input', () => { syncLabels(); S.manual = null; S.live = calcRect(); render(); refresh(); });
+$('#selRatio').addEventListener('input', () => {
+  const r = +$('#selRatio').value, m = S.manual;
+  if (m && r) {
+    // 手动调过框：保持中心和面积，只改比例
+    const area = m.w * m.h, cx = m.x + m.w / 2, cy = m.y + m.h / 2;
+    let w = Math.sqrt(area * r), h = w / r;
+    if (w > S.W && h > S.H) { const k = Math.max(S.W / w, S.H / h); w *= k; h *= k; }
+    w = Math.round(w); h = Math.round(h);
+    let x = Math.round(cx - w / 2), y = Math.round(cy - h / 2);
+    x = w <= S.W ? Math.min(Math.max(0, x), S.W - w) : Math.round((S.W - w) / 2);
+    y = h <= S.H ? Math.min(Math.max(0, y), S.H - h) : Math.round((S.H - h) / 2);
+    S.manual = { x, y, w, h };
+  }
+  S.live = calcRect(); render(); refresh(); ratioChips(); batchUI();
+});
+function ratioChips() { const v = $('#selRatio').value; $$('.ratios .chip').forEach(b => b.classList.toggle('on', b.dataset.r === v)); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('.ratios .chip'); if (!b || b.disabled) return;
+  $('#selRatio').value = b.dataset.r; $('#selRatio').dispatchEvent(new Event('input'));
+  status(b.dataset.r === '0' ? '自由比例：框不锁比例，AI 出图会取最接近的标准比例' : `画面比例改为 ${b.textContent}`);
+});
+ratioChips();
+
+function makeCrop(rect, outW, outH, bg, mask = S.mask) {
+  const t = mk(rect.w, rect.h), tx = t.getContext('2d');
+  if (bg === 'keep') { tx.fillStyle = '#fff'; tx.fillRect(0, 0, rect.w, rect.h); tx.drawImage(S.orig, -rect.x, -rect.y); }
+  else {
+    tx.drawImage(S.orig, -rect.x, -rect.y);
+    tx.globalCompositeOperation = 'destination-in'; tx.drawImage(mask, -rect.x, -rect.y);
+    if (bg !== 'clear') { tx.globalCompositeOperation = 'destination-over'; tx.fillStyle = bg === 'white' ? '#fff' : '#808080'; tx.fillRect(0, 0, rect.w, rect.h); }
+  }
+  if (outW === rect.w && outH === rect.h) return t;
+  const o = mk(outW, outH), ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(t, 0, 0, outW, outH); return o;
+}
+
+let dlNS = null;
+if (hosted) { try { window.claude.use('downloads').then(n => { dlNS = n; }).catch(() => {}); } catch {} }
+async function download(blob, name) {
+  if (dlNS) {
+    try { await dlNS.save({ filename: name, data: blob }); return true; }
+    catch (e) { status(e && e.code === 'declined' ? '已取消保存' : '保存失败：' + ((e && (e.message || e.code)) || e)); return false; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  return true;
+}
+const toBlob = (c, type = 'image/png', q) => new Promise(r => c.toBlob(r, type, q));
+
+
+const blobToDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+function dataURLToBlob(u) {
+  const [h, d] = u.split(','), mime = (h.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream';
+  const bin = atob(d), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return new Blob([a], { type: mime });
+}
+const settings = () => ({ pad: $('#rPad').value, ratio: $('#selRatio').value, size: $('#selSize').value, bg: segVal('bg'), mode: segVal('mode'), fit: segVal('fit'), grow: $('#rGrow').value, feather: $('#rFeather').value });
+function applySettings(s) {
+  if (!s) return;
+  const m = { pad: '#rPad', ratio: '#selRatio', size: '#selSize', grow: '#rGrow', feather: '#rFeather' };
+  for (const k in m) if (s[k] != null) $(m[k]).value = s[k];
+  ['bg', 'mode', 'fit'].forEach(k => s[k] && segSet(k, s[k]));
+  syncLabels(); ratioChips();
+}
+async function jobObject() { return { app: 'cloth-crop-paste', v: 1, name: S.name, W: S.W, H: S.H, rect: S.rect, out: S.out, settings: settings(), maskBlob: await toBlob(S.mask) }; }
+$('#btnJob').onclick = async () => {
+  const j = await jobObject();
+  const json = { ...j, maskBlob: undefined, image: await blobToDataURL(S.srcBlob), mask: await blobToDataURL(j.maskBlob) };
+  if (await download(new Blob([JSON.stringify(json)], { type: 'application/json' }), `${S.name}_job.json`)) status('任务文件已保存 · 以后打开它就能继续贴回');
+};
+async function openJob(j, imgBlob, maskBlob) {
+  await openPhoto(imgBlob, j.name || 'photo', maskBlob);
+  applySettings(j.settings); updateBBox();
+  if (j.rect) {
+    S.rect = j.rect; S.out = j.out || { w: j.rect.w, h: j.rect.h };
+    S.crop = makeCrop(S.rect, S.out.w, S.out.h, segVal('bg')); showLock();
+  }
+  refresh(); goStep(S.rect ? 4 : 3);
+  status(`已恢复 ${S.name}`);
+}
+$('#fileJob').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (j.app !== 'cloth-crop-paste') throw new Error('不是本工具的任务文件');
+    await openJob(j, dataURLToBlob(j.image), j.mask ? dataURLToBlob(j.mask) : null);
+  } catch (err) { status('任务文件打开失败：' + err.message); }
+};
+function idb() {
+  return new Promise((res, rej) => { try { const r = indexedDB.open('cloth-crop-paste' + NS, 2); r.onupgradeneeded = () => { const d = r.result; for (const n of ['k', 'hist', 'photos']) if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, n === 'k' ? undefined : { keyPath: 'id' }); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
+}
+async function saveLast() {
+  try { const j = await jobObject(); j.imgBlob = S.srcBlob; const db = await idb(); db.transaction('k', 'readwrite').objectStore('k').put(j, 'last'); } catch (e) { console.warn(e); }
+}
+async function getLast() {
+  try { const db = await idb(); return await new Promise(r => { const q = db.transaction('k').objectStore('k').get('last'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch { return null; }
+}
+getLast().then(j => {
+  if (!j || !j.imgBlob) return;
+  $('#restoreBox').hidden = false; const b = $('#btnRestore'); b.textContent = `继续上次：${j.name}`;
+  b.onclick = () => openJob(j, j.imgBlob, j.maskBlob);
+});
+
+
+// ---------- 贴回 ----------
+function boxBlur(a, w, h, r, passes = 2) {
+  if (r < 1) return a;
+  let src = a, dst = new Float32Array(a.length); const n = 2 * r + 1;
+  for (let p = 0; p < passes; p++) {
+    for (let y = 0; y < h; y++) {
+      const o = y * w; let acc = 0;
+      for (let i = -r; i <= r; i++) acc += src[o + Math.min(w - 1, Math.max(0, i))];
+      for (let x = 0; x < w; x++) { dst[o + x] = acc / n; acc += src[o + Math.min(w - 1, x + r + 1)] - src[o + Math.max(0, x - r)]; }
+    }
+    [src, dst] = [dst, src];
+    for (let x = 0; x < w; x++) {
+      let acc = 0;
+      for (let i = -r; i <= r; i++) acc += src[Math.min(h - 1, Math.max(0, i)) * w + x];
+      for (let y = 0; y < h; y++) { dst[y * w + x] = acc / n; acc += src[Math.min(h - 1, y + r + 1) * w + x] - src[Math.max(0, y - r) * w + x]; }
+    }
+    [src, dst] = [dst, src];
+  }
+  return src;
+}
+const smooth = (e0, e1, v) => { const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+function buildAlpha(rect) {
+  const { x, y, w, h } = rect, feather = +$('#rFeather').value, grow = +$('#rGrow').value;
+  let a = new Float32Array(w * h);
+  if (segVal('mode') === 'mask') {
+    const m = mk(w, h), mx = m.getContext('2d', { willReadFrequently: true }); mx.drawImage(S.mask, -x, -y);
+    const d = mx.getImageData(0, 0, w, h).data;
+    for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] / 255;
+    if (grow) { const b = boxBlur(a, w, h, Math.abs(grow), 1); for (let i = 0; i < a.length; i++) a[i] = grow > 0 ? smooth(0.02, 0.5, b[i]) : smooth(0.5, 0.98, b[i]); }
+    if (feather) a = boxBlur(a, w, h, Math.round(feather / 2), 2);
+  } else {
+    // 整框：只羽化框在画面内部的边，贴着照片边缘的一侧不羽化
+    const f = Math.max(1, feather), L = x > 0, R = x + w < S.W, U = y > 0, D = y + h < S.H;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      let d = Infinity;
+      if (L) d = Math.min(d, i + 0.5); if (R) d = Math.min(d, w - i - 0.5);
+      if (U) d = Math.min(d, j + 0.5); if (D) d = Math.min(d, h - j - 0.5);
+      a[j * w + i] = feather ? smooth(0, 1, d / f) : 1;
+    }
+  }
+  return a;
+}
+function fitAI(rect) {
+  const c = mk(rect.w, rect.h), x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+  const ai = S.ai;
+  if (segVal('fit') === 'cover') {
+    const s = Math.max(rect.w / ai.width, rect.h / ai.height), dw = ai.width * s, dh = ai.height * s;
+    x.drawImage(ai, (rect.w - dw) / 2, (rect.h - dh) / 2, dw, dh);
+  } else x.drawImage(ai, 0, 0, rect.w, rect.h);
+  return c;
+}
+// ---------- 一键追色 ----------
+// AI 图里衣服以外的部分（皮肤、背景、头发）应该和原图一致。
+// 逐像素对照这部分，拟合一个 3×4 颜色矩阵（AI 颜色 → 原图颜色），再套用到整张 AI 图上。
+function solve4(A, b) {
+  const M = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < 4; c++) {
+    let p = c; for (let r = c + 1; r < 4; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    [M[c], M[p]] = [M[p], M[c]];
+    const d = M[c][c] || 1e-9;
+    for (let r = 0; r < 4; r++) if (r !== c) { const f = M[r][c] / d; for (let k = c; k < 5; k++) M[r][k] -= f * M[c][k]; }
+  }
+  return M.map((r, i) => r[4] / (r[i] || 1e-9));
+}
+function lsq(X, Y, w, n) {
+  const XtX = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], XtY = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+  let cnt = 0;
+  for (let k = 0; k < n; k++) {
+    if (!w[k]) continue; cnt++;
+    const v = [X[k * 3], X[k * 3 + 1], X[k * 3 + 2], 1];
+    for (let i = 0; i < 4; i++) { for (let j = 0; j < 4; j++) XtX[i][j] += v[i] * v[j]; for (let c = 0; c < 3; c++) XtY[c][i] += v[i] * Y[k * 3 + c]; }
+  }
+  const lam = Math.max(1, cnt) * 2e-3; // 轻微地拉向“不改颜色”，防止样本单一时矩阵失控
+  const A = XtX.map((r, i) => r.map((x, j) => x + (i === j ? lam : 0)));
+  return [0, 1, 2].map(c => solve4(A, XtY[c].map((x, i) => x + (i === c ? lam : 0))));
+}
+function fitColor(rect, aiC) {
+  const sc = Math.min(1, 256 / Math.max(rect.w, rect.h));
+  const sw = Math.max(8, Math.round(rect.w * sc)), sh = Math.max(8, Math.round(rect.h * sc)), kx = sw / rect.w, ky = sh / rect.h;
+  const grab = (src, dx, dy, dw, dh) => { const c = mk(sw, sh), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(src, dx, dy, dw, dh); return x.getImageData(0, 0, sw, sh).data; };
+  const A = grab(aiC, 0, 0, sw, sh);
+  const O = grab(S.orig, -rect.x * kx, -rect.y * ky, S.W * kx, S.H * ky);
+  const Mk = grab(S.mask, -rect.x * kx, -rect.y * ky, S.W * kx, S.H * ky);
+  let m = new Float32Array(sw * sh);
+  for (let i = 0; i < m.length; i++) m[i] = Mk[i * 4 + 3] / 255;
+  m = boxBlur(m, sw, sh, Math.max(2, Math.round(Math.max(sw, sh) * 0.04)), 1); // 避开衣服边缘一圈
+  const X = [], Y = [], XA = [], YA = [];
+  for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) {
+    const ix = rect.x + (i + .5) / kx, iy = rect.y + (j + .5) / ky;
+    if (ix < 0 || iy < 0 || ix >= S.W || iy >= S.H) continue;
+    const p = j * sw + i; if (A[p * 4 + 3] < 250) continue;
+    const a = [A[p * 4] / 255, A[p * 4 + 1] / 255, A[p * 4 + 2] / 255], o = [O[p * 4] / 255, O[p * 4 + 1] / 255, O[p * 4 + 2] / 255];
+    XA.push(...a); YA.push(...o);
+    if (m[p] <= 0.01) { X.push(...a); Y.push(...o); }
+  }
+  const n = X.length / 3, total = Math.max(1, XA.length / 3);
+  if (n < 300) {
+    // 衣服几乎占满画面，没有可对照的区域：退回到整体色调（均值/方差）匹配
+    const st = arr => { const mu = [0, 0, 0], sd = [0, 0, 0], k = arr.length / 3; for (let i = 0; i < arr.length; i++) mu[i % 3] += arr[i] / k; for (let i = 0; i < arr.length; i++) sd[i % 3] += (arr[i] - mu[i % 3]) ** 2 / k; return [mu, sd.map(Math.sqrt)]; };
+    const [ma, sa] = st(XA), [mo, so] = st(YA);
+    const M = [0, 1, 2].map(c => { const g = Math.min(1.6, Math.max(0.6, so[c] / (sa[c] || 1e-3))), r = [0, 0, 0, 0]; r[c] = g; r[3] = mo[c] - g * ma[c]; return r; });
+    return { M, mode: 'global' };
+  }
+  const w = new Uint8Array(n).fill(1); let M;
+  for (let it = 0; it < 3; it++) {
+    M = lsq(X, Y, w, n);
+    const r = new Float32Array(n); let s = 0, cnt = 0;
+    for (let k = 0; k < n; k++) {
+      let e = 0;
+      for (let c = 0; c < 3; c++) { const pr = M[c][0] * X[k * 3] + M[c][1] * X[k * 3 + 1] + M[c][2] * X[k * 3 + 2] + M[c][3]; e += (pr - Y[k * 3 + c]) ** 2; }
+      r[k] = Math.sqrt(e); if (w[k]) { s += e; cnt++; }
+    }
+    const thr = 2.5 * Math.sqrt(s / Math.max(1, cnt)) + 0.01; // 丢掉 AI 改动过的、对不上的像素
+    for (let k = 0; k < n; k++) w[k] = r[k] < thr ? 1 : 0;
+  }
+  return { M, mode: 'match', share: n / total };
+}
+function applyColor(c, M, k) {
+  const x = c.getContext('2d', { willReadFrequently: true }), id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
+    for (let ch = 0; ch < 3; ch++) {
+      const m = M[ch], v = (m[0] * r + m[1] * g + m[2] * b + m[3]) * 255;
+      d[i + ch] = d[i + ch] + (v - d[i + ch]) * k;
+    }
+  }
+  x.putImageData(id, 0, 0);
+}
+function colorOn() { return $('#swColor').getAttribute('aria-checked') === 'true'; }
+$('#swColor').onclick = () => {
+  const on = !colorOn(); $('#swColor').setAttribute('aria-checked', on);
+  $('#rowColor').hidden = !on; if (!on) $('#cmInfo').textContent = '';
+  schedulePaste();
+};
+
+function paste(opts = {}) {
+  if (!S.ai || !S.rect) return;
+  const rect = S.rect, aiC = fitAI(rect);
+  if (colorOn()) {
+    S.cm ??= fitColor(rect, aiC);
+    applyColor(aiC, S.cm.M, +$('#rColor').value / 100);
+    $('#cmInfo').textContent = S.cm.mode === 'global' ? '按整体色调' : `参照 ${Math.round(S.cm.share * 100)}% 未改动区域`;
+  }
+  const manual = opts.manual !== false;
+  const mode = opts.mode || rtMode();
+  const res = rtPasteCompose(rect, aiC, { manual, mode });
+  S.result = res;
+  if (manual) {
+    stepState();
+    rtRefreshUI();
+    if (S.tab === 'res') render();
+  }
+}
+let pasteTimer = 0;
+const schedulePaste = () => { clearTimeout(pasteTimer); pasteTimer = setTimeout(paste, 120); };
+
+const GEN_RATIOS = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'];
+const API_DEF = { base: 'https://generativelanguage.googleapis.com', key: '', model: 'gemini-nano-banana-2.1', text: 'gemini-3.8-flash', auth: 'google' };
+function apiCfg() {
+  return { base: $('#apiBase').value.trim() || API_DEF.base, key: $('#apiKey').value.trim(), model: $('#apiModel').value.trim() || API_DEF.model, text: $('#apiText').value.trim() || API_DEF.text, auth: $('#apiAuth').value };
+}
+(function loadApi() {
+  let c = {}; try { c = JSON.parse(localStorage.getItem('ccp-api' + NS) || '{}'); } catch {}
+  c = { ...API_DEF, ...c };
+  $('#apiBase').value = c.base; $('#apiKey').value = c.key; $('#apiModel').value = c.model; $('#apiText').value = c.text; $('#apiAuth').value = c.auth;
+  if (!c.key) $('#apiBox').open = true;
+})();
+function saveApi() {
+  try { localStorage.setItem('ccp-api' + NS, JSON.stringify(apiCfg())); } catch {}
+  $('#modelTag').textContent = /nano-banana-2\.1/.test(apiCfg().model) ? 'Nano Banana 2.1' : apiCfg().model;
+  apiHint();
+}
+['#apiBase', '#apiKey', '#apiModel', '#apiText', '#apiAuth'].forEach(s => $(s).addEventListener('change', saveApi));
+$('#apiBase').addEventListener('change', () => { if (!/googleapis\.com/.test($('#apiBase').value)) { $('#apiAuth').value = 'bearer'; saveApi(); } });
+
+// 比例：跟随裁切框，取接口支持的最接近比例
+function genRatio(crop = S.crop) {
+  if (!crop) return null;
+  const r = crop.width / crop.height;
+  let best = GEN_RATIOS[0], bd = Infinity;
+  for (const s of GEN_RATIOS) { const [a, b] = s.split(':').map(Number), d = Math.abs(Math.log(a / b / r)); if (d < bd) { bd = d; best = s; } }
+  return { ratio: best, off: Math.exp(bd) - 1 };
+}
+function genRatioInfo() {
+  const g = genRatio(), el = $('#genRatio');
+  if (!g) { el.textContent = '先完成第 3 步'; return; }
+  el.textContent = g.off > 0.02 ? `${g.ratio}（裁切框比例不在支持列表，建议第 3 步选固定比例）` : `${g.ratio} · 跟随裁切框`;
+}
+
+
+const blobToB64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.readAsDataURL(b); });
+async function imgPart(src, max = 2048) {
+  const c = src instanceof HTMLCanvasElement ? src : await blobToCanvas(src);
+  const s = Math.min(1, max / Math.max(c.width, c.height)), o = mk(Math.round(c.width * s), Math.round(c.height * s)), x = o.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, o.width, o.height);
+  return { inline_data: { mime_type: 'image/jpeg', data: await blobToB64(await toBlob(o, 'image/jpeg', 0.88)) } };
+}
+// ---------- 请求：进度、超时与取消 ----------
+// 用 XMLHttpRequest 发请求，这样能看到“上传多少 / AI 生成中 / 接收多少”，卡在哪一步一目了然。
+const inflight = new Set();
+const SOFT_SEC = 60;                                   // 超过 60 秒先提示“比平时慢”，但不掐断
+const timeoutSec = () => +$('#selTimeout').value || 180; // 最长等待，超过才真正判定超时
+const mb = n => (n / 1048576).toFixed(n < 1048576 ? 2 : 1) + ' MB';
+const authHeaders = cfg => { const h = { 'Content-Type': 'application/json' }; if (cfg.auth === 'bearer') h.Authorization = 'Bearer ' + cfg.key; else h['x-goog-api-key'] = cfg.key; return h; };
+function failErr(reason, what) {
+  if (reason === 'cancel') { const e = new Error('已取消'); e.cancel = true; return e; }
+  const e = new Error(`超时了：${what}等了 ${timeoutSec()} 秒还没有返回。`); e.timeout = true; return e;
+}
+function sendXHR(url, headers, body, what, on = () => {}) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest(), payload = JSON.stringify(body), t0 = Date.now();
+    const ctl = { abort: r => { ctl.reason = r; x.abort(); } }; inflight.add(ctl);
+    const hard = setTimeout(() => ctl.abort('timeout'), timeoutSec() * 1000);
+    const soft = setTimeout(() => on('slow', { sec: SOFT_SEC }), SOFT_SEC * 1000);
+    const done = () => { clearTimeout(hard); clearTimeout(soft); inflight.delete(ctl); };
+    x.open('POST', url);
+    for (const k in headers) x.setRequestHeader(k, headers[k]);
+    x.upload.onprogress = e => on('up', { loaded: e.loaded, total: e.total || payload.length });
+    x.upload.onload = () => on('sent', { sec: (Date.now() - t0) / 1000 });
+    x.onreadystatechange = () => { if (x.readyState === 2) on('headers', { sec: (Date.now() - t0) / 1000 }); };
+    x.onprogress = e => on('down', { loaded: e.loaded, total: e.lengthComputable ? e.total : 0 });
+    x.onload = () => {
+      done(); const txt = x.responseText || ''; let j = {}; try { j = JSON.parse(txt); } catch {}
+      on('done', { sec: (Date.now() - t0) / 1000, bytes: txt.length });
+      if (x.status < 200 || x.status >= 300) return reject(new Error(`接口返回 ${x.status}：${(j.error && j.error.message) || txt.slice(0, 200)}`));
+      resolve(j);
+    };
+    x.onerror = () => { done(); reject(new Error('连不上接口地址。国内直连谷歌通常会失败，请在右上角“设置”里换成中转地址，或开代理。')); };
+    x.onabort = () => { done(); reject(failErr(ctl.reason, what)); };
+    on('start', { size: payload.length });
+    x.send(payload);
+  });
+}
+const cancelAll = () => inflight.forEach(c => c.abort('cancel'));
+async function callModel(parts, cfg, ratio, size, on) {
+  const url = `${cfg.base.replace(/\/+$/, '')}/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`;
+  const body = { contents: [{ role: 'user', parts }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: { aspectRatio: ratio, imageSize: size } } };
+  const j = await sendXHR(url, authHeaders(cfg), body, '生成试穿图', on);
+  if (j.promptFeedback && j.promptFeedback.blockReason) throw new Error('请求被拦截：' + j.promptFeedback.blockReason);
+  const cand = (j.candidates || [])[0] || {}, ps = (cand.content && cand.content.parts) || [];
+  for (const p of ps) {
+    const d = p.inlineData || p.inline_data;
+    if (d && d.data) { const bin = atob(d.data), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: d.mimeType || d.mime_type || 'image/png' }); }
+  }
+  const t = ps.map(p => p.text).filter(Boolean).join(' ');
+  throw new Error('模型没有返回图片' + (cand.finishReason ? `（${cand.finishReason}）` : '') + (t ? '：' + t.slice(0, 160) : ''));
+}
+
+const ROLE = { white: '白底图', detail: '细节图', fit: 'fitting图' };
+const ROLE_DESC = { white: '产品白底图（款式、颜色、结构的依据）', detail: '产品细节图（面料、纽扣等细节的依据）', fit: '产品 fitting 图（上身效果、长度和松量的依据，不取其人物、姿势和背景）' };
+const refs = a => a.map(i => `图${i + 2}`).join('、');
+const byRole = (r, items = S.prods) => items.map((p, i) => p.role === r ? i : -1).filter(i => i >= 0);
+// 没有调用 AI 时的通用模板；“AI 倒推提示词”会把每一段写具体
+function autoPrompt(it = cur()) {
+  const items = it ? it.items : [];
+  if (!items.length) return '';
+  const name = ((it && it.name) || '').trim() || '产品服装';
+  const w = byRole('white', items), d = byRole('detail', items), f = byRole('fit', items), main = w.length ? w : f.length ? f : d, all = refs(items.map((_, i) => i));
+  const L = [`以图1人物照片为唯一底图，将人物原本穿着的服装完整替换为${refs(main)}中的${name}` + (d.length ? `，并依据${refs(d)}还原面料与细节` : '') + '。保持图1原始构图、镜头视角、人物姿势、背景、整体色调和曝光不变。', '', '参考图分工：', '', '图1决定人物身份、身体比例、姿势、拍摄视角、光照、曝光和画面质感。', ''];
+  if (w.length) L.push(`${refs(w)}仅提供服装的款式、颜色、面料、版型、衣长、袖长、领口、门襟及配件布局。`, '');
+  if (d.length) L.push(`${refs(d)}仅补充面料纹理、配件形状与表面质感等细节，不提供细节在成片中的尺寸比例，也不改变服装结构。`, '');
+  if (f.length) L.push(`${refs(f)}仅提供上身效果参考：衣长落点、松量、穿着方式与褶皱走向；不得采用其中模特的身份、身材、姿势、背景或光照。`, '');
+  L.push(`不得将${all}的平铺视角、产品照背景或棚拍光照带入图1。`, '',
+    '穿着与替换范围：', '', '完整移除原服装的所有痕迹，使人物实际穿着新服装。替换范围包括躯干、肩部、新衣袖覆盖的手臂区域以及新衣摆自然占据的区域；保持手部位置与动作不变。保持人物原有身体结构与比例，在肩部、腋下、肘部、腰侧和下摆形成适量自然褶皱，不能将平铺产品直接粘贴在身上。', '',
+    '光照与材质融合：', '', '以图1原始光照为唯一依据，重新计算领口、腋下、袖口、门襟与衣摆处的自然阴影。不要复制产品图的均匀棚拍曝光，不局部提亮衣服，不调整整张照片的色彩。匹配图1的清晰度、景深、颗粒和噪点，纹理可见程度符合人物在画面中的实际大小。', '',
+    '除新服装及其必要的遮挡和接触阴影外，其余区域保持不变。输出图1的完整画面，保持原始长宽比、人物大小和画面位置，满版无边框，不裁切、不扩图，不添加文字、水印或白条。');
+  return L.join('\n');
+}
+
+// ---------- AI 倒推提示词 ----------
+const INFER_SAMPLE = `以图1人物照片为唯一底图，将人物原本穿着的白色背心完整替换为图2中的Baby Cashmere小山羊绒长袖开衫，并依据图3还原金属纽扣与针织细节。保持图1原始构图、镜头视角、人物姿势、背景、整体色调和曝光不变。
+
+参考图分工：
+
+图1决定人物身份、身体比例、姿势、拍摄视角、光照、曝光和画面质感。
+
+图2仅提供开衫的款式、颜色、面料、版型、衣长、袖长、领口、门襟及纽扣布局。
+
+图3仅补充金属纽扣的形状、浮雕纹样、表面质感及针织细节，不提供纽扣在成片中的尺寸比例，也不改变图2的服装结构。
+
+不得将图2、图3的平铺视角、产品照背景或棚拍光照带入图1。
+
+准确还原开衫设计：
+
+暖调奶油米白色，带有非常细微的天然纱线色差；细针平纹针织，质地柔软、轻盈、细密，表面具有短而细腻的小山羊绒绒毛。保留参考款的深V领、同色针织领边与门襟、略宽松的直身版型、自然肩线、完整长袖、罗纹袖口和罗纹下摆。
+
+衣身保持细密平纹，罗纹主要出现在袖口和下摆。衣长、袖长及松量依照图2相对比例适配人物，不改成紧身针织衫、短款露腰上衣或厚重粗针毛衣。下摆自然垂落在裤腰外，按参考款衣长覆盖相应区域，不自动塞入短裤。
+
+金属纽扣：
+
+门襟保留图2中的五颗圆形金属纽扣，扣合状态、位置、间距及纽扣与门襟的大小比例均以图2为准，尤其保留靠近下摆处的实际排列关系。
+
+根据图3还原金色外缘、深色凹底、金色植物浮雕纹样及细小刻纹。纽扣为真实缝合在门襟上的小型服装配件，不因特写参考而被放大成胸针。各颗纽扣保持同款设计，并随门襟角度呈现合理的透视、反光与局部遮挡，不机械复制同一块高光。
+
+穿着与替换范围：
+
+完整移除白背心的肩带、领口、衣身和下摆痕迹，使人物实际穿着这件长袖开衫。开衫按图2扣合，保留原款V领深度，不额外添加内搭，不残留白背心边缘。
+
+替换范围包括躯干、肩部、新袖子覆盖的双臂区域，以及新衣摆自然占据的区域。长袖应沿人物原有手臂姿势延伸至腕部，准确表现肩部、肘部和袖口的转折；保持原有手腕与手指的位置、形态和动作不变。原本应被衣袖遮住的皮肤、纹身或背心边缘自然被遮盖。
+
+保持图1人物原有身体结构与比例，不改变肩宽、胸部自然形态、腰围、手臂粗细或站姿。开衫应在身体外形成合理的穿着余量，以柔软织物的方式覆盖身体，不描摹或强化胸部轮廓。
+
+根据重力、手臂动作和身体转向，在肩部、腋下、肘部、腰侧和下摆形成适量自然褶皱。门襟与织纹随身体曲面产生合理透视，不能将平铺产品直接粘贴在身上，也不能出现纹理拉伸、袖管悬空、肢体重复或僵硬对称的褶皱。
+
+光照与材质融合：
+
+以图1原始光照为唯一依据，保持光源方向、受光与背光分布、阴影软硬程度及整体明暗关系。重新计算领口、肩部、腋下、袖口、门襟叠合处、纽扣底部与衣摆处的自然阴影。
+
+奶油米白色羊绒在图1环境中呈现对应的亮度和色温，保持暖米白本色，不变成纯白、灰白或明显偏黄。金属扣的高光方向和强度服从图1光线，不发光、不出现独立补光。不要复制产品图的均匀棚拍曝光，不局部提亮衣服，不调整整张照片的色彩。
+
+匹配图1的清晰度、景深、胶片颗粒、噪点和锐化程度。针织纹理、细短绒毛及纽扣浮雕的可见程度应符合人物在画面中的实际大小，不把微距特写的纹理尺度搬到全身照片中，不让衣服或纽扣比人物面部异常清晰。
+
+除新开衫及其必要的遮挡和接触阴影外，其余区域保持不变。保留人物面部、发型、表情、未被衣服遮盖的皮肤与纹身、手部、下装、鞋子、背景及原有物件。新衣摆可以自然遮住部分下装，但不重画或改变露出的下装。
+
+输出图1的完整画面，保持原始长宽比、人物大小和画面位置，满版无边框，不裁切、不扩图，不添加文字、水印或白条。`;
+function inferInstruction(it = cur()) {
+  const name = ((it && it.name) || '').trim();
+  const roles = (it ? it.items : []).map((p, i) => `图${i + 2} = ${ROLE[p.role]}`).join('；');
+  return `你是服装电商的 AI 换装提示词专家。请仔细观察上面的图片，为图像编辑模型 Nano Banana 写一段中文换装提示词。
+
+图片编号：图1 = 需要换装的人物局部照片；${roles}。${name ? `产品名称：${name}。` : ''}
+
+各类参考图的用法：
+- 白底图：决定服装的款式、颜色、面料、版型、衣长、袖长、领口、门襟、配件数量与布局。
+- 细节图：只补充面料纹理、纽扣/拉链/刺绣等配件的形状与质感，不决定它们在成片中的尺寸。
+- fitting图：只用来判断上身效果——衣长落在身体哪里、松量、是否扣合、是否塞进下装、褶皱走向；绝不能采用其中模特的身份、身材、姿势、背景或光照。
+
+写作要求：
+1. 观察图1：人物现在穿的是什么（颜色+品类，例如“白色背心”），手臂姿势，下装是什么，哪些区域会被新衣服覆盖。
+2. 观察产品图：准确写出颜色（含色调倾向）、面料与织法、表面质感、领型、门襟、版型、袖型、袖口/下摆工艺、配件数量与位置、扣合状态，以及参考衣长和松量（有 fitting 图时以它为准）。
+3. 完全按照下面【格式样例】的段落结构和语气来写：开头总述 → 参考图分工 → 准确还原XX设计 → （有显著配件时）配件小节 → 穿着与替换范围 → 光照与材质融合 → 保持不变的区域 → 输出要求。小节标题按实际服装改写，没有的配件就不写那一节。
+4. 图片编号必须和上面一致。只描述你在图中真正看到的内容，不要照抄样例里的具体颜色、面料和纽扣。
+5. 只输出提示词正文，不要任何解释、前言或 Markdown 符号。
+
+【格式样例】（仅供参考结构，内容必须按本次图片重写）
+${INFER_SAMPLE}`;
+}
+const cleanPrompt = t => t.replace(/^```[a-z]*\n?|```$/g, '').replace(/^\s*#+\s*/gm, '').replace(/\*\*/g, '');
+async function callText(parts, cfg, onText = () => {}, on = () => {}) {
+  const base = `${cfg.base.replace(/\/+$/, '')}/v1beta/models/${encodeURIComponent(cfg.text)}`, body = { contents: [{ role: 'user', parts }] };
+  const ac = new AbortController(), ctl = { abort: r => { ctl.reason = r; ac.abort(); } }; inflight.add(ctl);
+  const hard = setTimeout(() => ctl.abort('timeout'), timeoutSec() * 1000), t0 = Date.now();
+  let out = '';
+  try {
+    let res;
+    on('start', { size: JSON.stringify(body).length });
+    try { res = await fetch(base + ':streamGenerateContent?alt=sse', { method: 'POST', headers: authHeaders(cfg), body: JSON.stringify(body), signal: ac.signal }); }
+    catch (e) { if (ctl.reason) throw failErr(ctl.reason, '分析衣服'); throw new Error('连不上接口地址。国内直连谷歌通常会失败，请在右上角“设置”里换成中转地址，或开代理。'); }
+    if (!res.ok || !res.body) {
+      // 有的中转不支持流式：退回普通请求
+      if (res.status === 404 || res.status === 400 || res.status === 405 || !res.body) {
+        clearTimeout(hard); inflight.delete(ctl);
+        const j = await sendXHR(base + ':generateContent', authHeaders(cfg), body, '分析衣服', on);
+        out = (((((j.candidates || [])[0] || {}).content || {}).parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
+        onText(cleanPrompt(out));
+      } else { const t = await res.text(); let j = {}; try { j = JSON.parse(t); } catch {} throw new Error(`接口返回 ${res.status}：${(j.error && j.error.message) || t.slice(0, 200)}`); }
+    } else {
+      on('headers', { sec: (Date.now() - t0) / 1000 });
+      const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+      for (;;) {
+        let r; try { r = await rd.read(); } catch (e) { if (ctl.reason) throw failErr(ctl.reason, '分析衣服'); throw e; }
+        if (r.done) break;
+        buf += dec.decode(r.value, { stream: true });
+        let k;
+        while ((k = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1);
+          if (!line.startsWith('data:')) continue;
+          let j; try { j = JSON.parse(line.slice(5)); } catch { continue; }
+          if (j.error) throw new Error('接口返回错误：' + (j.error.message || ''));
+          for (const p of ((((j.candidates || [])[0] || {}).content || {}).parts) || []) if (p.text && !p.thought) { out += p.text; onText(cleanPrompt(out)); }
+        }
+      }
+      on('done', { sec: (Date.now() - t0) / 1000, bytes: out.length });
+    }
+  } finally { clearTimeout(hard); inflight.delete(ctl); }
+  out = cleanPrompt(out).trim();
+  if (!out) throw new Error('模型没有返回文字');
+  return out;
+}
+
+// ---------- 截取 ----------
+function doCrop() {
+  const rect = S.live; if (!rect) return false;
+  const L = +$('#selSize').value, sc = L ? L / Math.max(rect.w, rect.h) : 1;
+  const outW = Math.round(rect.w * sc), outH = Math.round(rect.h * sc);
+  const same = S.rect && ['x', 'y', 'w', 'h'].every(k => S.rect[k] === rect[k]) && S.out && S.out.w === outW;
+  S.rect = { ...rect }; S.out = { w: outW, h: outH };
+  S.crop = makeCrop(rect, outW, outH, segVal('bg'));
+  if (!same) { S.ai = null; S.result = null; S.cm = null; S.promptKey = ''; RT.origC = null; RT.showOverlay = false; RT.overlayC = null; clearCalibs(); }
+  const t = mk(240, Math.round(240 * outH / outW)); t.getContext('2d').drawImage(S.crop, 0, 0, t.width, t.height); S.cropURL = t.toDataURL('image/jpeg', .85);
+  saveLast(); return true;
+}
+$('#btnDlCrop').onclick = async () => { if (S.crop && await download(await toBlob(S.crop), `${S.name}_crop_${S.crop.width}x${S.crop.height}.png`)) status('已保存 AI 看到的图'); };
+$('#btnMask').onclick = async () => {
+  const c = mk(S.W, S.H), x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, S.W, S.H);
+  const m = mk(S.W, S.H), mx = m.getContext('2d'); mx.drawImage(S.mask, 0, 0); mx.globalCompositeOperation = 'source-in'; mx.fillStyle = '#fff'; mx.fillRect(0, 0, S.W, S.H);
+  x.drawImage(m, 0, 0); download(await toBlob(c), `${S.name}_mask.png`);
+};
+
+// ---------- 结果 ----------
+async function openAI(blob, genIdx = S.genSel) {
+  if (!S.rect) { status('请先确认区域', true); return; }
+  S.ai = await blobToCanvas(blob); S.cm = null;
+  const g = genIdx >= 0 ? S.gens[genIdx] : null;
+  if (g && g.rtSnap && rtApplySnap(g.rtSnap)) {
+    // 恢复该张结果之前保存的手动修边
+  } else {
+    rtInitCanvases(S.rect, true);
+  }
+  paste(); saveLast(); refresh();
+}
+['#rGrow', '#rFeather'].forEach(s => $(s).addEventListener('input', schedulePaste));
+$('[data-seg=mode]').addEventListener('change', schedulePaste);
+$('[data-seg=fit]').addEventListener('change', () => { S.cm = null; schedulePaste(); });
+$('#rColor').addEventListener('input', schedulePaste);
+async function saveResult(jpg) {
+  if (!S.result) return;
+  if (await download(await toBlob(S.result, jpg ? 'image/jpeg' : 'image/png', 0.95), `${S.name}_${baseName(curName() || 'final')}.${jpg ? 'jpg' : 'png'}`)) status('成品已保存');
+}
+$('#btnPng').onclick = () => saveResult(false);
+$('#btnPatch').onclick = async () => {
+  if (!S.ai) return;
+  if (colorOn() && !S.cm) paste();
+  const c = patchOf(S.ai, S.cm);
+  if (await download(await toBlob(c, 'image/png'), `${S.name}_${baseName(curName() || 'cloth')}_局部.png`)) status(`已下载局部图（${c.width}×${c.height}${colorOn() ? '，已追色' : '，未追色'}）`);
+};
+$('#btnJpg').onclick = () => saveResult(true);
+function renderGens() {
+  $('#gens').innerHTML = S.gens.map((g, i) => `<button class="gen${i === S.genSel ? ' on' : ''}" data-i="${i}" title="用这张"><img src="${g.url}" alt="结果 ${i + 1}"></button>`).join('');
+}
+$('#gens').addEventListener('click', e => {
+  const b = e.target.closest('.gen'); if (!b) return;
+  rtSaveToCurrentGen();
+  S.genSel = +b.dataset.i; renderGens(); openAI(S.gens[S.genSel].blob, S.genSel).then(() => setTab('res'));
+});
+$('#fileAI').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  rtSaveToCurrentGen();
+  const b = f.slice(0, f.size, f.type); S.gens.push({ blob: b, url: URL.createObjectURL(b) }); S.genSel = S.gens.length - 1; renderGens();
+  await openAI(b, S.genSel); goStep(5);
+  if (S.result) histAdd({ res: await toBlob(S.result, 'image/jpeg', 0.95), patch: null, clothId: curId(), clothName: curName() || '外部导入', mode: isHeadMode() ? '换头·导入' : '导入' });
+};
+
+// ---------- 一键 AI 试穿 / AI 换头 ----------
+let promptDirty = false; S.promptKey = '';
+const promptKey = () => `${S.workMode}|${curId()}|${HS.scope}|${activeCalib() ? HS.calibSel : ''}|${S.rect ? [S.rect.x, S.rect.y, S.rect.w, S.rect.h].join(',') : ''}|${S.prods.map(p => p.role).join('')}`;
+$('#prompt').addEventListener('input', () => { promptDirty = true; });
+function apiHint() {
+  const err = $('#genErr');
+  if (hosted) { $('#keyCard').hidden = true; err.hidden = false; err.textContent = '在线版不能调用 AI 生成。请用离线版 HTML 文件，或在别的平台生成后点下面的“导入结果”。'; $('#btnGo').disabled = true; $('#btnInfer').disabled = true; return; }
+  $('#keyCard').hidden = !!apiCfg().key && !keyHold;
+}
+// 第一次使用的 Key：点「确认」或回车才检测、保存
+$('#quickKeyOk').onclick = () => quickConfirm();
+$('#quickKey').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); quickConfirm(); } });
+async function productParts(withLabels, it = cur(), crop = S.crop, opts = {}) {
+  const items = it ? it.items : [];
+  const head = !opts.forceCloth && isHeadMode();
+  const big = segVal('gsize') === '4K' ? 2048 : 1536;
+  if (!head) {
+    const parts = [{ text: '图1：人物照片（需要换装的局部）' }, await imgPart(crop, withLabels ? big : 1024)];
+    for (let i = 0; i < items.length; i++) parts.push({ text: `图${i + 2}：${(withLabels ? ROLE_DESC : ROLE)[items[i].role]}` }, await imgPart(items[i].blob, 1024));
+    return parts;
+  }
+  const parts = [{ text: '图1：底图人物照片（需要换头的头肩局部）' }, await imgPart(crop, withLabels ? big : 1024)];
+  const cal = !opts.skipCalib ? activeCalib() : null;
+  let idx = 2;
+  if (cal) {
+    parts.push({ text: `图${idx}：已按图1角度与光影校准好的新模特头部主参考` }, await imgPart(cal.blob, 1024));
+    idx++;
+  }
+  for (let i = 0; i < items.length; i++) {
+    const ext = await extractHeadRef(items[i].blob);
+    const desc = (withLabels ? HEAD_ROLE_DESC : HEAD_ROLE)[items[i].role] || '目标模特参考图';
+    parts.push({ text: `图${idx}：${desc}${ext.cropped ? '（已自动裁取头肩特写）' : ''}` }, await imgPart(ext.src, 1024));
+    idx++;
+  }
+  updatePair();
+  return parts;
+}
+const now = () => new Date().toTimeString().slice(0, 8);
+function log(text, cls) {
+  const li = document.createElement('li'); if (cls) li.className = cls;
+  li.innerHTML = `<time>${now()}</time><span></span>`; li.lastChild.textContent = text;
+  const L = $('#log'); L.appendChild(li); L.scrollTop = L.scrollHeight;
+  return { set: (t, c) => { li.lastChild.textContent = t; if (c !== undefined) li.className = c; } };
+}
+async function inferPrompt(live) {
+  const head = isHeadMode();
+  const parts = await productParts(false);
+  parts.push({ text: head ? headInferInstruction() : inferInstruction() });
+  const box = $('#livePrompt'); if (live) box.textContent = '';
+  let line;
+  const out = await callText(parts, apiCfg(), t => { if (live) { box.textContent = t; box.scrollTop = box.scrollHeight; } }, (ev, d) => {
+    if (!live) return;
+    if (ev === 'start') line = log(`发送${head ? '头部与模特' : '衣服'}分析请求（${Math.floor(parts.length / 2)} 张图，${mb(d.size)}）`);
+    if (ev === 'headers') log(`AI 开始写提示词（${d.sec.toFixed(1)} 秒后开始返回）`);
+    if (ev === 'done') log(`提示词写好了，共 ${d.bytes} 字，用时 ${d.sec.toFixed(1)} 秒`, 'ok');
+  });
+  $('#prompt').value = out; S.promptKey = promptKey(); promptDirty = false;
+  if (live) box.textContent = out;
+}
+$('#btnInfer').onclick = async () => {
+  if (!apiCfg().key) { apiHint(); $('#quickKey').focus(); status('先粘贴 API Key', true); return; }
+  const b = $('#btnInfer'); b.disabled = true; b.textContent = '分析中…';
+  try { $('#liveBox').hidden = false; await inferPrompt(true); status('提示词已更新'); } catch (e) { status(e.timeout ? e.message : '分析失败：' + e.message, true); }
+  b.disabled = false; b.textContent = isHeadMode() ? '重新分析头部' : '重新分析衣服';
+};
+$('#btnTpl').onclick = () => { $('#prompt').value = isHeadMode() ? headAutoPrompt() : autoPrompt(); promptDirty = true; };
+function stage(k, st, label) {
+  const li = $(`#stages [data-k=${k}]`); li.className = st || '';
+  if (label != null && li.querySelector('span')) li.querySelector('span').textContent = label;
+}
+let running = false;
+async function runGo() {
+  if (running) return;
+  const cfg = apiCfg(), err = $('#genErr'), head = isHeadMode();
+  if (hosted) { apiHint(); return; }
+  if (!cfg.key) { apiHint(); $('#quickKey').focus(); err.hidden = false; err.textContent = '先在上面粘贴 API Key。'; return; }
+  running = true; err.hidden = true; const btn = $('#btnGo'); btn.textContent = '取消生成'; btn.classList.remove('pri');
+  $('#stages').hidden = false; ['infer', 'gen', 'paste'].forEach(k => stage(k, ''));
+  stage('infer', '', head ? '分析头部与模特、写提示词' : '分析衣服、写提示词');
+  stage('gen', '', head ? '生成换头图' : '生成试穿图');
+  stage('paste', '', head ? '贴回并自动回擦保原衣' : '贴回校色并自动保原头');
+  $('#liveBox').hidden = false; $('#log').innerHTML = '';
+  let tick = 0;
+  try {
+    stage('infer', 'doing');
+    if (!promptDirty && (S.promptKey !== promptKey() || !$('#prompt').value.trim())) {
+      try { await inferPrompt(true); }
+      catch (e) {
+        if (e.cancel) throw e;
+        $('#prompt').value = head ? headAutoPrompt() : autoPrompt(); S.promptKey = promptKey(); $('#livePrompt').textContent = $('#prompt').value;
+        log((e.timeout ? '分析超时' : '分析失败：' + e.message) + '，改用通用提示词继续', 'warn');
+      }
+    } else { $('#livePrompt').textContent = $('#prompt').value; log(promptDirty ? '使用你修改过的提示词' : '沿用刚才写好的提示词'); }
+    stage('infer', 'done');
+    const n = +segVal('gcount'), g = genRatio(), size = segVal('gsize'), t0 = Date.now();
+    const parts = await productParts(true); parts.push({ text: $('#prompt').value });
+    // 每张图一条进度
+    const st = Array.from({ length: n }, () => ({ phase: '准备', line: null }));
+    const label = () => {
+      const sec = Math.round((Date.now() - t0) / 1000), p = (st.find(x => x.phase !== '完成') || st[0]).phase;
+      stage('gen', 'doing', `${n > 1 ? `${st.filter(x => x.phase === '完成').length}/${n} 张 · ` : ''}${p} · ${sec} 秒` + (sec >= SOFT_SEC ? `（已超过 ${SOFT_SEC} 秒，最多等 ${timeoutSec()} 秒）` : ''));
+    };
+    stage('gen', 'doing', `生成 ${n} 张${head ? '换头' : '试穿'}图`);
+    tick = setInterval(label, 1000);
+    const one = (i) => callModel(parts, cfg, g.ratio, size, (ev, d) => {
+      const s0 = st[i], tag = n > 1 ? `第 ${i + 1} 张：` : '';
+      if (ev === 'start') s0.phase = '上传中', s0.line = log(`${tag}开始上传（${parts.length / 2 | 0} 张图，共 ${mb(d.size)}，${g.ratio} · ${size}）`);
+      if (ev === 'up') { s0.phase = `上传 ${Math.round(d.loaded / d.total * 100)}%`; s0.line.set(`${tag}上传中 ${mb(d.loaded)} / ${mb(d.total)}`); }
+      if (ev === 'sent') { s0.phase = 'AI 正在生成'; s0.line.set(`${tag}上传完成（${d.sec.toFixed(1)} 秒），AI 正在生成…`); }
+      if (ev === 'headers') { s0.phase = '正在接收图片'; log(`${tag}AI 生成好了（共 ${d.sec.toFixed(1)} 秒），正在接收图片`); }
+      if (ev === 'down') s0.phase = `接收 ${mb(d.loaded)}`;
+      if (ev === 'slow') log(`${tag}已经 ${d.sec} 秒了，卡在“${s0.phase}”。还会继续等到 ${timeoutSec()} 秒，也可以点“取消生成”`, 'warn');
+      if (ev === 'done') { s0.phase = '完成'; log(`${tag}收到结果（${mb(d.bytes)}），总用时 ${d.sec.toFixed(1)} 秒`, 'ok'); }
+      label();
+    }).catch(e => { if (!e.cancel) log(`${n > 1 ? `第 ${i + 1} 张：` : ''}${e.timeout ? `超时，最后停在“${st[i].phase}”` : e.message}`, 'warn'); st[i].phase = '完成'; throw e; });
+    const out = await Promise.allSettled(Array.from({ length: n }, (_, i) => one(i)));
+    clearInterval(tick);
+    const ok = out.filter(o => o.status === 'fulfilled').map(o => o.value), bad = out.filter(o => o.status === 'rejected');
+    if (!ok.length) throw bad[0].reason;
+    stage('gen', 'done', `生成了 ${ok.length} 张` + (bad.length ? `（${bad.length} 张${bad.some(b => b.reason.timeout) ? '超时' : '失败'}）` : ''));
+    stage('paste', 'doing');
+    rtSaveToCurrentGen();
+    const first = S.gens.length; ok.forEach(b => S.gens.push({ blob: b, url: URL.createObjectURL(b) }));
+    S.genSel = first; renderGens(); await openAI(ok[0], first);
+    const histMode = head ? (activeCalib() ? '换头·精修' : '换头') : '单件';
+    for (const b of ok) { const ai = await blobToCanvas(b), res = composite(S.mask, S.rect, ai); histAdd({ res: await toBlob(res, 'image/jpeg', 0.95), patch: await toBlob(patchOf(ai, composite.cm), 'image/png'), clothId: curId(), clothName: curName(), mode: histMode }); }
+    stage('paste', 'done'); log(head ? '已贴回照片并自动回擦保护实拍衣服' : '已贴回照片并自动回擦保护原图头部', 'ok'); goStep(5);
+    status(`完成！生成了 ${ok.length} 张，已自动回擦保护，可用下方画笔微调`);
+  } catch (e) {
+    console.error(e); clearInterval(tick);
+    $$('#stages li.doing').forEach(li => { li.className = e.cancel ? '' : 'fail'; const sp = li.querySelector('span'); if (sp) sp.textContent = e.cancel ? '已取消' : e.timeout ? '超时了' : '没成功'; });
+    err.hidden = false; err.className = 'msg' + (e.cancel ? '' : ' warn');
+    err.textContent = e.cancel ? '已取消生成。' : e.timeout ? `${e.message}看下面的“过程记录”能知道卡在哪：卡在“上传”是网络/代理太慢；卡在“AI 正在生成”是 AI 服务慢或繁忙，可以把清晰度改成 1K、或在设置里把最长等待调大。` : '没成功：' + (e.message || e);
+    if (e.cancel) log('已取消', 'warn');
+  } finally { running = false; btn.disabled = false; updateHeadStep4UI(); apiHint(); }
+}
+$('#btnGo').onclick = () => {
+  if (running) { cancelAll(); return; }
+  if (isHeadMode() && HS.twoStep && !activeCalib()) { runHeadCalib(); return; }
+  runGo();
+};
+$('#btnAgain').onclick = () => { goStep(4); runGo(); };
+$('#btnOther').onclick = () => { goStep(2); $('#lib').classList.add('open'); };
+$('#btnNewPhoto').onclick = () => { goStep(1); pickPhoto(); };
+
+// ---------- 素材库 ----------
+const uid = () => Math.random().toString(36).slice(2, 10);
+const ROLE_ORDER = ['white', 'detail', 'fit'];
+function roleFromName(n) {
+  n = n.toLowerCase();
+  if (/白底|white|平铺|flat|product/.test(n)) return 'white';
+  if (/细节|detail|特写|面料|纽扣|close/.test(n)) return 'detail';
+  if (/fitting|fit|上身|模特|model|look|穿搭|试穿/.test(n)) return 'fit';
+  return null;
+}
+const cleanName = n => n.replace(/^\d+[\s._-]*/, '').replace(/[\s._-]*[\d-]{6,}$/, '').replace(/_+/g, ' ').trim();
+const isHashy = n => /^[0-9a-f]{12,}$/i.test(n.replace(/[\s_-]/g, '')) || /^(img|dsc|image|photo|微信图片)[\s_-]*\d+/i.test(n);
+function nameFromFiles(files) {
+  for (const f of files) {
+    const n = cleanName(f.name.replace(/\.[^.]+$/, '').replace(/白底图?|细节图?|fitting图?|上身图?|模特图?|官网原图|原图|仅身体裁剪|主图|产品图|detail|white|flat/gi, ' ').replace(/[_\s-]+/g, ' ').trim());
+    if (n.replace(/[\d\s]/g, '').length >= 2) return n;
+  }
+  return '';
+}
+const isImg = f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|avif)$/i.test(f.name);
+function makeItems(files, existing = []) {
+  const out = [], order = curRoleOrder(), fallback = isHeadMode() ? 'side' : 'detail';
+  const has = r => existing.concat(out).some(p => p.role === r);
+  for (const f of files.filter(isImg).sort((a, b) => a.name.localeCompare(b.name, 'zh'))) {
+    const role = roleFromNameMode(f.name) || order.find(r => !has(r)) || fallback;
+    out.push({ blob: f, role, url: URL.createObjectURL(f) });
+  }
+  return out;
+}
+function importGroups(groups) {
+  const list = activeLib(), unit = isHeadMode() ? '模特头' : '衣服';
+  let first = null, k = 0;
+  for (const g of groups) {
+    const items = makeItems(g.files); if (!items.length) continue;
+    let nm = g.name || nameFromFiles(g.files) || ''; if (!nm || isHashy(nm)) nm = `${unit} ${list.length + 1}`;
+    const it = isHeadMode() ? { id: uid(), name: nm, items } : { id: uid(), name: nm, kind: 'auto', items };
+    list.unshift(it); first ??= it.id; k++;
+  }
+  if (!k) { status('没找到图片', true); return; }
+  saveLib(); selectCloth(first);
+  status(k > 1 ? `已导入 ${k} 个${unit}` : `已添加“${cur().name}”`);
+}
+function groupList(list) {
+  const m = new Map();
+  for (const { dir, file } of list) {
+    if (!isImg(file) || /备份|backup/i.test(dir)) continue;
+    if (!m.has(dir)) m.set(dir, []); m.get(dir).push(file);
+  }
+  return [...m].map(([dir, files]) => ({ name: dir ? cleanName(dir.split('/').filter(Boolean).pop()) : '', files }));
+}
+async function dropGroups(dt) {
+  const entries = [...(dt.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!entries.length || entries.every(e => e.isFile)) return [{ name: '', files: [...dt.files] }];
+  const list = [];
+  async function walk(e, dir) {
+    if (e.isFile) { list.push({ dir, file: await new Promise((r, j) => e.file(r, j)) }); return; }
+    if (/备份|backup/i.test(e.name)) return;
+    const rd = e.createReader(); let batch;
+    do { batch = await new Promise((r, j) => rd.readEntries(r, j)); for (const c of batch) await walk(c, dir + '/' + e.name); } while (batch.length);
+  }
+  for (const e of entries) await walk(e, '');
+  return groupList(list);
+}
+const libDrop = $('#libDrop'), libEl = $('#lib');
+libEl.addEventListener('dragover', e => { e.preventDefault(); const card = e.target.closest('.item'); $$('.item.drop').forEach(x => x !== card && x.classList.remove('drop')); if (card) { card.classList.add('drop'); libDrop.classList.remove('over'); } else libDrop.classList.add('over'); });
+libEl.addEventListener('dragleave', e => { if (!libEl.contains(e.relatedTarget)) libDrop.classList.remove('over'); });
+libEl.addEventListener('drop', async e => {
+  e.preventDefault(); libDrop.classList.remove('over');
+  const card = e.target.closest('.item'); $$('.item.drop').forEach(x => x.classList.remove('drop'));
+  if (card) { addToCloth(card.dataset.id, [...e.dataTransfer.files].filter(isImg)); status(isHeadMode() ? '已加进这位模特头' : '已加进这件衣服'); return; }
+  importGroups(await dropGroups(e.dataTransfer));
+});
+$('#fileLib').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) importGroups([{ name: '', files: fs }]); };
+$('#fileAdd').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; const id = S.libAddTo; S.libAddTo = null; if (id && fs.length) { addToCloth(id, fs); status(`已加进“${(activeLib().find(x => x.id === id) || {}).name}”`); } };
+$('#fileLibDir').onchange = e => {
+  const list = [...e.target.files].map(f => ({ dir: (f.webkitRelativePath || '').split('/').slice(0, -1).join('/'), file: f })); e.target.value = '';
+  importGroups(groupList(list));
+};
+$('#libNew').onclick = () => $('#fileLib').click();
+function addToCloth(id, files) {
+  const it = activeLib().find(x => x.id === id); if (!it) return;
+  it.items.push(...makeItems(files, it.items)); saveLib(); onClothChange(); renderLib();
+}
+function selectCloth(id) {
+  if (running) { status('正在生成，请等这次完成或先取消', true); return; }
+  setCurId(id); saveLib(); renderLib(); onClothChange();
+  if (S.step === 2 && S.orig && S.prods.length) status(`已选“${curName()}”，点左侧“下一步”`);
+}
+function onClothChange() {
+  promptDirty = false; S.promptKey = ''; $('#prompt').value = '';
+  clearCalibs();
+  const key = `${S.workMode}|${curId()}`;
+  const want = [...(isHeadMode() ? headDefaultParts() : partsForItem(cur()))].sort().join();
+  if (S.orig && S.partsKey !== key) {
+    if (S.step >= 3 && want !== [...S.sel].sort().join() && S.detState !== 'restored') { applyParts(); if (S.step > 3) goStep(3); }
+    else S.partsKey = key;
+  }
+  updateHeadStep4UI();
+  refresh();
+}
+function renderLib() {
+  const L = $('#libList'), list = activeLib(), head = isHeadMode();
+  if (!list.length) {
+    L.innerHTML = head
+      ? '<div class="empty-lib">还没有模特头。<br>把目标模特照片（支持正脸+侧脸多张）或文件夹拖到上面即可。</div>'
+      : '<div class="empty-lib">还没有衣服。<br>把衣服图片或文件夹拖到上面，就会出现在这里。</div>';
+    return;
+  }
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const roleMap = curRoleMap(), shortMap = curRoleShortMap(), order = curRoleOrder(), mainRole = order[0];
+  L.innerHTML = list.map(it => {
+    const on = it.id === curId(), cover = (it.items.find(p => p.role === mainRole) || it.items[0] || {}).url;
+    const kinds = order.filter(r => it.items.some(p => p.role === r)).map(r => shortMap[r]).join(' · ') || '没有图片';
+    const picked = !head && S.multi && S.picks.has(it.id);
+    return `<div class="item${on ? ' on' : ''}${picked ? ' pick' : ''}" data-id="${it.id}">
+      <button class="head" data-pick="${it.id}">${cover ? `<img src="${cover}" alt="">` : '<span class="ph"></span>'}<span style="min-width:0"><b>${esc(it.name)}</b><small>${it.items.length} 张 · ${kinds}</small></span><span class="ck"></span></button>
+      ${on ? `<div class="body">
+        <div class="row2"><input class="tx" data-name="${it.id}" value="${esc(it.name)}" aria-label="${head ? '模特名称' : '衣服名称'}"></div>
+        ${head ? '' : `<label class="kind">类型<select data-kind="${it.id}">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}"${(it.kind || 'auto') === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`}
+        <div class="tiles">${it.items.map((p, i) => `<div class="tile"><img src="${p.url}" alt="" draggable="true" data-ref="${it.id}:${i}" title="拖到照片上放在旁边对比"><button class="del" data-del="${i}" title="移除">×</button><button class="role" data-role="${i}" title="点击切换类型">${roleMap[p.role] || p.role}</button></div>`).join('')}<button class="tile add" data-addto="${it.id}" title="添加图片">+</button></div>
+        <div class="row2"><span class="cap" style="flex:1">点图片下的标签可切换类型</span><button class="btn link" style="color:var(--red);font-size:12px" data-rm="${it.id}">删除</button></div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+$('#libList').addEventListener('click', e => {
+  const t = e.target, it = cur(), order = curRoleOrder();
+  const pick = t.closest('[data-pick]'); if (pick) { if (!isHeadMode() && S.multi) togglePick(pick.dataset.pick); else selectCloth(pick.dataset.pick); return; }
+  if (t.closest('[data-addto]')) { S.libAddTo = t.closest('[data-addto]').dataset.addto; $('#fileAdd').click(); return; }
+  if (!it) return;
+  if (t.dataset.del != null) { const [p] = it.items.splice(+t.dataset.del, 1); URL.revokeObjectURL(p.url); saveLib(); renderLib(); onClothChange(); return; }
+  if (t.dataset.role != null) { const p = it.items[+t.dataset.role]; p.role = order[(order.indexOf(p.role) + 1) % order.length]; saveLib(); renderLib(); onClothChange(); return; }
+  if (t.dataset.rm) {
+    if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = '确认删除？'; setTimeout(() => { if (t.isConnected) { t.dataset.sure = ''; t.textContent = '删除'; } }, 3000); return; }
+    if (isHeadMode()) { S.headLib = S.headLib.filter(x => x.id !== t.dataset.rm); S.headSel = S.headLib[0] ? S.headLib[0].id : null; }
+    else { S.lib = S.lib.filter(x => x.id !== t.dataset.rm); S.libSel = S.lib[0] ? S.lib[0].id : null; }
+    saveLib(); renderLib(); onClothChange();
+  }
+});
+$('#libList').addEventListener('change', e => {
+  if (e.target.dataset.kind) {
+    const it = S.lib.find(x => x.id === e.target.dataset.kind); it.kind = e.target.value; saveLib();
+    if (it.id === S.libSel) { S.partsKey = null; if (S.step >= 3) { applyParts(); if (S.step > 3) goStep(3); } }
+    status(`类型改为“${KINDS[it.kind]}”`); return;
+  }
+  const id = e.target.dataset.name; if (!id) return;
+  const it = activeLib().find(x => x.id === id); if (!it) return;
+  it.name = e.target.value.trim() || it.name; saveLib(); setTimeout(() => { renderLib(); onClothChange(); });
+});
+async function saveLib() {
+  try {
+    const db = await idb(), st = db.transaction('k', 'readwrite').objectStore('k');
+    st.put({ sel: S.libSel, items: S.lib.map(it => ({ id: it.id, name: it.name, kind: it.kind || 'auto', items: it.items.map(p => ({ blob: p.blob, role: p.role })) })) }, 'lib');
+    st.put({ sel: S.headSel, items: S.headLib.map(it => ({ id: it.id, name: it.name, items: it.items.map(p => ({ blob: p.blob, role: p.role })) })) }, 'headlib');
+  } catch (e) { console.warn(e); }
+}
+async function loadLib() {
+  try {
+    const db = await idb(), get = k => new Promise(r => { const q = db.transaction('k').objectStore('k').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); });
+    let v = await get('lib');
+    if (!v) { const old = await get('prods'); if (old && old.items && old.items.length) { const id = uid(); v = { sel: id, items: [{ id, name: old.name || '我的衣服', items: old.items.map(p => ({ blob: p.blob, role: ROLE[p.role] ? p.role : p.role === 'style' ? 'white' : 'detail' })) }] }; } }
+    if (v) { S.lib = v.items.map(it => ({ ...it, items: it.items.map(p => ({ ...p, url: URL.createObjectURL(p.blob) })) })); S.libSel = v.sel; }
+    const hv = await get('headlib');
+    if (hv && hv.items) { S.headLib = hv.items.map(it => ({ ...it, items: it.items.map(p => ({ ...p, url: URL.createObjectURL(p.blob) })) })); S.headSel = hv.sel; }
+  } catch (e) { console.warn(e); }
+  renderLib(); batchBarUI(); refresh();
+}
+
+// ---------- 批量生成 ----------
+S.multi = false; S.picks = new Set();
+const B = { items: [], running: false, paused: false, stop: false, count: 1, size: '2K', infer: true, wl: null };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function togglePick(id) { S.picks.has(id) ? S.picks.delete(id) : S.picks.add(id); renderLib(); batchBarUI(); }
+function batchBarUI() {
+  $('#batchBar').hidden = !S.multi;
+  $('#pickCount').textContent = `已选 ${S.picks.size} 件`;
+  $('#toBatch').disabled = !S.picks.size;
+}
+$('#libMulti').onclick = () => {
+  S.multi = !S.multi; $('#libMulti').classList.toggle('on', S.multi); $('#lib').classList.toggle('multi', S.multi);
+  if (S.multi && !S.picks.size && S.libSel) S.picks.add(S.libSel);
+  renderLib(); batchBarUI();
+  if (S.multi) status('点衣服可以多选，选好后点底部“下一步：批量生成”');
+};
+$('#pickAll').onclick = () => { S.lib.forEach(it => it.items.length && S.picks.add(it.id)); renderLib(); batchBarUI(); };
+$('#pickNone').onclick = () => { S.picks.clear(); renderLib(); batchBarUI(); };
+$('#toBatch').onclick = () => {
+  if (!S.orig) { status('先上传一张人物照片', true); goStep(1); return; }
+  for (const id of S.picks) if (!B.items.some(q => q.id === id && q.status !== 'done')) B.items.push({ id, status: 'wait', msg: '等待中', results: [] });
+  showBatch();
+};
+function showBatch() {
+  S.step = 6; S.gallery = false; $('#btnGallery').classList.remove('on');
+  $$('.pane').forEach(p => p.hidden = p.dataset.pane !== 'batch');
+  if (innerWidth <= 1180) $('#lib').classList.remove('open');
+  $('#batchPhoto').src = $('#photoThumb').src; $('#batchPhotoName').textContent = `${S.name} · ${S.W}×${S.H}`;
+  renderQueue(); batchUI(); refresh();
+}
+$('#batchBack').onclick = () => goStep(S.orig ? (cur() && S.prods.length ? 3 : 2) : 1);
+$('#batchPhotoChange').onclick = () => { if (B.running) { status('批量进行中，先停止再换照片', true); return; } goStep(1); pickPhoto(); };
+['bcount', 'bsize'].forEach(n => $(`[data-seg=${n}]`).addEventListener('change', batchUI));
+$('#swInfer').onclick = () => { const on = $('#swInfer').getAttribute('aria-checked') !== 'true'; $('#swInfer').setAttribute('aria-checked', on); batchUI(); };
+const PRICE = { '1K': 0.0336, '2K': 0.0504, '4K': 0.113 };
+function batchUI() {
+  B.count = +segVal('bcount'); B.size = segVal('bsize'); B.infer = $('#swInfer').getAttribute('aria-checked') === 'true';
+  const todo = B.items.filter(q => q.status !== 'done').length, imgs = todo * B.count;
+  const usd = imgs * (PRICE[B.size] + 0.006) + (B.infer ? todo * 0.004 : 0);
+  $('#batchCost').textContent = todo ? `${todo} 件 × ${B.count} 张 = ${imgs} 张，约 ${usd.toFixed(2)} 美元（≈ ¥${(usd * 7.2).toFixed(1)}，按谷歌官方价估算）` : '—';
+  const done = B.items.filter(q => q.status === 'done').length, any = B.items.some(q => q.results.length);
+  $('#batchGo').hidden = B.running || (!todo && B.items.length > 0); $('#batchGo').disabled = !todo;
+  $('#batchGo').textContent = done && todo ? `继续生成剩下的 ${todo} 件` : '开始批量生成';
+  $('#batchPause').hidden = $('#batchStop').hidden = !B.running;
+  $('#batchPause').textContent = B.paused ? '继续' : '暂停';
+  $('#batchZip').hidden = !any;
+  $('#batchOpts').hidden = B.running; $('#batchSum').hidden = !B.running;
+  const rn = ($('#selRatio').selectedOptions[0] || {}).textContent || '';
+  $('#batchSumT').textContent = `每件 ${B.count} 张 · ${rn.replace(/（.*）/, '')} · ${B.size} · ${B.infer ? '逐件分析衣服' : '用通用提示词'}`;
+  $('#batchProg').hidden = !B.items.length;
+  $('#bpText').textContent = `已完成 ${done} / ${B.items.length} 件` + (B.items.some(q => q.status === 'fail') ? ` · ${B.items.filter(q => q.status === 'fail').length} 件失败` : '');
+  $('#bpBar').style.width = (B.items.length ? done / B.items.length * 100 : 0) + '%';
+}
+const STG = ['area', 'infer', 'gen', 'paste'], STG_NAME = { area: '框区域', infer: '分析衣服', gen: '生成', paste: '贴回校色' };
+function cardHTML(q, i) {
+  const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const it = S.lib.find(x => x.id === q.id), cover = it && (it.items.find(p => p.role === 'white') || it.items[0] || {}).url;
+  const res = q.results[q.results.length - 1], img = res ? res.url : cover;
+  const tag = { wait: '等待', doing: STG_NAME[q.stage] || '进行中', done: '完成', fail: '失败' }[q.status];
+  const si = STG.indexOf(q.stage);
+  const bars = STG.map((k, n) => `<i class="${q.status === 'done' || n < si ? 'd' : n === si && q.status === 'doing' ? 'a' : ''}" title="${STG_NAME[k]}"></i>`).join('');
+  return `<div class="bc ${q.status}" data-i="${i}">
+    <button class="pic" ${q.status === 'done' ? `data-open="${i}" title="点开大图对比"` : 'tabindex="-1"'}>${img ? `<img src="${img}" alt="">` : ''}${q.status === 'doing' && q.cropURL ? `<img class="crop" src="${q.cropURL}" alt="AI 看到的局部" title="AI 看到的局部">` : ''}<span class="tag2">${tag}</span>${q.results.length > 1 ? `<span class="more">${q.results.length} 张</span>` : ''}</button>
+    ${!B.running && q.status !== 'doing' ? `<button class="x" data-qrm="${i}" title="移出">×</button>` : ''}
+    <div class="meta"><b>${esc(it ? it.name : '（已删除的衣服）')}</b><div class="steps4">${bars}</div><small data-msg>${esc(q.msg || '')}</small></div>
+  </div>`;
+}
+function renderQueue() {
+  $('#bgrid').innerHTML = B.items.map(cardHTML).join('') || '<div class="cap" style="padding:30px 0">还没有衣服。在右边“我的衣服”点“批量”，勾选后点“下一步：批量生成”。</div>';
+  boardHead(); batchUI();
+}
+function updateCard(q) {
+  const i = B.items.indexOf(q), el = $(`#bgrid .bc[data-i="${i}"]`);
+  if (!el) return renderQueue();
+  const small = el.querySelector('[data-msg]'); if (small) small.textContent = q.msg || '';
+  boardHead();
+}
+function boardHead() {
+  const c = k => B.items.filter(q => q.status === k).length, done = c('done'), doing = c('doing'), wait = c('wait'), fail = c('fail');
+  $('#bpills').innerHTML = `<span class="pill g">完成 ${done}</span>${doing ? `<span class="pill b">进行中 ${doing}</span>` : ''}<span class="pill">等待 ${wait}</span>${fail ? `<span class="pill r">失败 ${fail}</span>` : ''}`;
+  const any = B.items.some(q => q.results.length);
+  $('#bZip2').hidden = !any || (!B.running && !wait && !fail && done > 0);
+  const all = B.items.length && done === B.items.length && !B.running;
+  $('#bdone').hidden = !all;
+  if (all) { $('#bdoneT').textContent = `全部完成，共 ${B.items.reduce((a, q) => a + q.results.length, 0)} 张`; $('#bdoneS').textContent = B.lastSec ? `用时 ${Math.floor(B.lastSec / 60)} 分 ${B.lastSec % 60} 秒 · 点任意一张看大图对比` : '点任意一张看大图对比'; }
+}
+// 大图对比（批量和“我的作品”共用）
+const V = { list: [], at: 0, kind: '' };
+function showViewer(list, at, kind) {
+  if (!list.length) return;
+  Object.assign(V, { list, at: Math.max(0, Math.min(at, list.length - 1)), kind }); viewerAt();
+  $('#lb').hidden = false;
+}
+async function viewerAt() {
+  const v = V.list[V.at];
+  $('#lbRes').src = v.resURL; $('#lbOrig').src = await v.orig();
+  $('#cmpv').style.setProperty('--ar', `${v.W}/${v.H}`); $('#cmpv').style.setProperty('--x', '50%');
+  $('#lbName').textContent = v.title; $('#lbIdx').textContent = `${V.at + 1} / ${V.list.length}` + (v.sub ? ` · ${v.sub}` : '');
+  $('#lbRedo').hidden = V.kind !== 'batch';
+  $('#lbPatch').disabled = !v.patch;
+}
+let origURL = '';
+const curOrigURL = () => { if (!origURL || S._origFor !== S.srcBlob) { if (origURL) URL.revokeObjectURL(origURL); origURL = URL.createObjectURL(S.srcBlob); S._origFor = S.srcBlob; } return origURL; };
+function openLB(i) {
+  const idx = B.items.map((q, k) => q.results.length ? k : -1).filter(k => k >= 0);
+  const list = idx.map(k => { const q = B.items[k], it = S.lib.find(x => x.id === q.id), r = q.results[q.results.length - 1];
+    return { title: it ? it.name : '', resURL: r.url, res: r.blob, patch: r.patch, W: S.W, H: S.H, orig: async () => curOrigURL(), qi: k, clothId: q.id }; });
+  showViewer(list, Math.max(0, idx.indexOf(i)), 'batch');
+}
+function stepLB(d) { V.at = (V.at + d + V.list.length) % V.list.length; viewerAt(); }
+$('#lbPrev').onclick = () => stepLB(-1); $('#lbNext').onclick = () => stepLB(1); $('#lbClose').onclick = () => { $('#lb').hidden = true; };
+addEventListener('keydown', e => { if ($('#lb').hidden) return; if (e.key === 'ArrowLeft') stepLB(-1); if (e.key === 'ArrowRight') stepLB(1); if (e.key === 'Escape') $('#lb').hidden = true; });
+$('#cmpv').addEventListener('pointerdown', e => {
+  const el = $('#cmpv'); el.setPointerCapture(e.pointerId);
+  const mv = ev => { const r = el.getBoundingClientRect(); el.style.setProperty('--x', Math.max(0, Math.min(100, (ev.clientX - r.left) / r.width * 100)) + '%'); };
+  mv(e); el.onpointermove = mv; el.onpointerup = () => { el.onpointermove = null; };
+});
+$('#lbDl').onclick = async () => { const v = V.list[V.at]; if (v && await download(v.res, `${baseName(v.title || 'cloth')}.jpg`)) status('已下载'); };
+$('#lbPatch').onclick = async () => { const v = V.list[V.at]; if (!v || !v.patch) { status('这张没有保存局部图（旧版本生成或外部导入）', true); return; } if (await download(v.patch, `${baseName(v.title || 'cloth')}_局部.png`)) status('已下载局部图'); };
+$('#lbRedo').onclick = () => { const q = B.items[V.list[V.at].qi]; q.status = 'wait'; q.msg = '排队重做'; q.stage = ''; $('#lb').hidden = true; saveBatch(); renderQueue(); if (!B.running) runBatch(); else status('已加入队列'); };
+$('#lbRef').onclick = () => { const v = V.list[V.at], it = S.lib.find(x => x.id === v.clothId); if (!it) { status('这件衣服已经不在素材库里了', true); return; } $('#lb').hidden = true; const r = wrap.getBoundingClientRect(); addRef(`${it.id}:0`, r.right - 140, r.top + 160); };
+
+// ---------- 我的作品：所有生成结果，存在本机浏览器里 ----------
+const photoId = () => `${S.name}_${S.srcBlob ? S.srcBlob.size : 0}_${S.W}x${S.H}`;
+async function histAdd({ res, patch, clothId, clothName, mode }) {
+  try {
+    const db = await idb(), pid = photoId();
+    const has = await new Promise(r => { const q = db.transaction('photos').objectStore('photos').getKey(pid); q.onsuccess = () => r(q.result !== undefined); q.onerror = () => r(false); });
+    if (!has) db.transaction('photos', 'readwrite').objectStore('photos').put({ id: pid, name: S.name, blob: S.srcBlob, W: S.W, H: S.H });
+    const rc = await blobToCanvas(res), t = mk(360, Math.round(360 * rc.height / rc.width)); t.getContext('2d').drawImage(rc, 0, 0, t.width, t.height);
+    const thumb = await toBlob(t, 'image/jpeg', 0.85);
+    const e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), photoId: pid, photoName: S.name, W: S.W, H: S.H, clothId, clothName: clothName || '未命名', mode, ratio: ($('#selRatio').selectedOptions[0] || {}).textContent || '', res, patch: patch || null, thumb };
+    await new Promise((ok, no) => { const tx = db.transaction('hist', 'readwrite'); tx.objectStore('hist').put(e); tx.oncomplete = ok; tx.onerror = () => no(tx.error); });
+    G.count++; galBadge(); if (!$('#gallery').hidden) renderGallery();
+  } catch (err) { console.warn('保存到我的作品失败', err); }
+}
+const G = { all: [], urls: [], picking: false, sel: new Set(), count: 0 };
+async function histAll() {
+  const db = await idb();
+  return await new Promise(r => { const q = db.transaction('hist').objectStore('hist').getAll(); q.onsuccess = () => r((q.result || []).sort((a, b) => b.t - a.t)); q.onerror = () => r([]); });
+}
+function galBadge() { $('#galCnt').textContent = G.count ? (G.count > 99 ? '99+' : G.count) : ''; }
+(async () => { try { const db = await idb(); G.count = await new Promise(r => { const q = db.transaction('hist').objectStore('hist').count(); q.onsuccess = () => r(q.result); q.onerror = () => r(0); }); galBadge(); } catch {} })();
+const fmtT = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+function galFiltered() {
+  const c = $('#galCloth').value, ph = $('#galPhoto').value;
+  return G.all.filter(e => (!c || e.clothName === c) && (!ph || e.photoId === ph));
+}
+async function renderGallery(reload = true) {
+  if (reload) {
+    G.urls.forEach(u => URL.revokeObjectURL(u)); G.urls = [];
+    G.all = await histAll(); G.count = G.all.length; galBadge();
+    G.all.forEach(e => { e.thumbURL = URL.createObjectURL(e.thumb || e.res); G.urls.push(e.thumbURL); });
+    const esc = x => String(x).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const keepC = $('#galCloth').value, keepP = $('#galPhoto').value;
+    const cl = [...new Set(G.all.map(e => e.clothName))], ph = [...new Map(G.all.map(e => [e.photoId, e.photoName])).entries()];
+    $('#galCloth').innerHTML = `<option value="">全部衣服（${cl.length}）</option>` + cl.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    $('#galPhoto').innerHTML = `<option value="">全部照片（${ph.length}）</option>` + ph.map(([id, n]) => `<option value="${esc(id)}">${esc(n.length > 18 ? n.slice(0, 18) + '…' : n)}</option>`).join('');
+    if (cl.includes(keepC)) $('#galCloth').value = keepC; if (ph.some(x => x[0] === keepP)) $('#galPhoto').value = keepP;
+  }
+  const esc = x => String(x).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const list = galFiltered();
+  $('#galN').textContent = `${list.length} 张`;
+  $('#galGrid').innerHTML = list.map(e => `<div class="bc gc${G.sel.has(e.id) ? ' sel' : ''}" data-id="${e.id}"><button class="pic" data-gopen="${e.id}"><img src="${e.thumbURL}" alt="" loading="lazy"><span class="badge">${esc(e.mode)}</span><i class="ck2"></i></button><div class="meta"><b>${esc(e.clothName)}</b><small class="when">${fmtT(e.t)} · ${esc(e.ratio || '')}${e.patch ? ' · 含局部图' : ''}</small></div></div>`).join('')
+    || '<div class="cap" style="padding:30px 0">还没有作品。生成过的每一张都会自动出现在这里，关掉网页也不会丢。</div>';
+  $('#gallery').classList.toggle('picking', G.picking);
+  $('#galPick').textContent = G.picking ? `完成（已选 ${G.sel.size}）` : '多选';
+  $('#galDel').hidden = !G.picking || !G.sel.size;
+  $('#galZip').textContent = G.picking && G.sel.size ? `下载选中 ${G.sel.size} 张` : `下载全部 ${list.length} 张`;
+  $('#galZip').disabled = !list.length;
+}
+async function openGallery(on) {
+  S.gallery = on; $('#btnGallery').classList.toggle('on', on);
+  if (on) { await renderGallery(); } else { G.picking = false; G.sel.clear(); }
+  refresh();
+}
+$('#btnGallery').onclick = () => openGallery(!S.gallery);
+$('#galClose').onclick = () => openGallery(false);
+['#galCloth', '#galPhoto'].forEach(x => $(x).addEventListener('change', () => renderGallery(false)));
+$('#galPick').onclick = () => { G.picking = !G.picking; if (!G.picking) G.sel.clear(); renderGallery(false); };
+$('#galGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-gopen]'); if (!b) return;
+  const id = b.dataset.gopen;
+  if (G.picking) { G.sel.has(id) ? G.sel.delete(id) : G.sel.add(id); renderGallery(false); return; }
+  const list = galFiltered(), photoURLs = {};
+  const items = list.map(e => ({ title: e.clothName, sub: fmtT(e.t), resURL: '', res: e.res, patch: e.patch, W: e.W, H: e.H, clothId: e.clothId, e,
+    orig: async () => {
+      if (photoURLs[e.photoId]) return photoURLs[e.photoId];
+      const db = await idb(), ph = await new Promise(r => { const q = db.transaction('photos').objectStore('photos').get(e.photoId); q.onsuccess = () => r(q.result); q.onerror = () => r(null); });
+      return (photoURLs[e.photoId] = ph ? URL.createObjectURL(ph.blob) : '');
+    } }));
+  items.forEach(v => { v.resURL = URL.createObjectURL(v.res); G.urls.push(v.resURL); });
+  showViewer(items, list.findIndex(x => x.id === id), 'hist');
+});
+$('#galZip').onclick = async () => {
+  const list = G.picking && G.sel.size ? G.all.filter(e => G.sel.has(e.id)) : galFiltered();
+  if (!list.length) return;
+  const files = [], used = new Set();
+  for (const e of list) {
+    let n = `${baseName(e.clothName)}_${fmtT(e.t).replace(/[ :]/g, '-')}`, j = 2; while (used.has(n)) n = `${n}_${j++}`; used.add(n);
+    files.push({ name: `成品/${n}.jpg`, blob: e.res }); if (e.patch) files.push({ name: `局部图（已追色）/${n}_局部.png`, blob: e.patch });
+  }
+  status(`正在打包 ${list.length} 张…`);
+  if (await download(await makeZip(files), `我的作品_${list.length}张.zip`)) status(`已下载 ${list.length} 张`);
+};
+$('#galDel').onclick = async e => {
+  const b = e.currentTarget;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = `确认删除 ${G.sel.size} 张？`; setTimeout(() => { b.dataset.sure = ''; renderGallery(false); }, 3000); return; }
+  b.dataset.sure = '';
+  const db = await idb(); await new Promise(ok => { const tx = db.transaction('hist', 'readwrite'), st = tx.objectStore('hist'); G.sel.forEach(id => st.delete(id)); tx.oncomplete = ok; tx.onerror = ok; });
+  status(`已删除 ${G.sel.size} 张`); G.sel.clear(); G.picking = false; renderGallery();
+};
+$('#bZip2').onclick = $('#bZip3').onclick = () => $('#batchZip').click();
+$('#bgrid').addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o) { openLB(+o.dataset.open); return; }
+  const rm = e.target.closest('[data-qrm]'); if (rm) { B.items.splice(+rm.dataset.qrm, 1); saveBatch(); renderQueue(); }
+});
+$('#queue').addEventListener('click', async e => {
+  const r = e.target.closest('[data-q]');
+  if (r) { const q = B.items[+r.dataset.q], res = q.results[+r.dataset.k]; S.result = await blobToCanvas(res.blob); setTab('res'); return; }
+  const rm = e.target.closest('[data-qrm]'); if (rm) { B.items.splice(+rm.dataset.qrm, 1); saveBatch(); renderQueue(); }
+});
+function patchOf(ai, cm) {
+  const c = mk(ai.width, ai.height); c.getContext('2d').drawImage(ai, 0, 0);
+  if (cm && colorOn()) applyColor(c, cm.M, +$('#rColor').value / 100);
+  return c;
+}
+function composite(mask, rect, ai, mode = rtMode()) {
+  const keep = { mask: S.mask, rect: S.rect, ai: S.ai, cm: S.cm, result: S.result };
+  Object.assign(S, { mask, rect, ai, cm: null });
+  try { paste({ manual: false, mode }); composite.cm = S.cm; return S.result; } finally { Object.assign(S, keep); }
+}
+async function runOne(q, cfg) {
+  const it = S.lib.find(x => x.id === q.id);
+  if (!it || !it.items.length) throw Object.assign(new Error('这件衣服没有图片'), { fatal: true });
+  q.stage = 'area'; q.msg = '按衣服类型框区域…'; renderQueue();
+  let mask = S.mask;
+  if (S.seg) {
+    mask = mk(S.W, S.H); const x = mask.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    const sel = new Set(partsForItem(it)); for (const p of S.seg) if (sel.has(p.label)) x.drawImage(p.c, 0, 0, S.W, S.H);
+  }
+  const bb = bboxOf(mask); if (!bb) throw Object.assign(new Error('照片里没找到这类衣服对应的部位，可以改一下这件衣服的“类型”'), { fatal: true });
+  const rect = calcRect(bb, false), L = +$('#selSize').value, sc = L ? L / Math.max(rect.w, rect.h) : 1;
+  const crop = makeCrop(rect, Math.round(rect.w * sc), Math.round(rect.h * sc), segVal('bg'), mask);
+  { const t = mk(180, Math.round(180 * crop.height / crop.width)); t.getContext('2d').drawImage(crop, 0, 0, t.width, t.height); q.cropURL = t.toDataURL('image/jpeg', .8); }
+  let prompt = autoPrompt(it), note = '';
+  if (B.infer) {
+    q.stage = 'infer'; q.msg = '分析衣服、写提示词…'; renderQueue();
+    try { const ps = await productParts(false, it, crop, { forceCloth: true }); ps.push({ text: inferInstruction(it) }); prompt = await callText(ps, cfg, t => { q.msg = '写提示词：' + t.replace(/\s+/g, ' ').slice(-28); updateCard(q); }); }
+    catch (e) { if (e.cancel) throw e; note = '分析失败，用了通用提示词'; }
+  }
+  const parts = await productParts(true, it, crop, { forceCloth: true }); parts.push({ text: prompt });
+  q.stage = 'gen'; renderQueue();
+  const g = genRatio(crop), t0 = Date.now(); let phase = '上传中';
+  const tick = setInterval(() => { const sec = Math.round((Date.now() - t0) / 1000); q.msg = `${phase} · ${sec} 秒` + (sec >= SOFT_SEC ? '（比平时慢，继续等）' : ''); updateCard(q); }, 1000);
+  try {
+    const out = await Promise.allSettled(Array.from({ length: B.count }, () => callModel(parts, cfg, g.ratio, B.size, ev => {
+      if (ev === 'sent') phase = 'AI 正在生成'; if (ev === 'headers') phase = '接收图片';
+    })));
+    const ok = out.filter(o => o.status === 'fulfilled').map(o => o.value);
+    if (!ok.length) throw out[0].reason;
+    clearInterval(tick); q.stage = 'paste'; q.msg = '贴回并校色…'; renderQueue();
+    for (const b of ok) {
+      const res = composite(mask, rect, await blobToCanvas(b), 'cloth');
+      const blob = await toBlob(res, 'image/jpeg', 0.95), patch = await toBlob(patchOf(await blobToCanvas(b), composite.cm), 'image/png');
+      q.results.push({ blob, patch, url: URL.createObjectURL(blob) }); histAdd({ res: blob, patch, clothId: it.id, clothName: it.name, mode: '批量' });
+    }
+    q.msg = `完成 · ${Math.round((Date.now() - t0) / 1000)} 秒` + (ok.length < B.count ? `（${B.count - ok.length} 张没成功）` : '') + (note ? `（${note}）` : '');
+  } finally { clearInterval(tick); }
+}
+async function runBatch() {
+  const cfg = apiCfg();
+  if (hosted) { status('在线版不能调用 AI，请用离线版 HTML', true); return; }
+  if (!cfg.key) { status('先在右上角“设置”里填 API Key', true); $('#setModal').hidden = false; return; }
+  if (detecting) { status('正在识别照片里的衣服，稍等…'); while (detecting) await sleep(300); }
+  if (!S.seg && !S.bbox) { status('这张照片还没有可用的区域：请回到单件模式第 3 步用画笔涂出要换的衣服', true); return; }
+  if (!S.seg) status('自动识别不可用，所有衣服都用你画的同一块区域');
+  Object.assign(B, { running: true, paused: false, stop: false }); batchUI(); renderQueue();
+  try { B.wl = navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch { B.wl = null; }
+  const t0 = Date.now(), title0 = '衣服截取贴回 · AI 试衣工作台';
+  const timer = setInterval(() => {
+    const done = B.items.filter(q => q.status === 'done').length, sec = Math.round((Date.now() - t0) / 1000);
+    document.title = `(${done}/${B.items.length}) AI 试衣工作台`;
+    const left = B.items.filter(q => q.status === 'wait' || q.status === 'doing').length, per = done ? sec / done : 0;
+    $('#bpTime').textContent = `已用 ${Math.floor(sec / 60)} 分 ${sec % 60} 秒` + (per && left ? ` · 预计还要 ${Math.ceil(per * left / 60)} 分钟` : '');
+    $('#beta').textContent = $('#bpTime').textContent;
+  }, 1000);
+  for (const q of B.items) {
+    if (q.status === 'done') continue;
+    while (B.paused && !B.stop) await sleep(300);
+    if (B.stop) break;
+    q.status = 'doing'; q.msg = '准备中'; renderQueue();
+    for (let attempt = 0; ; attempt++) {
+      try { await runOne(q, cfg); q.status = 'done'; break; }
+      catch (e) {
+        console.error(e);
+        if (e.cancel || B.stop) { q.status = 'wait'; q.msg = '已停止'; break; }
+        if (attempt < 1 && !e.fatal && !/接口返回 4\d\d/.test(e.message)) { q.msg = (e.timeout ? '超时了' : '失败了') + '，自动重试一次…'; renderQueue(); await sleep(1500); continue; }
+        q.status = 'fail'; q.msg = e.timeout ? '超时了（重试后仍然超时）' : (e.message || String(e)).slice(0, 120); break;
+      }
+    }
+    q.cropURL = ''; renderQueue(); saveBatch();
+  }
+  B.lastSec = Math.round((Date.now() - t0) / 1000); clearInterval(timer);
+  $('#bpTime').textContent = $('#beta').textContent = `用时 ${Math.floor(B.lastSec / 60)} 分 ${B.lastSec % 60} 秒`; document.title = title0;
+  try { B.wl && B.wl.release(); } catch {}
+  B.running = false; B.paused = false; renderQueue();
+  const done = B.items.filter(q => q.status === 'done').length, fail = B.items.filter(q => q.status === 'fail').length;
+  status(B.stop ? `已停止 · 完成 ${done} 件` : `批量完成：成功 ${done} 件` + (fail ? `，失败 ${fail} 件（可以再点“继续”重跑失败的）` : ''), !!fail);
+  renderQueue();
+}
+$('#batchGo').onclick = () => { if (!B.running) runBatch(); };
+$('#batchPause').onclick = () => { B.paused = !B.paused; batchUI(); status(B.paused ? '当前这件做完后暂停' : '继续'); };
+$('#batchStop').onclick = () => { B.stop = true; cancelAll(); status('正在停止…'); };
+// 打包下载：自己写一个不压缩的 zip（照片本身已经是压缩格式）
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+async function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const data = new Uint8Array(await f.blob.arrayBuffer()), name = enc.encode(f.name), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+    parts.push(h.buffer, name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(c.buffer, name);
+    off += 30 + name.length + data.length;
+  }
+  const csize = central.reduce((a, b) => a + b.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, e.buffer], { type: 'application/zip' });
+}
+$('#batchZip').onclick = async () => {
+  const files = [], used = new Set();
+  for (const q of B.items) {
+    const it = S.lib.find(x => x.id === q.id), base = baseName((it && it.name) || 'cloth');
+    q.results.forEach((r, k) => {
+      let n = `${base}${q.results.length > 1 ? '_' + (k + 1) : ''}`, j = 2; while (used.has(n)) n = `${base}_${j++}`; used.add(n);
+      files.push({ name: `成品/${n}.jpg`, blob: r.blob }); if (r.patch) files.push({ name: `局部图（已追色）/${n}_局部.png`, blob: r.patch });
+    });
+  }
+  if (!files.length) return;
+  const nRes = files.filter(f => f.name.startsWith('成品/')).length;
+  status(`正在打包 ${files.length} 个文件…`);
+  if (await download(await makeZip(files), `${S.name}_批量试穿_${nRes}张.zip`)) status(`已下载：${nRes} 张成品` + (files.length > nRes ? ` + ${files.length - nRes} 张局部图` : ''));
+};
+async function saveBatch() {
+  try { const db = await idb(); db.transaction('k', 'readwrite').objectStore('k').put({ items: B.items.map(q => ({ id: q.id, status: q.status === 'doing' ? 'wait' : q.status, msg: q.status === 'done' ? q.msg : '等待中', results: q.results.map(r => r.blob), patches: q.results.map(r => r.patch || null) })) }, 'batch'); } catch (e) { console.warn(e); }
+}
+(async () => {
+  try {
+    const db = await idb(), v = await new Promise(r => { const q = db.transaction('k').objectStore('k').get('batch'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); });
+    if (v && v.items) B.items = v.items.map(q => ({ ...q, results: (q.results || []).map((b, k) => ({ blob: b, patch: (q.patches || [])[k] || null, url: URL.createObjectURL(b) })) }));
+  } catch {}
+})();
+
+// ---------- 拖到画布上对比 ----------
+document.addEventListener('dragstart', e => {
+  const im = e.target.closest && e.target.closest('img[data-ref]'); if (!im) return;
+  e.dataTransfer.setData('application/x-ref', im.dataset.ref); e.dataTransfer.effectAllowed = 'copy';
+});
+function addRef(ref, cx, cy) {
+  const [id, idx] = ref.split(':'), it = [...S.lib, ...S.headLib].find(x => x.id === id), p = it && it.items[+idx]; if (!p) return;
+  const el = document.createElement('div'); el.className = 'ref';
+  el.innerHTML = '<div class="bar"><span></span><button title="关闭">×</button></div><img alt=""><i class="rs"></i>';
+  el.querySelector('span').textContent = `${it.name} · ${ROLE[p.role] || HEAD_ROLE[p.role] || ''}`;
+  const img = el.querySelector('img'); img.src = p.url;
+  wrap.appendChild(el);
+  const W0 = 220;
+  img.onload = () => { el.style.height = Math.round(W0 * img.naturalHeight / img.naturalWidth + 26) + 'px'; };
+  const b = wrap.getBoundingClientRect();
+  el.style.width = W0 + 'px'; el.style.height = '300px';
+  el.style.left = Math.max(8, Math.min(b.width - W0 - 8, cx - b.left - W0 / 2)) + 'px';
+  el.style.top = Math.max(56, Math.min(b.height - 200, cy - b.top - 20)) + 'px';
+  el.querySelector('button').onclick = () => el.remove();
+  const drag = (handle, fn) => handle.addEventListener('pointerdown', e => {
+    if (e.target.tagName === 'BUTTON') return;
+    e.preventDefault(); e.stopPropagation(); handle.setPointerCapture(e.pointerId);
+    const st = { x: e.clientX, y: e.clientY, l: el.offsetLeft, t: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+    const mv = ev => fn(ev.clientX - st.x, ev.clientY - st.y, st);
+    const up = () => { handle.removeEventListener('pointermove', mv); handle.removeEventListener('pointerup', up); };
+    handle.addEventListener('pointermove', mv); handle.addEventListener('pointerup', up);
+  });
+  drag(el.querySelector('.bar'), (dx, dy, st) => { el.style.left = (st.l + dx) + 'px'; el.style.top = (st.t + dy) + 'px'; });
+  drag(el.querySelector('.rs'), (dx, dy, st) => {
+    const r = (st.h - 26) / st.w, w = Math.max(120, st.w + dx);
+    el.style.width = w + 'px'; el.style.height = Math.round(w * r + 26) + 'px';
+  });
+  status('已放到旁边，拖标题栏移动，拖右下角调大小');
+}
+
+// ---------- 向导 ----------
+function reach() {
+  const hasCloth = !!cur() && S.prods.length > 0;
+  return { 1: true, 2: !!S.orig, 3: !!S.orig && hasCloth, 4: !!S.orig && hasCloth && !!S.bbox, 5: !!S.result };
+}
+function goStep(n) {
+  if (S.gallery) { S.gallery = false; $('#btnGallery').classList.remove('on'); }
+  const r = reach(); while (n > 1 && !r[n]) n--;
+  S.step = n; S.showMask = n >= 3;
+  $$('.pane').forEach(p => p.hidden = +p.dataset.pane !== n);
+  if (n === 3) {
+    if (S.partsKey !== `${S.workMode}|${curId()}` && S.detState !== 'restored') applyParts(); else renderChips();
+    if (!S.seg && !detecting && S.detState !== 'restored' && S.detState !== 'fail') autoDetect(); else detUI();
+  }
+  if (n === 4) { if (!S.crop || (S.live && (!S.rect || S.live.x !== S.rect.x || S.live.y !== S.rect.y || S.live.w !== S.rect.w || S.live.h !== S.rect.h))) doCrop(); updatePair(); $('#stages').hidden = true; $('#genErr').hidden = true; if (!running) $('#liveBox').hidden = true; updateHeadStep4UI(); apiHint(); }
+  if (n === 5) rtRefreshUI();
+  setTab(n <= 3 ? 'sel' : n === 4 ? 'crop' : 'res');
+  if (n <= 3) fitView('sel');
+  if (innerWidth <= 1180) $('#lib').classList.toggle('open', n === 2);
+  refresh();
+}
+function updatePair() {
+  $('#pairA').src = S.cropURL || '';
+  const head = isHeadMode(), it = cur(), mainRole = curRoleOrder()[0];
+  const p = it && (it.items.find(x => x.role === mainRole) || it.items[0]);
+  const cached = head && p && HS.autoCropRef && HS.refCropCache.get(p.blob);
+  $('#pairB').src = (cached && cached.cropped && cached.url) ? cached.url : (p ? p.url : '');
+  $('#pairBName').textContent = it ? it.name : (head ? '目标模特头' : '衣服');
+  const sub = $('#pairBSub');
+  if (sub) {
+    if (head && cached && cached.cropped) { sub.hidden = false; sub.textContent = '已自动提取大头特写'; }
+    else { sub.hidden = true; sub.textContent = ''; }
+  }
+}
+function refresh() {
+  const r = reach(), head = isHeadMode();
+  $$('#steps li').forEach(li => {
+    const k = +li.dataset.s; li.classList.toggle('cur', k === S.step); li.classList.toggle('ok', k !== S.step && r[k]);
+    li.querySelector('button').disabled = !r[k];
+  });
+  $('#next2').disabled = !r[3];
+  $('#next3').disabled = !S.bbox;
+  const it = cur(), cc = $('#curCloth'), roleMap = curRoleMap(), order = curRoleOrder(), mainRole = order[0];
+  if (it) {
+    const cover = (it.items.find(p => p.role === mainRole) || it.items[0] || {}).url;
+    cc.innerHTML = `<div class="sel-cloth">${cover ? `<img src="${cover}" alt="">` : ''}<div style="min-width:0"><span class="cap">已选</span><b></b><span class="cap">${it.items.length} 张图 · ${order.filter(x => it.items.some(p => p.role === x)).map(x => roleMap[x]).join(' / ')}</span></div></div><div class="thumbs">${it.items.map((p, i) => `<img src="${p.url}" alt="" draggable="true" data-ref="${it.id}:${i}" title="拖到照片上放在旁边对比">`).join('')}</div>`;
+    cc.querySelector('b').textContent = it.name;
+  } else cc.innerHTML = `<div class="r"><span class="cap">${head ? '还没选模特头 → 看右边“我的模特头”' : '还没选衣服 → 看右边“我的衣服”'}</span></div>`;
+  const has = !!S.orig, bm = S.step === 6;
+  const gm = !!S.gallery;
+  $('#gallery').hidden = !gm; $('#board').hidden = !bm || gm; if (!bm && !gm) $('#lb').hidden = true;
+  $('#hint').hidden = has || bm || gm; $('[data-seg=tab]').hidden = !has || bm || gm; $('#vbtns').hidden = !has || bm || gm;
+  $('#hud').hidden = !(has && S.step === 3 && S.tab === 'sel' && !S.gallery);
+  $('#hud5').hidden = !(has && S.step === 5 && S.tab === 'res' && !!S.result && !S.gallery);
+  $('#btnPng').disabled = $('#btnJpg').disabled = !S.result; $('#btnPatch').disabled = !S.ai;
+  $('#btnPatch').textContent = colorOn() ? '局部图（已追色）' : '局部图（未追色）';
+  $('#btnSaveHist').disabled = !S.result;
+  $('#btnDlCrop').disabled = !S.crop; $('#btnMask').disabled = !S.bbox; $('#btnJob').disabled = !S.rect;
+  if (S.orig && S.photoURL0 !== S.srcBlob) {
+    S.photoURL0 = S.srcBlob;
+    const t = mk(120, Math.round(120 * S.H / S.W)); t.getContext('2d').drawImage(S.orig, 0, 0, t.width, t.height);
+    $('#photoThumb').src = $('#photoThumb1').src = t.toDataURL('image/jpeg', .8);
+  }
+  $('#photoName').textContent = $('#photoName1').textContent = S.orig ? `${S.name} · ${S.W}×${S.H}` : '';
+  $('#photoKeep').hidden = !S.orig;
+  $('#btnAutoFrame').hidden = !S.manual;
+  $('#frameWarn').hidden = !(S.live && (S.live.w > S.W + 2 || S.live.h > S.H + 2));
+  updatePair(); genRatioInfo(); genCostInfo();
+}
+$('#steps').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) goStep(+b.dataset.go); });
+$('#next2').onclick = () => goStep(3);
+$$('[data-back]').forEach(b => b.onclick = () => goStep(Math.max(1, S.step - 1)));
+$('#btnChangePhoto').onclick = () => { goStep(1); pickPhoto(); };
+$('#btnKeepPhoto').onclick = () => goStep(2);
+$('#btnAutoFrame').onclick = () => { S.manual = null; S.live = calcRect(); render(); refresh(); };
+$('#next3').onclick = () => { if (doCrop()) goStep(4); };
+function setTab(t) { S.tab = t; segSet('tab', t); if (t === 'crop') fitView('crop'); render(); refresh(); }
+$('[data-seg=tab]').addEventListener('change', () => setTab(segVal('tab')));
+$('#libToggle').onclick = () => $('#lib').classList.toggle('open');
+$('#btnSet').onclick = () => { $('#setModal').hidden = false; };
+$('#setClose').onclick = () => { $('#setModal').hidden = true; refresh(); };
+$('#setModal').addEventListener('click', e => { if (e.target.id === 'setModal') $('#setModal').hidden = true; });
+addEventListener('keydown', e => { if (e.key === 'Escape') $('#setModal').hidden = true; });
+function bindDrop(zone, input, fn) {
+  input.onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) fn(f, f.name); };
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+  zone.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); zone.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) fn(f, f.name); });
+}
+const safe = fn => async (...a) => { try { await fn(...a); } catch (e) { console.error(e); status(e.message || String(e), true); } };
+bindDrop($('#dropPhoto'), $('#filePhoto'), safe(openPhoto));
+wrap.addEventListener('dragover', e => e.preventDefault());
+wrap.addEventListener('drop', e => { e.preventDefault(); const ref = e.dataTransfer.getData('application/x-ref'); if (ref) { addRef(ref, e.clientX, e.clientY); return; } const f = e.dataTransfer.files[0]; if (f && isImg(f)) safe(openPhoto)(f, f.name); });
+
+// ---------- 视图 ----------
+const vKey = () => S.tab === 'crop' ? 'crop' : 'sel';
+const contentSize = k => k === 'crop' ? (S.crop ? [S.crop.width, S.crop.height] : [1, 1]) : [S.W || 1, S.H || 1];
+function fitView(k = vKey()) {
+  const [w, h] = contentSize(k), cw = wrap.clientWidth, ch = wrap.clientHeight;
+  const s = Math.min((cw - 48) / w, (ch - (k === 'sel' ? 110 : 48)) / h);
+  S.views[k] = { s, x: (cw - w * s) / 2, y: (ch - h * s) / 2 - (k === 'sel' ? 24 : 0) }; render();
+}
+$('#btnFit').onclick = () => fitView();
+const ro = new ResizeObserver(() => { const d = devicePixelRatio || 1; view.width = wrap.clientWidth * d; view.height = wrap.clientHeight * d; render(); });
+ro.observe(wrap);
+let tint = null;
+function render() {
+  const d = devicePixelRatio || 1, cw = view.width, ch = view.height;
+  vctx.setTransform(1, 0, 0, 1, 0, 0); vctx.clearRect(0, 0, cw, ch);
+  if (!S.orig) return;
+  const v = S.views[vKey()];
+  vctx.setTransform(v.s * d, 0, 0, v.s * d, v.x * d, v.y * d);
+  vctx.imageSmoothingEnabled = v.s < 2;
+  if (S.tab === 'crop') {
+    if (!S.crop) {
+      vctx.setTransform(d, 0, 0, d, 0, 0); vctx.fillStyle = css('--ink2'); vctx.font = '14px -apple-system,"PingFang SC",sans-serif'; vctx.textAlign = 'center';
+      vctx.fillText('确认区域后，这里显示 AI 看到的画面', cw / d / 2, ch / d / 2); return;
+    }
+    shadowBox(S.crop.width, S.crop.height, v.s); checker(S.crop.width, S.crop.height, v.s); vctx.drawImage(S.crop, 0, 0); return;
+  }
+  shadowBox(S.W, S.H, v.s);
+  vctx.drawImage(S.tab === 'res' && S.result && !S.cmp ? S.result : S.orig, 0, 0);
+  rtRenderOverlay();
+  if (S.tab === 'sel' && !S.cmp && S.step >= 3 && S.step <= 5) {
+    if (S.showMask) {
+      if (!tint || tint.width !== cw || tint.height !== ch) tint = mk(cw, ch);
+      const tx = tint.getContext('2d'); tx.setTransform(1, 0, 0, 1, 0, 0); tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, cw, ch);
+      tx.setTransform(v.s * d, 0, 0, v.s * d, v.x * d, v.y * d); tx.drawImage(S.mask, 0, 0);
+      tx.setTransform(1, 0, 0, 1, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#0a84ff'; tx.fillRect(0, 0, cw, ch);
+      vctx.save(); vctx.setTransform(1, 0, 0, 1, 0, 0); vctx.globalAlpha = .42; vctx.drawImage(tint, 0, 0); vctx.restore();
+    }
+    if (S.live && (S.step === 3 || !S.rect || S.live.x !== S.rect.x || S.live.y !== S.rect.y || S.live.w !== S.rect.w || S.live.h !== S.rect.h)) { frame(S.live, v, true); if (S.step === 3) handles(S.live, v); }
+  }
+  if (S.rect && !S.cmp && S.tab === 'sel' && S.step > 3 && S.step <= 5) frame(S.rect, v, false);
+  if (drag && drag.kind === 'rect' && drag.cur) {
+    const r = normRect(drag.start, drag.cur);
+    vctx.save(); vctx.fillStyle = drag.erase ? 'rgba(255,255,255,.25)' : 'rgba(10,132,255,.18)'; vctx.fillRect(r.x, r.y, r.w, r.h);
+    vctx.setLineDash([5 / v.s, 4 / v.s]); vctx.lineWidth = 1.5 / v.s; vctx.strokeStyle = drag.erase ? '#fff' : '#0a84ff'; vctx.strokeRect(r.x, r.y, r.w, r.h); vctx.restore();
+  }
+}
+function shadowBox(w, h, s) {
+  vctx.save(); vctx.shadowColor = 'rgba(0,0,0,.18)'; vctx.shadowBlur = 24 / s; vctx.shadowOffsetY = 6 / s; vctx.fillStyle = '#fff'; vctx.fillRect(0, 0, w, h); vctx.restore();
+}
+function checker(w, h, s) {
+  vctx.fillStyle = '#e5e5ea'; vctx.fillRect(0, 0, w, h);
+  const z = 10 / s; vctx.fillStyle = '#fff';
+  for (let y = 0; y < h; y += z) for (let x = ((Math.round(y / z)) % 2) * z; x < w; x += 2 * z) vctx.fillRect(x, y, Math.min(z, w - x), Math.min(z, h - y));
+}
+// 虚线：实时预估的裁切框；白色角标：已锁定的裁切框（像“照片”App 的裁剪）
+function handles(r, v) {
+  const z = 14 / v.s;
+  vctx.save(); vctx.fillStyle = '#fff'; vctx.strokeStyle = 'rgba(0,0,0,.35)'; vctx.lineWidth = 1 / v.s; vctx.shadowColor = 'rgba(0,0,0,.4)'; vctx.shadowBlur = 4;
+  for (const [x, y] of [[r.x, r.y], [r.x + r.w, r.y], [r.x, r.y + r.h], [r.x + r.w, r.y + r.h]]) { vctx.fillRect(x - z / 2, y - z / 2, z, z); vctx.strokeRect(x - z / 2, y - z / 2, z, z); }
+  vctx.restore();
+}
+function hitFrame(e) {
+  if (S.step !== 3 || S.tab !== 'sel' || !S.live) return null;
+  const p = toImg(e), v = S.views.sel, tol = 12 / v.s, r = S.live;
+  const cs = { nw: [r.x, r.y], ne: [r.x + r.w, r.y], sw: [r.x, r.y + r.h], se: [r.x + r.w, r.y + r.h] };
+  for (const k in cs) if (Math.abs(p.x - cs[k][0]) < tol * 1.3 && Math.abs(p.y - cs[k][1]) < tol * 1.3) return k;
+  const inX = p.x > r.x - tol && p.x < r.x + r.w + tol, inY = p.y > r.y - tol && p.y < r.y + r.h + tol;
+  if (inX && inY && (Math.abs(p.x - r.x) < tol || Math.abs(p.x - r.x - r.w) < tol || Math.abs(p.y - r.y) < tol || Math.abs(p.y - r.y - r.h) < tol)) return 'move';
+  return null;
+}
+function dragFrame(p) {
+  const d = drag, r0 = d.r0, ratio = +$('#selRatio').value, min = 64;
+  let r;
+  if (d.h === 'move') {
+    let x = Math.round(r0.x + p.x - d.p0.x), y = Math.round(r0.y + p.y - d.p0.y);
+    x = Math.min(Math.max(x, Math.min(0, S.W - r0.w)), Math.max(0, S.W - r0.w));
+    y = Math.min(Math.max(y, Math.min(0, S.H - r0.h)), Math.max(0, S.H - r0.h));
+    r = { x, y, w: r0.w, h: r0.h };
+  } else {
+    const ax = d.h.includes('w') ? r0.x + r0.w : r0.x, ay = d.h.includes('n') ? r0.y + r0.h : r0.y;
+    let w = Math.max(min, Math.abs(p.x - ax)), h = Math.max(min, Math.abs(p.y - ay));
+    if (ratio) { if (w / h > ratio) h = w / ratio; else w = h * ratio; }
+    w = Math.round(w); h = Math.round(h);
+    r = { x: d.h.includes('w') ? ax - w : ax, y: d.h.includes('n') ? ay - h : ay, w, h };
+  }
+  S.manual = r; S.live = { ...r }; render();
+}
+function frame(r, v, dashed) {
+  vctx.save(); vctx.lineWidth = 1.5 / v.s;
+  if (dashed) { vctx.setLineDash([6 / v.s, 5 / v.s]); vctx.strokeStyle = 'rgba(255,255,255,.95)'; vctx.shadowColor = 'rgba(0,0,0,.5)'; vctx.shadowBlur = 3; vctx.strokeRect(r.x, r.y, r.w, r.h); vctx.restore(); return; }
+  vctx.strokeStyle = 'rgba(255,255,255,.7)'; vctx.strokeRect(r.x, r.y, r.w, r.h);
+  const L = Math.min(r.w, r.h, 28 / v.s * 2) / 2, t = 4 / v.s;
+  vctx.fillStyle = '#fff'; vctx.shadowColor = 'rgba(0,0,0,.45)'; vctx.shadowBlur = 4;
+  for (const [cx, cy, sx, sy] of [[r.x, r.y, 1, 1], [r.x + r.w, r.y, -1, 1], [r.x, r.y + r.h, 1, -1], [r.x + r.w, r.y + r.h, -1, -1]]) {
+    vctx.fillRect(sx > 0 ? cx - t / 2 : cx - L + t / 2, sy > 0 ? cy - t / 2 : cy - t / 2, L, t);
+    vctx.fillRect(cx - t / 2, sy > 0 ? cy - t / 2 : cy - L + t / 2, t, L);
+  }
+  vctx.restore();
+}
+
+// ---------- 画笔 / 框选 / 平移 ----------
+let drag = null, spaceDown = false;
+const toImg = e => { const b = view.getBoundingClientRect(), v = S.views[vKey()]; return { x: (e.clientX - b.left - v.x) / v.s, y: (e.clientY - b.top - v.y) / v.s }; };
+const normRect = (a, b) => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) });
+function stroke(a, b) {
+  const x = S.mctx, v = S.views.sel;
+  x.save(); x.globalCompositeOperation = drag.erase ? 'destination-out' : 'source-over';
+  x.strokeStyle = '#fff'; x.lineCap = x.lineJoin = 'round'; x.lineWidth = +$('#rBrush').value / v.s;
+  x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x + 0.01, b.y); x.stroke(); x.restore();
+}
+const isRetouchActive = () => S.step === 5 && S.tab === 'res' && !!S.result && !S.cmp && !S.gallery;
+view.addEventListener('contextmenu', e => e.preventDefault());
+view.addEventListener('pointerdown', e => {
+  if (!S.orig) return;
+  view.setPointerCapture(e.pointerId);
+  if (e.button === 1 || e.button === 2 || spaceDown) {
+    const v = S.views[vKey()]; drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: v.x, vy: v.y }; view.style.cursor = 'grabbing'; return;
+  }
+  if (isRetouchActive()) {
+    if (RT.tool === 'hand' || e.button !== 0) {
+      const v = S.views[vKey()]; drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: v.x, vy: v.y }; view.style.cursor = 'grabbing'; return;
+    }
+    const p = toImg(e); rtPushUndo();
+    drag = { kind: 'retouch', last: p, mode: RT.tool };
+    rtStroke(p, p, RT.tool); render(); cursorPreview(e); return;
+  }
+  if (S.tool === 'hand' || S.tab !== 'sel' || S.step !== 3) {
+    const v = S.views[vKey()]; drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: v.x, vy: v.y }; view.style.cursor = 'grabbing'; return;
+  }
+  if (e.button !== 0) return;
+  const hf = hitFrame(e);
+  if (hf) { drag = { kind: 'frame', h: hf, p0: toImg(e), r0: { ...S.live } }; return; }
+  const p = toImg(e); pushUndo();
+  if (S.tool === 'rect' || S.tool === 'rectx') drag = { kind: 'rect', start: p, cur: p, erase: S.tool === 'rectx' };
+  else { drag = { kind: 'brush', last: p, erase: S.tool === 'erase' }; stroke(p, p); render(); }
+});
+view.addEventListener('pointermove', e => {
+  if (!drag) { cursorPreview(e); return; }
+  if (drag.kind === 'pan') { const v = S.views[vKey()]; v.x = drag.vx + e.clientX - drag.sx; v.y = drag.vy + e.clientY - drag.sy; render(); return; }
+  const p = toImg(e);
+  if (drag.kind === 'retouch') { rtStroke(drag.last, p, drag.mode); drag.last = p; render(); cursorPreview(e); return; }
+  if (drag.kind === 'frame') { dragFrame(p); return; }
+  if (drag.kind === 'brush') { stroke(drag.last, p); drag.last = p; render(); cursorPreview(e); }
+  else { drag.cur = p; render(); }
+});
+const endDrag = () => {
+  if (!drag) return;
+  if (drag.kind === 'retouch') {
+    drag = null; view.style.cursor = '';
+    rtSaveToCurrentGen(); rtRefreshUI(); render(); return;
+  }
+  if (drag.kind === 'rect') {
+    const r = normRect(drag.start, drag.cur);
+    if (r.w > 2 && r.h > 2) { const x = S.mctx; x.save(); x.globalCompositeOperation = drag.erase ? 'destination-out' : 'source-over'; x.fillStyle = '#fff'; x.fillRect(r.x, r.y, r.w, r.h); x.restore(); }
+    else S.undo.pop();
+  }
+  if (drag.kind === 'frame') { drag = null; refresh(); render(); return; }
+  const changed = drag.kind !== 'pan'; drag = null; view.style.cursor = '';
+  if (changed) updateBBox();
+  render();
+};
+view.addEventListener('pointerup', endDrag);
+view.addEventListener('pointercancel', endDrag);
+function cursorPreview(e) {
+  const hf = hitFrame(e);
+  if (hf) { render(); view.style.cursor = hf === 'move' ? 'move' : (hf === 'nw' || hf === 'se') ? 'nwse-resize' : 'nesw-resize'; return; }
+  if (isRetouchActive() && !spaceDown && (RT.tool === 'orig' || RT.tool === 'ai')) {
+    render();
+    const b = view.getBoundingClientRect(), d = devicePixelRatio || 1;
+    vctx.save(); vctx.setTransform(d, 0, 0, d, 0, 0);
+    vctx.strokeStyle = RT.tool === 'orig' ? '#ff453a' : '#0a84ff'; vctx.lineWidth = 2; vctx.shadowColor = 'rgba(255,255,255,.85)'; vctx.shadowBlur = 3;
+    vctx.beginPath(); vctx.arc(e.clientX - b.left, e.clientY - b.top, +$('#rRtBrush').value / 2, 0, Math.PI * 2); vctx.stroke(); vctx.restore();
+    view.style.cursor = 'none';
+    return;
+  }
+  if (S.tab !== 'sel' || S.step !== 3 || !(S.tool === 'brush' || S.tool === 'erase') || spaceDown) { view.style.cursor = (S.tool === 'hand' || spaceDown || S.tab !== 'sel' || S.step !== 3) ? 'grab' : 'crosshair'; return; }
+  render();
+  const b = view.getBoundingClientRect(), d = devicePixelRatio || 1;
+  vctx.save(); vctx.setTransform(d, 0, 0, d, 0, 0); vctx.strokeStyle = '#fff'; vctx.lineWidth = 1.5; vctx.shadowColor = 'rgba(0,0,0,.6)'; vctx.shadowBlur = 3;
+  vctx.beginPath(); vctx.arc(e.clientX - b.left, e.clientY - b.top, +$('#rBrush').value / 2, 0, Math.PI * 2); vctx.stroke(); vctx.restore();
+  view.style.cursor = 'none';
+}
+view.addEventListener('pointerleave', () => { if (!drag) render(); });
+view.addEventListener('wheel', e => {
+  if (!S.orig) return; e.preventDefault();
+  const v = S.views[vKey()], b = view.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top;
+  const ns = Math.min(40, Math.max(0.02, v.s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015))));
+  v.x = mx - (mx - v.x) * ns / v.s; v.y = my - (my - v.y) * ns / v.s; v.s = ns; render();
+}, { passive: false });
+
+function setTool(t) { S.tool = t; document.querySelectorAll('#hud [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t)); }
+$('#hud').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) setTool(b.dataset.t); });
+const cmp = on => { S.cmp = on; render(); };
+$('#btnCmp').addEventListener('pointerdown', () => cmp(true));
+['pointerup', 'pointerleave'].forEach(ev => $('#btnCmp').addEventListener(ev, () => cmp(false)));
+
+addEventListener('keydown', e => {
+  if (e.target.matches('input:not([type=range]),select,textarea')) return;
+  const k = e.key.toLowerCase(), inRt = isRetouchActive();
+  if ((e.ctrlKey || e.metaKey) && k === 'z') {
+    e.preventDefault();
+    if (inRt) e.shiftKey ? rtRestoreStack(RT.redo, RT.undo) : rtRestoreStack(RT.undo, RT.redo);
+    else e.shiftKey ? restore(S.redo, S.undo) : restore(S.undo, S.redo);
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && k === 'y') {
+    e.preventDefault();
+    if (inRt) rtRestoreStack(RT.redo, RT.undo);
+    else restore(S.redo, S.undo);
+    return;
+  }
+  if (e.code === 'Space') { e.preventDefault(); spaceDown = true; view.style.cursor = 'grab'; return; }
+  if (inRt) {
+    if (k === 'b') rtSetTool('orig');
+    if (k === 'e') rtSetTool('ai');
+    if (k === 'h') rtSetTool('hand');
+    if (k === '[' || k === ']') { const r = $('#rRtBrush'); r.value = Math.max(6, Math.min(200, +r.value + (k === ']' ? 6 : -6))); rtSyncSliders(); }
+  } else {
+    const map = { b: 'brush', e: 'erase', r: 'rect', x: 'rectx', h: 'hand' };
+    if (map[k]) setTool(map[k]);
+    if (k === '[' || k === ']') { const r = $('#rBrush'); r.value = Math.max(4, Math.min(240, +r.value + (k === ']' ? 6 : -6))); syncLabels(); }
+  }
+  if (k === 'f') fitView();
+  if (k === 'c' && !e.repeat) cmp(true);
+});
+addEventListener('keyup', e => { if (e.code === 'Space') { spaceDown = false; view.style.cursor = ''; } if (e.key.toLowerCase() === 'c') cmp(false); });
+
+function syncLabels() {
+  $('#vBrush').textContent = $('#rBrush').value; $('#vPad').textContent = $('#rPad').value + '%';
+  $('#vGrow').textContent = $('#rGrow').value; $('#vFeather').textContent = $('#rFeather').value; $('#vColor').textContent = $('#rColor').value + '%';
+  document.querySelectorAll('input[type=range]').forEach(r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'));
+}
+document.querySelectorAll('input[type=range]').forEach(r => r.addEventListener('input', syncLabels));
+$('#rBrush').addEventListener('input', render);
+syncLabels();
+
+
+
+// ================= 以下由 柴柴网站/deploy/tryon-page/enhance.py 加入 =================
+
+// ---------- 自动识别：识别程序先从本站服务器取 ----------
+// 原件从国外 jsdelivr 加载识别程序和运算组件（20 多 MB），国内常下不动。本站有一份一模一样的（按 npm 官方校验值核对过，
+// 服务器发压缩版，运算组件压完约 5MB），先用本站的；本站取不到（比如登录过期）再退回原来的国外地址。
+async function loadTransformers() {
+  if (SELF_LIB) {
+    try {
+      const m = await import(SELF_LIB + 'transformers.min.js');
+      m.env.backends.onnx.wasm.wasmPaths = SELF_LIB;   // 运算组件也从本站取（不设的话它默认去 jsdelivr）
+      return m;
+    } catch (e) { console.warn('本站的识别程序加载失败，改从国外网站加载', e); }
+  }
+  return import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1/dist/transformers.min.js');
+}
+// 本站的识别模型是不是已经存在这个浏览器里（以前从本站下载过）。只查浏览器自己存的，不联网、不下载。
+// 网址是 http 时浏览器不给识别程序用它自己的模型缓存（那个只有 https 才有），靠的是浏览器普通的网页缓存：
+// 本站的模型文件设了“存一年”，下载过一次就一直在；hf-mirror 的下载链接每次都变，存了也用不上。
+async function selfModelCached() {
+  try {
+    const r = await fetch(SELF_MODELS + 'Xenova/segformer_b2_clothes/resolve/main/onnx/model_quantized.onnx', { cache: 'only-if-cached', mode: 'same-origin' });
+    if (r.body) r.body.cancel().catch(() => {});
+    return r.ok;
+  } catch { return false; }
+}
+if (!SELF_MODELS) { const o = $('#selSrc option[value="self"]'); if (o) o.remove(); }
+
+// ---------- 单张生成：预计费用 ----------
+// 和批量页同一套估算（谷歌官方价：每张出图费 + 约 0.006 美元输入费；要分析衣服时再加约 0.004 美元）。
+// 要不要分析衣服和 runGo() 的判断一致：提示词没改过、且还没为这件衣服和这个区域写过。
+function genCostInfo() {
+  const el = document.getElementById('genCost');
+  if (!el || !costReady) return;
+  const n = +segVal('gcount'), size = segVal('gsize'), head = isHeadMode();
+  const infer = !promptDirty && (S.promptKey !== promptKey() || !$('#prompt').value.trim());
+  const usd = n * (PRICE[size] + 0.006) + (infer ? 0.004 : 0);
+  if (head && HS.twoStep && !activeCalib()) {
+    const cn = Math.min(2, n), csize = size === '4K' ? '2K' : size;
+    const cusd = cn * (PRICE[csize] + 0.006);
+    el.textContent = `预计费用：第 1 步校准头 ${cn} 张(${csize})约 ${cusd.toFixed(2)} 美元；确认后第 2 步换头 ${n} 张(${size})约 ${usd.toFixed(2)} 美元`;
+    return;
+  }
+  const tag = head ? (activeCalib() ? '，第 2 步无缝换头' : (infer ? '，含分析头部' : '')) : (infer ? '，含分析衣服' : '');
+  el.textContent = `预计费用：${n} 张 · ${size}，约 ${usd.toFixed(2)} 美元（≈ ¥${(usd * 7.2).toFixed(1)}，按谷歌官方价估算${tag}）`;
+}
+['gcount', 'gsize'].forEach(n => $(`[data-seg=${n}]`).addEventListener('change', genCostInfo));
+$('#prompt').addEventListener('input', genCostInfo);
+costReady = true;
+
+// ---------- 新手示例：一张示例人物照 + 一件示例衣服，把五步走一遍 ----------
+// 图片放在本站 /tryon/samples/（随页面一起发布）。示例衣服加进“我的衣服”，已经加过就直接选它。
+const SAMPLE = { person: 'samples/person-1.jpg', cloth: 'samples/cloth-cardigan.jpg', clothName: '示例·米白开衫' };
+async function loadSample() {
+  if (running || B.running) { status('正在生成，请等这次完成或先停止', true); return; }
+  if (isHeadMode()) setWorkMode('cloth');
+  const btn = $('#sampleGo'), label = btn.textContent;
+  btn.disabled = true; btn.textContent = '正在载入…';
+  try {
+    const file = async (url, name) => {
+      const r = await fetch(url, { cache: 'no-cache' });
+      if (!r.ok) throw new Error(`示例图片下载失败（${r.status}），请刷新页面再试`);
+      const b = await r.blob();
+      return new File([b], name, { type: b.type || 'image/jpeg' });
+    };
+    const [cloth, person] = await Promise.all([file(SAMPLE.cloth, '示例_米白开衫_白底图.jpg'), file(SAMPLE.person, '示例人物.jpg')]);
+    const had = S.lib.find(x => x.name === SAMPLE.clothName);
+    if (had) selectCloth(had.id); else importGroups([{ name: SAMPLE.clothName, files: [cloth] }]);
+    await openPhoto(person, '示例人物.jpg');
+    status('示例已载入：等蓝色区域识别好，点「区域没问题，下一步」，再点「开始生成」');
+  } catch (e) { status(e.message || String(e), true); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+$('#sampleGo').onclick = loadSample;   // 示例卡片什么时候显示见 renderPhotoHist()
+
+// ---------- 确认 Key：检测能不能用 ----------
+// 只读一下模型信息（中转不支持就再试 countTokens），不会生成图片、不花钱。
+async function checkApi(cfg) {
+  const base = cfg.base.replace(/\/+$/, ''), headers = authHeaders(cfg), google = /googleapis\.com/.test(base);
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 15000);
+  const req = (url, opt = {}) => fetch(url, { ...opt, headers, signal: ac.signal, cache: 'no-store' });
+  try {
+    let r = await req(`${base}/v1beta/models/${encodeURIComponent(cfg.model)}`);
+    if (r.status === 404 || r.status === 405) r = await req(`${base}/v1beta/models/${encodeURIComponent(cfg.text)}:countTokens`, { method: 'POST', body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'hi' }] }] }) });
+    if (r.ok) return { state: 'ok', text: '✓ 已保存，Key 可以用。' };
+    const txt = await r.text(); let j = {}; try { j = JSON.parse(txt); } catch {}
+    const m = ((j.error && j.error.message) || txt || '').slice(0, 160) || `HTTP ${r.status}`;
+    if (/location is not supported/i.test(m)) return { state: 'net', text: '已保存，但谷歌不支持现在网络所在的地区，需要在「设置」里换中转地址。' };
+    if (r.status === 429) return { state: 'unknown', text: `已保存。Key 是对的，但现在额度用完了或请求太频繁：${m}` };
+    if ([400, 401, 403].includes(r.status)) return { state: 'bad', text: `Key 不对或没有权限：${m}` };
+    if (r.status === 404 || r.status === 405) return { state: 'unknown', text: '已保存。这个接口地址不支持检测，第一次生成时才能确认 Key 能不能用。' };
+    return { state: 'unknown', text: `已保存，但检测时接口返回 ${r.status}：${m}` };
+  } catch {
+    if (ac.signal.aborted) return { state: 'net', text: '已保存，但检测超时（15 秒没有回应），请检查网络或接口地址。' };
+    return google
+      ? { state: 'net', text: '已保存，但连不上谷歌接口。国内网络一般连不上谷歌，需要在右上角「设置」里填中转地址。' }
+      : { state: 'net', text: '已保存，但检测时连不上这个接口地址（网络不通，或者它不支持检测），第一次生成时才能确认。' };
+  } finally { clearTimeout(timer); }
+}
+const API_TIP = '填好后点「确认」：保存并检测 Key 能不能用（不会生成图片）';
+function apiMsg(el, cls, text) { el.hidden = !text; el.className = 'cap api-msg' + (cls ? ' ' + cls : ''); el.textContent = text || ''; }
+async function runCheck(cfg, el, btn) {
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = '检测中…'; apiMsg(el, '', '正在检测 Key…');
+  try {
+    const r = await checkApi(cfg);
+    apiMsg(el, r.state === 'ok' ? 'ok' : r.state === 'unknown' ? '' : 'bad', r.text);
+    return r.state;
+  } finally { btn.disabled = false; btn.textContent = label; }
+}
+// 设置里的「确认」：先保存（原件改了就自动保存，这里再存一次），再检测
+$('#apiOk').onclick = async () => {
+  saveApi();
+  const cfg = apiCfg();
+  if (!cfg.key) { apiMsg($('#apiMsg'), 'bad', '还没填 Key。'); return; }
+  if (await runCheck(cfg, $('#apiMsg'), $('#apiOk')) === 'ok') { keyHold = false; apiHint(); }
+};
+$('#apiKey').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#apiOk').click(); } });
+['#apiKey', '#apiBase', '#apiModel', '#apiText', '#apiAuth'].forEach(s => $(s).addEventListener('input', () => { if (!$('#apiOk').disabled) apiMsg($('#apiMsg'), '', API_TIP); }));
+$('#btnSet').addEventListener('click', () => { if (!$('#apiOk').disabled) apiMsg($('#apiMsg'), '', API_TIP); });
+// 第 4 步“第一次使用”的 Key：先检测，Key 不对就不保存、卡片留着重新粘贴
+async function quickConfirm() {
+  const v = $('#quickKey').value.trim(), el = $('#quickKeyMsg'), btn = $('#quickKeyOk');
+  if (btn.disabled) return;
+  if (!v) { apiMsg(el, 'bad', '先粘贴 Key，再点确认。'); return; }
+  const st = await runCheck({ ...apiCfg(), key: v }, el, btn);
+  if (st === 'bad') return;
+  $('#apiKey').value = v; $('#quickKey').value = '';
+  keyHold = st !== 'ok';                 // 连不上、检测不了：Key 已保存，提示先留在卡片上
+  saveApi();                             // 里面会调 apiHint()：检测通过就收起卡片
+  if (st === 'ok') status('Key 已保存，可以开始生成了');
+}
+$('#btnGo').addEventListener('click', () => { if (keyHold) { keyHold = false; apiHint(); } });
+
+// ---------- 上传过的照片 ----------
+// 每次打开人物照片都记进本机浏览器（和“我的作品”同一个库的 photos 表，按账号分开），第 1 步点一下就能再用。
+// “我的作品”看大图时的原图对比也从这张表取，所以删除时：有作品用到的只藏起来不删，没有的才真删。
+const PH = { list: [], urls: [] };
+// 换照片：有别的历史照片时只回第 1 步让人挑，没有才直接弹选文件框
+function pickPhoto() { if (!PH.list.some(x => x.id !== photoId())) $('#filePhoto').click(); }
+async function photoHistSave() {
+  const id = photoId(), name = S.name, blob = S.srcBlob, W = S.W, H = S.H, orig = S.orig;   // 先记下来，等待期间可能又换了照片
+  try {
+    const db = await idb();
+    const old = await new Promise(r => { const q = db.transaction('photos').objectStore('photos').get(id); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); });
+    let thumb = old && old.thumb;
+    if (!thumb) { const t = mk(240, Math.round(240 * H / W)); t.getContext('2d').drawImage(orig, 0, 0, t.width, t.height); thumb = await toBlob(t, 'image/jpeg', 0.85); }
+    const e = { ...(old || {}), id, name, blob: (old && old.blob) || blob, W, H, t: Date.now(), thumb, hidden: false };
+    await new Promise((ok, no) => { const tx = db.transaction('photos', 'readwrite'); tx.objectStore('photos').put(e); tx.oncomplete = ok; tx.onerror = () => no(tx.error); });
+    renderPhotoHist();
+  } catch (err) { console.warn('记录上传的照片失败', err); }
+}
+async function renderPhotoHist() {
+  let list = [];
+  try {
+    const db = await idb();
+    list = await new Promise(r => { const q = db.transaction('photos').objectStore('photos').getAll(); q.onsuccess = () => r(q.result || []); q.onerror = () => r([]); });
+  } catch {}
+  PH.list = list.filter(e => !e.hidden && (e.thumb || e.blob)).sort((a, b) => (b.t || 0) - (a.t || 0));
+  PH.urls.forEach(u => URL.revokeObjectURL(u)); PH.urls = [];
+  $('#photoHist').hidden = !PH.list.length;
+  $('#sampleBox').hidden = !ON_SITE || PH.list.length > 0;   // “第一次用？”只给还没用过照片的人看；示例图在本站，本地打开时不显示
+  $('#photoHistN').textContent = `${PH.list.length} 张`;
+  const grid = $('#photoHistGrid'); grid.textContent = '';
+  for (const e of PH.list) {
+    const url = URL.createObjectURL(e.thumb || e.blob); PH.urls.push(url);
+    const d = document.createElement('div'); d.className = 'ph'; d.dataset.id = e.id;
+    d.innerHTML = '<button class="pick"><img alt="" loading="lazy"></button><button class="del" title="从历史里删除">×</button>';
+    d.querySelector('img').src = url;
+    d.querySelector('.pick').title = `${e.name} · ${e.W}×${e.H}` + (e.t ? ` · ${fmtT(e.t)}` : '');
+    grid.appendChild(d);
+  }
+}
+$('#photoHistGrid').addEventListener('click', async ev => {
+  const tile = ev.target.closest('.ph'); if (!tile) return;
+  const it = PH.list.find(x => x.id === tile.dataset.id); if (!it) return;
+  const del = ev.target.closest('.del');
+  if (del) {
+    if (del.dataset.sure !== '1') {      // 点第一下变成红色“删除”，3 秒内再点才删
+      del.dataset.sure = '1'; del.classList.add('sure'); del.textContent = '删除';
+      setTimeout(() => { if (del.isConnected) { del.dataset.sure = ''; del.classList.remove('sure'); del.textContent = '×'; } }, 3000);
+      return;
+    }
+    try {
+      const db = await idb();
+      const used = await new Promise(r => { const q = db.transaction('hist').objectStore('hist').getAll(); q.onsuccess = () => r((q.result || []).some(h => h.photoId === it.id)); q.onerror = () => r(true); });
+      await new Promise(ok => { const tx = db.transaction('photos', 'readwrite'), st = tx.objectStore('photos'); if (used) st.put({ ...it, hidden: true }); else st.delete(it.id); tx.oncomplete = ok; tx.onerror = ok; });
+    } catch {}
+    renderPhotoHist(); status('已从历史里删除这张照片（用它生成过的作品还在「我的作品」里）');
+    return;
+  }
+  if (running || B.running) { status('正在生成，请等这次完成或先停止', true); return; }
+  safe(openPhoto)(it.blob, it.name + '.jpg');   // 存的名字已去掉扩展名，补一个，免得名字里的点被当成扩展名再去掉一次
+});
+
+// ---------- 右上角账号菜单 ----------
+(() => {
+  if (!ACCT) return;                     // 不在本站（双击打开本地文件）时没有账号，不显示
+  const btn = $('#acctBtn'), menu = $('#acctMenu'), info = $('#acctInfo');
+  $('#acctWrap').hidden = false;
+  $('#acctName').textContent = ACCT.user;
+  $('#acctAdmin').hidden = ACCT.role !== 'admin';
+  const b = document.createElement('b'); b.textContent = ACCT.user;
+  const p = document.createElement('div'); p.textContent = '照片、衣服、作品和 Key 都存在这台电脑的浏览器里，按账号分开，换电脑看不到。';
+  info.append(b, p);
+  const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  btn.addEventListener('click', e => { e.stopPropagation(); if (!menu.hidden) return close(); menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); });
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();
+
+// __RETOUCH_JS__
+
+// __HEADSWAP_JS__
+
+applyModeTexts();
+rtRefreshUI();
+updateHeadStep4UI();
+renderPhotoHist();
+
+loadLib(); goStep(1); detUI();
+}
+
+</script>
+</body>
+</html>

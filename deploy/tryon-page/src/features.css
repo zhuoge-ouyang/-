@@ -1,0 +1,55 @@
+/* ===== 以下由 src/features.css 注入：换衣保头自动回擦、第 5 步修边画笔、换头模式与两步角度校准 ===== */
+
+/* 顶栏品牌 + 模式切换 */
+.brand{gap:10px;padding:0 14px 0 18px}
+.brand-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mode-sw{width:auto;flex:none;margin-left:auto;padding:2px}
+.mode-sw button{flex:none;padding:0 10px;height:26px;font-size:12px}
+
+/* 换头模式选项与两步校准卡片 */
+.head-opts .r{min-height:42px}
+.calib-box{padding:12px;display:grid;gap:10px;border-top:.5px solid var(--sep)}
+.calib-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calib-head b{font-size:13px}
+.calib-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.calib-card{border:0;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:var(--fill);position:relative;aspect-ratio:3/4;box-shadow:0 0 0 2px transparent;transition:box-shadow .2s}
+.calib-card img{width:100%;height:100%;object-fit:cover;display:block}
+.calib-card.on{box-shadow:0 0 0 3px var(--blue)}
+.calib-card.on::after{content:"✓";position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;display:grid;place-items:center}
+.calib-actions{display:flex;gap:6px;flex-wrap:wrap}
+.calib-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--green);font-weight:600}
+
+/* 第 5 步自动回擦保护卡片 */
+.retouch-card .chips{margin-top:2px}
+.retouch-card .chip{height:28px;padding:0 11px;font-size:12px}
+.retouch-card .chip.prot{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);font-weight:600}
+.rt-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rt-actions .btn{flex:1;min-width:0}
+.rt-btn-mask.on{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red);font-weight:600}
+
+/* 第 5 步修边画笔浮动 HUD */
+.hud5{gap:3px;padding:4px 6px}
+.hud5 .ibtn{flex:none;padding:0 8px;font-size:12px;gap:4px;min-width:30px;height:34px}
+.hud5 .ibtn svg{width:16px;height:16px}
+.hud5 .sep{margin:0 3px}
+.hud5 .size{width:104px;padding:0 4px;flex:none}
+.hud5 .ibtn.rt-orig.on{background:var(--red);color:#fff}
+.hud5 .ibtn.rt-ai.on{background:var(--blue);color:#fff}
+.hud5 .ibtn.rt-mask.on{background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red);font-weight:600}
+.hud5 .soft{display:flex;align-items:center;gap:5px;padding:0 4px;width:106px;flex:none}
+.hud5 .soft .lab{font-size:11.5px;color:var(--ink2);flex:none}
+.hud5 .soft .v{width:28px;font-size:11.5px}
+
+/* 换头参考大头特写角标提示 */
+.pair-sub{font-size:11px;color:var(--blue);display:block;margin-top:2px}
+
+/* 响应式微调 */
+@media(max-width:1180px){
+  .brand-t{font-size:15px}
+  .hud5 .soft{display:none}
+}
+@media(max-width:760px){
+  .brand{flex-wrap:wrap;gap:6px}
+  .mode-sw{margin-left:0}
+  .hud5 .soft,.hud5 .size{display:none}
+}

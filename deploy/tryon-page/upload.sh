@@ -38,7 +38,7 @@ case "${1:-}" in
     VER="${2:?要给版本号，比如 20261207-03}"
     [[ "$VER" =~ ^[0-9]{8}-[0-9]{2}$ ]] || { echo "版本号格式应为 年月日-序号，比如 20261207-03"; exit 1; }
     DST=/srv/tryon/releases/$VER
-    [ -f enhanced.html ] && [ -d samples ] || { echo "缺 enhanced.html 或 samples/，先跑 python -I -X utf8 enhance.py"; exit 1; }
+    [ -f enhanced.html ] && [ -d samples ] || { echo "缺 enhanced.html 或 samples/，先跑 python -I -X utf8 assemble.py"; exit 1; }
     # 本机清单：enhanced.html 在服务器上叫 index.html
     L=$( { sha256sum enhanced.html | awk '{print $1" ./index.html"}'; (cd samples && eval "$SUMS" | sed 's, \./, ./samples/,'); } | LC_ALL=C sort -k2)
     R=$(tar -cf - --transform='s,^enhanced\.html$,index.html,' enhanced.html samples | "${SSH[@]}" "mkdir -m 755 $DST && cd $DST && $UNTAR && $SUMS")
