@@ -1,0 +1,25 @@
+# 系统与缓存
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/
+*.py[cod]
+*.tmp
+*.bak
+
+# 第三方大模型/WASM 依赖（约 54 MB，可通过 node deploy/tryon-page/fetch-vendor.mjs 带校验复现）
+deploy/tryon-page/vendor/*
+!deploy/tryon-page/vendor/MANIFEST.txt
+
+# 密钥、数据库与账号明文（防误提交）
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*id_ed25519*
+known_hosts*
+*账号*.csv
+*管理员账号*.txt
+.env
+.env.*

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>案例画廊 · 造物万象</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 安静的作品集，图说话，字退后
+   IDEA: 一本按系列装订的 Lookbook：先看目录竖条，再一组一组翻
+   PICTURE: 每组案例本身，瀑布流排版，点开大图
+   COLOUR+TYPE: 墨黑底的目录与视频区，纸白底的作品区；Noto Serif SC 标题、中文数字编号
+   LAYOUT: 导航→标题与数字→筛选→系列目录→AI 短片→逐组作品→收尾报名 */
+:root{--bg:#F2EEE3;--bone:#E3DCC6;--ink:#141414;--mute:#5d594f;--line:#d6cfb8;--steel:#6E8FB8;--tif:#81D8D0;--pink:#FF5C9E;--k:#141414}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:60px}
+img{display:block;width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3{font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1360px;margin:0 auto;padding:0 max(4vw,16px)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid currentColor;white-space:nowrap}
+.btn.pri{background:var(--k);color:#F2EEE3;border-color:var(--k)}
+nav{position:sticky;top:0;z-index:20;background:rgba(242,238,227,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:24px;padding-block:12px}
+nav .links{display:flex;gap:22px;margin-left:auto;font-size:15px}
+nav .links a{text-decoration:none;padding:10px 0}
+nav .links a.on{font-weight:700;box-shadow:inset 0 -2px 0 var(--ink)}
+nav .btn{min-height:40px;font-size:14px;flex:none}
+.logo{height:18px;width:auto;max-width:56vw}
+@media(max-width:760px){nav .links{display:none}nav .btn{margin-left:auto}}
+
+.top-old{background:var(--k);color:#F2EEE3;padding:clamp(48px,7vw,96px) 0 clamp(28px,4vw,44px)}
+.top h1{font-size:clamp(40px,6vw,80px)}
+.top .lede{color:#b9b4a6;font-size:17px;max-width:40em;margin-top:14px}
+.nums{display:flex;gap:12px 40px;flex-wrap:wrap;margin-top:28px}
+.nums b{font-family:"Noto Serif SC",serif;font-size:clamp(30px,3.6vw,44px);display:block;line-height:1.1;color:var(--tif)}
+.nums span{font-size:14px;color:#b9b4a6}
+
+.index{background:var(--k);padding-bottom:clamp(36px,5vw,60px)}
+.idx{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(4vw,16px) 8px}
+.idx a{flex:0 0 clamp(120px,11vw,168px);aspect-ratio:9/19;position:relative;overflow:hidden;color:#F2EEE3;text-decoration:none;scroll-snap-align:start;border-radius:2px;background:#222}
+.idx a img{position:absolute;inset:0;height:100%;object-fit:cover;transition:transform .8s,filter .5s}
+.idx a:hover img{transform:scale(1.05)}
+.idx:hover a:not(:hover) img{filter:brightness(.55)}
+.idx a::after{content:"";position:absolute;inset:0 0 auto;height:45%;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.idx .l{position:absolute;left:12px;top:12px;right:8px;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.idx .l i{font-style:normal;font-family:"Noto Serif SC",serif;font-size:13px;display:block;opacity:.85}
+.idx .l b{font-family:"Noto Serif SC",serif;font-size:17px;line-height:1.3;display:block}
+.idx .l em{font-style:normal;font-size:12px;opacity:.8}
+
+.filters{position:sticky;top:61px;z-index:15;background:rgba(242,238,227,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.filters .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:10px}
+.filters button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:500 15px/1 inherit;cursor:pointer;font-family:inherit}
+.filters button.on{background:var(--ink);color:#F2EEE3}
+.filters button span{opacity:.6;margin-left:4px;font-size:13px}
+
+.videos{padding:clamp(40px,6vw,72px) 0 0}
+.vg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px;align-items:start}
+.vc{position:relative;border-radius:4px;overflow:hidden;background:#000;cursor:pointer}
+.vc video{display:block;width:100%;height:auto}
+.vc .vt{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;pointer-events:none}
+.vc .vt b{font-family:"Noto Serif SC",serif;font-size:18px;display:block}
+.vc .vt span{font-size:13px;opacity:.85}
+.vc .play{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:rgba(242,238,227,.9);color:#141414;display:grid;place-items:center;font-size:14px;pointer-events:none}
+.vc.playing .play{opacity:0}
+@media(max-width:900px){.vg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.series{padding:clamp(44px,6vw,80px) 0 0}
+.sh{display:flex;align-items:baseline;gap:10px 20px;flex-wrap:wrap;border-top:2px solid var(--ink);padding-top:16px}
+.sh .n{font-family:"Noto Serif SC",serif;font-weight:900;color:var(--steel);font-size:20px}
+.sh h2{font-size:clamp(26px,3.2vw,38px)}
+.sh p{color:var(--mute)}
+.sh .c{margin-left:auto;font-size:14px;color:var(--mute)}
+.grid{columns:4 240px;column-gap:12px;margin-top:20px}
+.grid button{display:block;width:100%;margin:0 0 12px;padding:0;border:0;background:var(--bone);cursor:zoom-in;break-inside:avoid;border-radius:3px;overflow:hidden;position:relative}
+.grid button img{transition:transform .6s,opacity .4s;opacity:0}
+.grid button img.ld{opacity:1}
+.grid button:hover img{transform:scale(1.03)}
+.grid button:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+.more{margin-top:4px;text-align:center}
+.more button{min-height:44px;padding:0 22px;border-radius:999px;border:1.5px solid var(--ink);background:none;font:700 15px inherit;font-family:inherit;cursor:pointer}
+.empty{display:none}
+.hide{display:none}
+
+.end{background:var(--k);color:#F2EEE3;text-align:center;margin-top:clamp(56px,8vw,110px);padding:clamp(56px,8vw,100px) 16px}
+.end h2{font-size:clamp(30px,4.4vw,52px)}
+.end p{color:#b9b4a6;margin:14px auto 26px;max-width:36em}
+.end .btn{margin:4px}
+.end .btn.pri{background:var(--tif);color:var(--k);border-color:var(--tif)}
+.end .btn.sec{color:#F2EEE3}
+footer{background:var(--k);color:#8d887c;font-size:13px;border-top:1px solid #2e2d2a;padding:20px 0}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--pink);color:var(--k);display:flex;justify-content:center;align-items:center;gap:10px 20px;padding:8px 16px;font-weight:700;flex-wrap:wrap}
+.sticky a{background:var(--k);color:#F2EEE3;text-decoration:none;padding:0 18px;border-radius:999px;font-size:14px;min-height:40px;display:inline-flex;align-items:center}
+@media(max-width:520px){.sticky .h{display:none}}
+
+.lb{position:fixed;inset:0;z-index:50;background:rgba(12,12,12,.97);color:#F2EEE3;display:none;flex-direction:column}
+.lb.on{display:flex}
+.lb-top{display:flex;justify-content:space-between;align-items:center;padding:12px max(3vw,14px);gap:12px}
+.lb-top b{font-family:"Noto Serif SC",serif;font-size:19px}
+.lb-top span{font-size:14px;color:#b9b4a6;margin-left:10px;white-space:nowrap}
+.lb-x,.nb{width:46px;height:46px;border-radius:50%;border:1px solid rgba(242,238,227,.5);background:rgba(20,20,20,.4);color:#F2EEE3;font-size:18px;cursor:pointer;flex:none}
+.lb-main{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:0 76px;min-height:0}
+.lb-main img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+.nb{position:absolute;top:50%;transform:translateY(-50%)}
+#lp{left:14px}#ln{right:14px}
+.lb-th{display:flex;gap:6px;padding:12px;overflow-x:auto;justify-content:safe center}
+.lb-th button{flex:0 0 52px;height:66px;padding:0;border:2px solid transparent;background:#222;cursor:pointer;opacity:.45}
+.lb-th button img{width:100%;height:100%;object-fit:cover}
+.lb-th button.on{border-color:var(--tif);opacity:1}
+@media(max-width:600px){.lb-main{padding:0 6px}.nb{display:none}.grid{columns:2;column-gap:8px}.grid button{margin-bottom:8px}}
+
+/* attract */
+.wall{position:relative;background:var(--k);color:#F2EEE3;overflow:hidden;padding:0;min-height:clamp(560px,calc(100svh - 120px),860px);display:flex}
+.rows{position:absolute;inset:-40px -60px;justify-content:center;display:flex;flex-direction:column;gap:8px;padding:8px 0;transform:rotate(-3deg) scale(1.08);opacity:.9}
+.row{display:flex;gap:8px;width:max-content;animation:mq 70s linear infinite}
+.row.r2{animation-direction:reverse;animation-duration:85s}.row.r3{animation-duration:95s}.row.r4{animation-duration:78s}
+.row img{height:clamp(140px,24vh,250px);width:auto;border-radius:3px;flex:none}
+@keyframes mq{to{transform:translateX(-50%)}}
+.wall .ov{position:relative;flex:1;padding:clamp(56px,8vw,96px) 0;background:radial-gradient(ellipse at 30% 55%,rgba(12,12,12,.92),rgba(12,12,12,.55) 55%,rgba(12,12,12,.25));display:flex;align-items:center}
+.wall .ov .wrap{width:100%}
+.wall h1{font-size:clamp(40px,6.4vw,88px);line-height:1.05}
+.wall h1 em{font-style:normal;color:var(--tif)}
+.wall .lede{color:#cfc9bb;font-size:17px;max-width:34em;margin-top:16px}
+.wall .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.wall .btn.pri{background:var(--tif);color:var(--k);border-color:var(--tif)}
+.wall .btn.sec{color:#F2EEE3}
+.wall .nums{margin-top:30px}
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(180px,17vw,250px);gap:10px;margin-top:22px;grid-auto-flow:dense}
+.card{position:relative;overflow:hidden;border-radius:6px;background:#222;color:#fff;border:0;padding:0;cursor:pointer;text-align:left;isolation:isolate}
+.card.big{grid-column:span 2;grid-row:span 2}.card.tall{grid-row:span 2}.card.wide{grid-column:span 2}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s,transform 1.2s cubic-bezier(.2,.7,.2,1);opacity:0}
+.card img.on{opacity:1}
+.card:hover img.on{transform:scale(1.06)}
+.card::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 35%,transparent 55%,rgba(0,0,0,.75));transition:background .4s}
+.card .t{position:absolute;left:16px;right:16px;bottom:14px;z-index:2}
+.card .t i{font-style:normal;font-family:"Noto Serif SC",serif;font-size:13px;opacity:.85}
+.card .t b{display:block;font-family:"Noto Serif SC",serif;font-size:clamp(18px,1.8vw,26px);line-height:1.25}
+.card.big .t b{font-size:clamp(26px,3vw,40px)}
+.card .t span{font-size:13px;opacity:.85}
+.card .go{position:absolute;right:14px;bottom:14px;z-index:2;background:#F2EEE3;color:#141414;font-weight:700;font-size:13px;padding:7px 14px;border-radius:999px;transform:translateY(8px);opacity:0;transition:.35s}
+.card:hover .go,.card:focus-visible .go{opacity:1;transform:none}
+.card .badge{position:absolute;left:14px;top:14px;z-index:2;font-size:12px;font-weight:900;padding:3px 9px;border-radius:3px;background:var(--pink);color:#141414}
+.card .badge.s{background:var(--tif)}
+.card .lesson{position:absolute;right:14px;top:14px;z-index:2;font-size:12px;background:rgba(20,20,20,.6);padding:3px 9px;border-radius:3px;backdrop-filter:blur(4px)}
+.card .bar{position:absolute;left:16px;right:16px;bottom:6px;z-index:2;height:2px;display:flex;gap:3px;opacity:0;transition:.3s}
+.card:hover .bar{opacity:1}
+.card .bar i{flex:1;background:rgba(255,255,255,.35)}.card .bar i.on{background:#fff}
+.card:focus-visible{outline:3px solid var(--tif);outline-offset:3px}
+@media(max-width:600px){.card .go{display:none!important}.card .lesson{font-size:11px}}
+@media(max-width:900px){.bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(160px,42vw,240px)}.card.big{grid-column:span 2;grid-row:span 2}.card.wide{grid-column:span 2}.card .go{opacity:1;transform:none}}
+.grid button::after{content:"⤢ 放大";position:absolute;right:8px;bottom:8px;font-size:12px;color:#fff;background:rgba(20,20,20,.6);padding:3px 8px;border-radius:999px;opacity:0;transition:.3s}
+.grid button:hover::after{opacity:1}
+.grid button:hover img{transform:scale(1.04)}
+.sh .ls{font-size:13px;font-weight:700;text-decoration:none;background:var(--bone);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.sh .ls:hover{background:var(--tif)}
+.mid{background:var(--steel);color:#141414;margin-top:clamp(48px,6vw,80px);padding:clamp(32px,4vw,48px) 0}
+.mid .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.mid h3{font-size:clamp(22px,2.6vw,32px)}
+.mid p{margin-top:4px}
+.vc .live{display:none;position:absolute;left:12px;top:12px;font-size:12px;font-weight:700;background:var(--pink);color:#141414;padding:2px 8px;border-radius:3px;pointer-events:none}
+.vc.playing .live{display:block}.vc video[controls]~.live{display:none}
+@media (prefers-reduced-motion:reduce){.row{animation:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a href="index.html" aria-label="返回造物万象首页"><img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTI5NiAxMDAiIHhtbG5zOmMycGE9Imh0dHA6Ly9jMnBhLm9yZy9tYW5pZmVzdCI+PGRlZnM+CjxwYXRoIGlkPSJaIiBkPSJNMCAwIEw3MiAwIEw3MiAyMCBMMjggODAgTDcyIDgwIEw3MiAxMDAgTDAgMTAwIEwwIDgwIEw0NCAyMCBMMCAyMCBaIi8+CjxnIGlkPSJBIj48cGF0aCBkPSJNMCAxMDAgTDM0IDAgTDUyIDAgTDg2IDEwMCBMNjIgMTAwIEw0MyA0MiBMMjQgMTAwIFoiLz48cGF0aCBkPSJNMzUgMTAwIEw0MyA3OCBMNTEgMTAwIFoiLz48L2c+CjxnIGlkPSJPIj48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik01MCAwIEE1MCA1MCAwIDEgMSA0OS45IDAgWiBNNTAgMjIgQTI4IDI4IDAgMSAwIDUwLjEgMjIgWiIvPjxjaXJjbGUgY3g9IjQxIiBjeT0iNDUiIHI9IjQuNSIvPjxjaXJjbGUgY3g9IjU5IiBjeT0iNDUiIHI9IjQuNSIvPjxwYXRoIGQ9Ik00MCA1NiBRNTAgNjYgNjAgNTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE0MTQxNCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L2c+CjxwYXRoIGlkPSJXIiBkPSJNMCAwIEwyNCAwIEw0MCA2NCBMNTQgMTAgTDcwIDEwIEw4NCA2NCBMMTAwIDAgTDEyNCAwIEw5NiAxMDAgTDc0IDEwMCBMNjIgNTIgTDUwIDEwMCBMMjggMTAwIFoiLz4KPHBhdGggaWQ9IlUiIGQ9Ik0wIDAgTDI0IDAgTDI0IDU2IEEyMiAyMiAwIDAgMCA2OCA1NiBMNjggMCBMOTIgMCBMOTIgNTYgQTQ2IDQ2IDAgMCAxIDAgNTYgWiIvPgo8cGF0aCBpZD0iTiIgZD0iTTAgMTAwIEwwIDAgTDI0IDAgTDYwIDU4IEw2MCAwIEw4NCAwIEw4NCAxMDAgTDYwIDEwMCBMMjQgNDIgTDI0IDEwMCBaIi8+CjxwYXRoIGlkPSJYIiBkPSJNMCAwIEwyNiAwIEw0MiAzNCBMNTggMCBMODQgMCBMNTYgNTAgTDg0IDEwMCBMNTggMTAwIEw0MiA2NiBMMjYgMTAwIEwwIDEwMCBMMjggNTAgWiIvPgo8ZyBpZD0iSSI+PHJlY3QgeD0iMCIgeT0iMjgiIHdpZHRoPSIyNCIgaGVpZ2h0PSI3MiIvPjxwYXRoIGQ9Ik0xMiAwIEMxMi43IDcuNSAxNC41IDkuMyAyMiAxMCBDMTQuNSAxMC43IDEyLjcgMTIuNSAxMiAyMCBDMTEuMyAxMi41IDkuNSAxMC43IDIgMTAgQzkuNSA5LjMgMTEuMyA3LjUgMTIgMCBaIi8+PC9nPgo8ZyBpZD0iRyI+PHBhdGggZD0iTTkzLjMgMjUgQTUwIDUwIDAgMSAwIDEwMCA1MCBMNzggNTAgQTI4IDI4IDAgMSAxIDc0LjIgMzYgWiIvPjxyZWN0IHg9IjUyIiB5PSI0OCIgd2lkdGg9IjQ2IiBoZWlnaHQ9IjIwIi8+PC9nPgo8ZyBpZD0iWkFPV1UiPjx1c2UgeGxpbms6aHJlZj0iI1oiLz48dXNlIHhsaW5rOmhyZWY9IiNBIiB4PSI4MiIvPjx1c2UgeGxpbms6aHJlZj0iI08iIHg9IjE3OCIvPjx1c2UgeGxpbms6aHJlZj0iI1ciIHg9IjI4OCIvPjx1c2UgeGxpbms6aHJlZj0iI1UiIHg9IjQyMiIvPjwvZz4KPGcgaWQ9IldBTlhJQU5HIj48dXNlIHhsaW5rOmhyZWY9IiNXIi8+PHVzZSB4bGluazpocmVmPSIjQSIgeD0iMTM0Ii8+PHVzZSB4bGluazpocmVmPSIjTiIgeD0iMjMwIi8+PHVzZSB4bGluazpocmVmPSIjWCIgeD0iMzI0Ii8+PHVzZSB4bGluazpocmVmPSIjSSIgeD0iNDE4Ii8+PHVzZSB4bGluazpocmVmPSIjQSIgeD0iNDUyIi8+PHVzZSB4bGluazpocmVmPSIjTiIgeD0iNTQ4Ii8+PHVzZSB4bGluazpocmVmPSIjRyIgeD0iNjQyIi8+PC9nPjwvZGVmcz48ZyBmaWxsPSIjMTQxNDE0Ij48dXNlIHhsaW5rOmhyZWY9IiNaQU9XVSIvPjx1c2UgeGxpbms6aHJlZj0iI1dBTlhJQU5HIiB4PSI1NTQiLz48L2c+PC9zdmc+" alt="ZAOWU WANXIANG 造物万象"></a>
+  <div class="links"><a href="index.html">首页</a><a class="on" href="cases.html">案例画廊</a><a href="index.html#schedule">课表</a><a href="index.html#pricing">价格</a><a href="index.html#reviews">学员评价</a><a href="index.html#faq">常见问题</a></div>
+  <a class="btn pri" href="index.html#contact">咨询报名</a>
+</div></nav>
+
+<header class="wall" aria-label="案例墙">
+  <div class="rows" aria-hidden="true"><div class="row" id="r1"></div><div class="row r2" id="r2"></div><div class="row r3" id="r3"></div><div class="row r2 r4" id="r4"></div></div>
+  <div class="ov"><div class="wrap">
+    <h1>不是摄影棚拍的，<br><em>全部由 AI 生成</em></h1>
+    <p class="lede">讲师课程案例和网络班学员作品：品牌大片、AI 模特、Lookbook、美妆、创意合成、AI 短片。每一组，课上都会拆开讲怎么做。</p>
+    <div class="cta"><a class="btn pri" href="#pick">挑一组开始看 ↓</a><a class="btn sec" href="#video">先看 AI 短片</a></div>
+    <div class="nums" id="nums"></div>
+  </div></div>
+</header>
+<section class="wrap" id="pick" style="padding-top:clamp(40px,6vw,72px)">
+  <div class="sh"><span class="n">目</span><h2>选一组，点开看整套</h2><p>鼠标放上去，先翻几张看看</p></div>
+  <div class="bento" id="bento"></div>
+</section>
+<div class="filters"><div class="wrap" id="flt" role="toolbar" aria-label="按类型筛选"></div></div>
+
+<section class="videos" id="video" data-cat="video"><div class="wrap">
+  <div class="sh"><span class="n">影</span><h2>AI 短片</h2><p>从分镜起始帧到成片，配乐、运镜与剪辑一起完成</p><span class="c">4 支</span></div>
+  <div class="vg" id="vg"></div>
+</div></section>
+
+<main id="list"></main>
+
+<section class="end">
+  <h2>这些画面，你也能做出来</h2>
+  <p>第五期线上网络班 12月9日开课：9 节直播主课 + 4 节团队案例分享，带着自己的产品来练，一年内免费复训。</p>
+  <a class="btn pri" href="index.html#contact">加助教微信咨询 →</a><a class="btn sec" href="index.html#schedule">看看课表</a>
+</section>
+<footer><div class="wrap"><span>© 2026 厦门青萌信息科技有限公司 · 造物万象</span><span>画面由讲师与学员使用 AI 完成，仅作课程案例展示</span></div></footer>
+<div class="sticky"><span>第五期 12月9日开课</span><span class="h">· ¥2499 · 报名赠送 1000 积分</span><a href="index.html#contact">立即咨询</a></div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="案例大图">
+  <div class="lb-top"><div><b id="lt"></b><span id="ls"></span></div><button class="lb-x" id="lx" type="button" aria-label="关闭">✕</button></div>
+  <div class="lb-main" id="lm"><button class="nb" id="lp" type="button" aria-label="上一张">←</button><img id="li" alt=""><button class="nb" id="ln" type="button" aria-label="下一张">→</button></div>
+  <div class="lb-th" id="lth"></div>
+</div>
+
+<script>
+{
+const M=[{"id": "outdoor", "title": "户外山海", "sub": "户外品牌 Campaign", "cat": "brand", "items": [["01.jpg", 1045, 1400, "n100 rock path_1_logo"], ["02.jpg", 1400, 781, "n111 boots in water_1_logo"], ["03.jpg", 1045, 1400, "n114 laughing woman_1_logo"], ["04.jpg", 1400, 781, "n121 close-up man_1_logo"], ["05.jpg", 1045, 1400, "n123 cliff ridge_1_logo"], ["06.jpg", 1045, 1400, "n153 close-up man_1_logo"], ["07.jpg", 1045, 1400, "n154 rock jump_1_logo"], ["08.jpg", 1045, 1400, "n74 rock climb_1_logo"], ["09.jpg", 1045, 1400, "n77 mountain man_1_logo"], ["10.jpg", 1045, 1400, "n81 hood close-up_1_logo"]]}, {"id": "xmas", "title": "千金圣诞", "sub": "节日礼服系列大片", "cat": "brand", "items": [["01.jpg", 1045, 1400, "TapNow_1795783772475_图片生成_1_(2)_logo"], ["02.jpg", 1045, 1400, "TapNow_1795784847130_图片生成_1_(2)_logo"], ["03.jpg", 1045, 1400, "TapNow_1795787846141_图片生成_1_(2)_logo"], ["04.jpg", 1045, 1400, "TapNow_1795788269539_图片生成_1_(2)_logo"], ["05.jpg", 1045, 1400, "TapNow_1795788462963_图片生成_1_(2)_logo"], ["06.jpg", 1045, 1400, "TapNow_1795792369301_G_1_(2)_logo"], ["07.jpg", 1045, 1400, "TapNow_1795792398768_H_1_(2)_logo"], ["08.jpg", 1045, 1400, "TapNow_1795792454103_I_1_(2)_(2)_logo"], ["09.jpg", 1045, 1400, "TapNow_1795792724019_图片生成_1_(2)_logo"], ["10.jpg", 1045, 1400, "TapNow_1795793530108_K_1_(2)_logo"], ["11.jpg", 1045, 1400, "TapNow_1795809445556_图片生成_1_(2)_logo"], ["12.jpg", 1045, 1400, "TapNow_1795965024063_图片生成_1_logo"]]}, {"id": "yunnan", "title": "云南风土", "sub": "扎染与文旅人物大片", "cat": "brand", "items": [["01.jpg", 1045, 1400, "云南风土_01_庭院品茶_logo"], ["02.jpg", 1050, 1400, "云南风土_02_木屋前微笑_logo"], ["03.jpg", 1057, 1400, "云南风土_04_扎染手艺B_logo"], ["04.jpg", 1045, 1400, "云南风土_05_蓝布飞扬_logo"], ["05.jpg", 1045, 1400, "云南风土_06_扎染布帘_logo"], ["06.jpg", 1050, 1400, "云南风土_07_古院独行_logo"], ["07.jpg", 1039, 1400, "云南风土_08_古城台阶_logo"], ["08.jpg", 1050, 1400, "云南风土_09_蓝天扎染_logo"], ["09.jpg", 1057, 1400, "云南风土_10_扎染双手_logo"]]}, {"id": "soul", "title": "高仿真商拍", "sub": "Lookbook 与上新图", "cat": "lookbook", "items": [["01.jpg", 1050, 1400, "01_夜景亮片裙"], ["02.jpg", 1061, 1400, "02_Diesel背心"], ["03.jpg", 1050, 1400, "03_雪山双拼"], ["04.jpg", 1050, 1400, "04_皮草特写"], ["05.jpg", 1050, 1400, "05_飞纸学院风"], ["06.jpg", 1050, 1400, "06_粉底Polo衫"], ["07.jpg", 1400, 1050, "07_客厅群像"], ["08.jpg", 1050, 1400, "08_棕色皮草大衣"], ["09.jpg", 1050, 1400, "09_波点背心杂志"], ["10.jpg", 1050, 1400, "10_牛仔套装"], ["11.jpg", 1050, 1400, "11_双人针织牛仔"], ["12.jpg", 1050, 1400, "12_驼色大衣室内"], ["13.jpg", 1050, 1400, "13_露肩毛衣"], ["14.jpg", 1050, 1400, "14_白色套装"], ["15.jpg", 1050, 1400, "15_木屋西装"], ["16.jpg", 1050, 1400, "16_雪山皮草"], ["17.jpg", 1050, 1400, "17_雪山白针织"], ["18.jpg", 1400, 1045, "18_皮包静物"], ["19.jpg", 1050, 1400, "19_滑雪护目镜"], ["20.jpg", 1050, 1400, "20_雪山男装双人"], ["21.jpg", 1050, 1400, "21_大衣特写"], ["22.jpg", 1050, 1400, "22_灰色抓绒男装"], ["23.jpg", 1050, 1400, "23_红颊特写"], ["24.jpg", 1050, 1400, "24_黑皮衣"], ["25.jpg", 1050, 1400, "25_手提包坐姿"], ["26.jpg", 1050, 1400, "26_黑白吊带"], ["27.jpg", 1050, 1400, "27_钻石珠宝"], ["28.jpg", 1050, 1400, "28_渐变吊带裙"]]}, {"id": "fullbody", "title": "模特全身图", "sub": "AI 模特全身与穿搭", "cat": "model", "items": [["01.jpg", 896, 1200, "TapNow_1784457984145_03号模特-拆分_1"], ["02.jpg", 1045, 1400, "TapNow_1787488946532_图片生成_1"], ["03.jpg", 896, 1200, "TapNow_1787488981917_图片生成_1"], ["04.jpg", 896, 1200, "TapNow_1787489439155_图片生成-1787489200502_1"], ["05.jpg", 1045, 1400, "TapNow_1787489523851_模特全身_1"], ["06.jpg", 1045, 1400, "TapNow_1787489753123_大头娃娃_1"], ["07.jpg", 1045, 1400, "TapNow_1789799384003_图片生成_1"], ["08.jpg", 768, 1376, "TapNow_1789823139436_纯文本生成_1"], ["09.jpg", 768, 1376, "TapNow_1789823151940_纯文本生成_1"], ["10.jpg", 896, 1200, "TapNow_1789823440937_06号模特_1"], ["11.jpg", 1045, 1400, "TapNow_1789823498441_图片生成_1"], ["12.jpg", 864, 1152, "TapNow_1789823540574_图片生成_1"], ["13.jpg", 1045, 1400, "TapNow_1789823663541_图片生成_1"], ["14.jpg", 864, 1152, "TapNow_1789823674575_image_20260919_131220 (1)_1"], ["15.jpg", 1045, 1400, "TapNow_1789823831719_图片生成_1"], ["16.jpg", 939, 1400, "TapNow_1789827186594_图片生成_1"]]}, {"id": "digital", "title": "数字人模特", "sub": "可反复使用的 AI 模特资产", "cat": "model", "items": [["01.jpg", 1039, 1400, "01_白针织裙坐姿"], ["02.jpg", 1045, 1400, "02_素颜特写"], ["03.jpg", 1054, 1400, "03_红底黑蕾丝"], ["04.jpg", 1050, 1400, "04_卷发青苹果"], ["05.jpg", 928, 1232, "05_成熟女性黑衣"], ["06.jpg", 928, 1232, "06_学院风男模"], ["07.jpg", 1045, 1400, "07_短发特写"], ["08.jpg", 1050, 1400, "08_格纹裙酒吧"], ["09.jpg", 864, 1152, "09_白衬衫"], ["10.jpg", 928, 1232, "10_胶片人像特写"], ["11.jpg", 928, 1232, "11_胶片花衬衫"], ["12.jpg", 1045, 1400, "12_唇釉广告"], ["13.jpg", 1045, 1400, "13_棒球帽少女"], ["14.jpg", 896, 1200, "14_金发西装"], ["15.jpg", 1046, 1400, "15_甜美特写"], ["16.jpg", 896, 1200, "16_四人合影"], ["17.jpg", 896, 1200, "17_黑大衣全身"], ["18.jpg", 960, 1200, "18_胶片群像"], ["19.jpg", 1050, 1400, "19_小香风室内"], ["20.jpg", 896, 1200, "20_蓝衬衫男模"]]}, {"id": "face", "title": "模特面部美学", "sub": "从生成到微调五官", "cat": "model", "items": [["01.jpg", 896, 1200, "TapNow_1779559516909_模版_1"], ["02.jpg", 896, 1200, "TapNow_1784374312425_Image_1"], ["03.jpg", 896, 1200, "TapNow_1784374397535_Image_1"], ["04.jpg", 896, 1200, "TapNow_1784374401697_Image_1"], ["05.jpg", 896, 1200, "TapNow_1784374478998_Image_1"], ["06.jpg", 896, 1200, "TapNow_1784374479043_Image_1"], ["07.jpg", 896, 1200, "TapNow_1784374480669_Image_1"], ["08.jpg", 896, 1200, "TapNow_1784374481052_Image_1"], ["09.jpg", 488, 644, "TapNow_1784374953110_image_1"], ["10.jpg", 862, 1160, "TapNow_1784375467091_image_1"], ["11.jpg", 864, 1152, "TapNow_1784375514506_二合一生图_1"], ["12.jpg", 447, 447, "TapNow_1784376778107_image_1"], ["13.jpg", 896, 1200, "TapNow_1784377018095_3d图生图_1"], ["14.jpg", 1045, 1400, "TapNow_1784377021858_2ad1bf56ce313e4435ce7bb827d6b776_1"], ["15.jpg", 896, 1200, "TapNow_1784377562656_图片生成-1784377458359_1"], ["16.jpg", 896, 1200, "TapNow_1784377645393_加颧骨_1"], ["17.jpg", 896, 1200, "TapNow_1784378346978_加苹果肌_1"], ["18.jpg", 896, 1200, "TapNow_1784381845927_加颌面-1784381524831_1"], ["19.jpg", 896, 1200, "TapNow_1784381884584_图片生成_1"], ["20.jpg", 896, 1200, "TapNow_1784382022445_图片生成_1"], ["21.jpg", 928, 1232, "TapNow_1787323760384_Image_4"], ["22.jpg", 928, 1232, "TapNow_1787324303073_图片生成_1"], ["23.jpg", 896, 1200, "TapNow_1789564233451_图生图_1"], ["24.jpg", 928, 1232, "TapNow_1789565779136_chai_chai____Kodak_Portra_film_color_print_aesthetic_soft_des_7af596cc-0df1-4c1c_1"], ["25.jpg", 1045, 1400, "TapNow_1789565927013_增加瑕疵_1"], ["26.jpg", 864, 1152, "TapNow_1789567350196_文生图_1"], ["27.jpg", 1046, 1400, "TapNow_1792579527251_image_1"], ["28.jpg", 874, 1268, "TapNow_1792590928017_image_1"], ["29.jpg", 1045, 1400, "TapNow_1794463189757_增加瑕疵_1"], ["30.jpg", 896, 1200, "TapNow_1794900932327_图生图_1"]]}, {"id": "beauty", "title": "美妆短片", "sub": "唇釉广告短片关键帧", "cat": "beauty", "items": [["01.jpg", 1400, 788, "01_美妆短片关键帧_01"], ["02.jpg", 1400, 788, "02_美妆短片关键帧_02"], ["03.jpg", 1400, 788, "03_美妆短片关键帧_03"], ["04.jpg", 1400, 788, "04_美妆短片关键帧_04"], ["05.jpg", 1400, 788, "05_美妆短片关键帧_05"], ["06.jpg", 1400, 788, "06_美妆短片关键帧_06"], ["07.jpg", 1400, 788, "07_美妆短片关键帧_07"], ["08.jpg", 1400, 788, "08_美妆短片关键帧_08"], ["09.jpg", 1400, 788, "09_美妆短片关键帧_09"], ["10.jpg", 1400, 788, "10_美妆短片关键帧_10"], ["11.jpg", 1400, 788, "11_美妆短片关键帧_11"], ["12.jpg", 1400, 788, "12_美妆短片关键帧_12"], ["13.jpg", 1400, 788, "13_美妆短片关键帧_13"], ["14.jpg", 1400, 788, "14_美妆短片关键帧_14"], ["15.jpg", 1400, 788, "15_美妆短片关键帧_15"], ["16.jpg", 1400, 788, "16_美妆短片关键帧_16"], ["17.jpg", 1400, 788, "17_美妆短片关键帧_17"], ["18.jpg", 1400, 788, "18_美妆短片关键帧_18"], ["19.jpg", 1400, 788, "19_美妆短片关键帧_19"]]}, {"id": "beauty2", "title": "美妆视频静帧", "sub": "质地、上妆与产品特写", "cat": "beauty", "items": [["01.jpg", 480, 854, "01_乳液点涂"], ["02.jpg", 480, 854, "02_刷具上妆"], ["03.jpg", 480, 854, "03_侧脸妆效"], ["04.jpg", 480, 854, "04_唇妆晕染"], ["05.jpg", 1400, 788, "05_美妆广告人像"], ["06.jpg", 1400, 788, "06_唇釉与质地"], ["07.jpg", 1400, 788, "07_刷头质地特写"], ["08.jpg", 1400, 788, "08_唇釉产品静物"]]}, {"id": "mj", "title": "创意大片", "sub": "胶片质感与创意合成", "cat": "creative", "items": [["01.jpg", 928, 1232, "01_夜景皮草"], ["02.jpg", 928, 1232, "02_高尔夫格纹群像"], ["03.jpg", 1050, 1400, "03_冰晶蓝调"], ["04.jpg", 928, 1232, "04_胶片朋友合影"], ["05.jpg", 928, 1232, "05_中式红衣特写"], ["06.jpg", 928, 1232, "06_草地旋转"], ["07.jpg", 928, 1232, "07_都市男生电脑"], ["08.jpg", 1048, 1400, "08_花丛甩发"], ["09.jpg", 928, 1232, "09_散景人像"], ["10.jpg", 1048, 1400, "10_海边花发"], ["11.jpg", 928, 1232, "11_白纱裙闪光"], ["12.jpg", 928, 1232, "12_星星手机产品"], ["13.jpg", 850, 1134, "13_都市街拍男士"], ["14.jpg", 928, 1232, "14_黑金礼服光环"], ["15.jpg", 928, 1232, "15_旗袍古宅"], ["16.jpg", 928, 1232, "16_芭蕾纱裙"], ["17.jpg", 928, 1232, "17_粉西装捧花"], ["18.jpg", 928, 1232, "18_高尔夫少年"], ["19.jpg", 576, 768, "19_护肤品草丛"], ["20.jpg", 928, 1232, "20_高光美妆特写"]]}, {"id": "vframes", "title": "AI 视频分镜", "sub": "四支短片的起始帧", "cat": "video", "items": [["01.jpg", 1045, 1400, "TapNow_1794641648873_A_1"], ["02.jpg", 597, 800, "TapNow_1794641648879_B_1"], ["03.jpg", 597, 800, "TapNow_1794641648882_C_1"], ["04.jpg", 933, 1400, "TapNow_1794641656048_D_1"], ["05.jpg", 868, 1164, "TapNow_1794642838491_A_1"], ["06.jpg", 1045, 1400, "TapNow_1794642850226_C_1"], ["07.jpg", 1045, 1400, "TapNow_1794642853337_B_1"], ["08.jpg", 1046, 1400, "TapNow_1794642856216_D_1"], ["09.jpg", 1376, 768, "TapNow_1794644347998_B_1"], ["10.jpg", 1376, 768, "TapNow_1794644360705_C_1"], ["11.jpg", 1376, 768, "TapNow_1794644371522_D_1"], ["12.jpg", 1376, 768, "TapNow_1794644402009_A_1"], ["13.jpg", 1046, 1400, "TapNow_1794645291069_A_1"], ["14.jpg", 1046, 1400, "TapNow_1794645293300_C_1"], ["15.jpg", 1046, 1400, "TapNow_1794645296136_D_1"], ["16.jpg", 1046, 1400, "TapNow_1794645298766_B_1"]]}, {"id": "agent", "title": "智能体工作流", "sub": "Codex + Skill 自动化上新", "cat": "workflow", "items": [["01.jpg", 1400, 1130, "01_智能体_作品集制作"], ["02.jpg", 1400, 1127, "02_智能体_海报编辑页面"], ["03.jpg", 1400, 1247, "03_智能体_自动化上新01"], ["04.jpg", 1400, 1249, "04_智能体_自动化上新02"], ["05.jpg", 1400, 1277, "05_智能体_自动化上新03"]]}, {"id": "students", "title": "网络班学员作品", "sub": "学员使用 AI 完成", "cat": "student", "items": [["01.jpg", 864, 1152, "01_口红珍珠静物"], ["02.jpg", 1045, 1400, "02_Balenciaga包海边"], ["03.jpg", 786, 1400, "03_香水青柠"], ["04.jpg", 786, 1400, "04_红色精华液"], ["05.jpg", 786, 1400, "05_黑瓶精华烟雾"], ["06.jpg", 1048, 1400, "06_香水蝴蝶"], ["07.jpg", 864, 1152, "07_眼影盘蝴蝶"], ["08.jpg", 1011, 1400, "08_珠宝手镯"], ["09.jpg", 864, 1152, "09_香水花卉"], ["10.jpg", 1024, 1024, "11_女孩抱键盘"], ["11.jpg", 896, 1200, "12_眼影美妆特写"], ["12.jpg", 864, 1152, "13_口红珍珠模特"], ["13.jpg", 1045, 1400, "14_唇部美妆特写"], ["14.jpg", 1044, 1400, "15_短发模特定妆照"], ["15.jpg", 1024, 1024, "16_雀斑模特定妆照"], ["16.jpg", 864, 1152, "17_男模定妆照"], ["17.jpg", 1045, 1400, "18_儿童模特定妆照"], ["18.jpg", 1045, 1400, "19_荷叶边上衣全身"], ["19.jpg", 928, 1232, "20_白色廓形造型"], ["20.jpg", 928, 1232, "21_西装沙发"], ["21.jpg", 896, 1200, "22_皮草夹克全身"], ["22.jpg", 1045, 1400, "23_双人提包"], ["23.jpg", 928, 1232, "25_花园碎花裙"], ["24.jpg", 1048, 1400, "26_花丛碎花裙"], ["25.jpg", 928, 1232, "27_海边头纱帽"], ["26.jpg", 928, 1232, "28_纱裙毛靴"], ["27.jpg", 928, 1232, "29_街头皮衣"], ["28.jpg", 1045, 1400, "30_西装侧身男模"], ["29.jpg", 928, 1232, "31_海边涉水"], ["30.jpg", 928, 1232, "32_礁石白大衣"], ["31.jpg", 928, 1232, "33_游艇白衬衫"], ["32.jpg", 928, 1232, "34_风中红裙"], ["33.jpg", 1039, 1400, "35_红色复古苹果"], ["34.jpg", 896, 1200, "36_提线木偶红裙"], ["35.jpg", 1024, 1024, "37_运动风弯腰"], ["36.jpg", 896, 1200, "38_白发早餐"], ["37.jpg", 1048, 1400, "39_摩托烟雾"], ["38.jpg", 1050, 1400, "40_运动风耳机海报"], ["39.jpg", 1048, 1400, "41_都市夜景金发"], ["40.jpg", 1045, 1400, "42_蓝纱裙坐地"], ["41.jpg", 1080, 1080, "43_发夹背影"], ["42.jpg", 928, 1232, "45_三人皮草提包"], ["43.jpg", 1048, 1400, "45_机车牛仔夹克"], ["44.jpg", 873, 619, "46_橙发车内"]]}];
+const V=[["v1","都市女装","15 秒 · 配乐版"],["v2","都市少女 · 雨天同行","15 秒 · 配乐版"],["v3","法式农场","25 秒 · 法语配音"],["v4","海景民宿","25 秒 · 无旁白"]];
+const CATS=[["all","全部"],["brand","品牌大片"],["model","AI 模特"],["lookbook","Lookbook"],["beauty","美妆"],["creative","创意大片"],["video","AI 视频"],["workflow","工作流"],["student","学员作品"]];
+const NUM=["壹","贰","叁","肆","伍","陆","柒","捌","玖","拾","拾壹","拾贰","拾叁","拾肆","拾伍"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const src=(s,it)=>`assets/cases/${s.id}/${it[0]}`;
+const $=id=>document.getElementById(id);
+const total=M.reduce((a,s)=>a+s.items.length,0);
+const stu=M.filter(s=>s.cat=="student").reduce((a,s)=>a+s.items.length,0);
+$('nums').innerHTML=[[M.length-1,"组讲师案例"],[total-stu,"张讲师作品"],[stu,"张学员作品"],[V.length,"支 AI 短片"]].map(n=>`<div><b>${n[0]}</b><span>${n[1]}</span></div>`).join('');
+const pool=M.flatMap(s=>s.items.slice(0,4).map(it=>src(s,it)));
+const q=Math.ceil(pool.length/4),rowH=(a)=>a.concat(a).map(u=>`<img src="${u}" alt="">`).join('');
+['r1','r2','r3','r4'].forEach((r,k)=>$(r).innerHTML=rowH(pool.slice(k*q,(k+1)*q)));
+const META={outdoor:["big","热门","第 5–6 课"],xmas:["tall","新","第 5–6 课"],yunnan:["tall","新","第 5–6 课"],soul:["wide","","第 3 课"],fullbody:["","","第 2–3 课"],digital:["tall","热门","第 1–2 课"],face:["","","第 2 课"],beauty:["wide","","第 4、7 课"],beauty2:["","","第 4 课"],mj:["tall","","第 5 课"],vframes:["wide","","第 6–8 课"],agent:["","","第 1、8 课"],students:["wide","学员","网络班"]};
+$('bento').innerHTML=M.map((s,i)=>{const m=META[s.id]||["","",""];const pics=s.items.slice(0,5);return `<button class="card ${m[0]}" type="button" data-i="${i}" aria-label="查看${esc(s.title)}整组 ${s.items.length} 张">${pics.map((it,k)=>`<img src="${src(s,it)}" alt=""${k==0?' class="on"':''} loading="lazy">`).join('')}${m[1]?`<span class="badge${m[1]=="学员"?" s":""}">${m[1]}</span>`:''}<span class="lesson">课上：${m[2]}</span><span class="t"><i>${NUM[i]}</i><b>${esc(s.title)}</b><span>${esc(s.sub)} · ${s.items.length} 张</span></span><span class="go">查看整组 →</span><span class="bar">${pics.map((_,k)=>`<i${k==0?' class="on"':''}></i>`).join('')}</span></button>`}).join('');
+document.querySelectorAll('.card').forEach(c=>{let t,k=0;const ims=c.querySelectorAll('img'),bs=c.querySelectorAll('.bar i');
+ const set=n=>{ims[k].classList.remove('on');bs[k]&&bs[k].classList.remove('on');k=n;ims[k].classList.add('on');bs[k]&&bs[k].classList.add('on')};
+ c.addEventListener('mouseenter',()=>{clearInterval(t);t=setInterval(()=>set((k+1)%ims.length),750)});
+ c.addEventListener('mouseleave',()=>{clearInterval(t);set(0)});
+ c.addEventListener('click',()=>open(+c.dataset.i,0));});
+const LES=META;
+
+const count=c=>c=="all"?total:c=="video"?M.filter(s=>s.cat==c).reduce((a,s)=>a+s.items.length,0)+V.length:M.filter(s=>s.cat==c).reduce((a,s)=>a+s.items.length,0);
+$('flt').innerHTML=CATS.map((c,i)=>`<button type="button" data-c="${c[0]}"${i==0?' class="on"':''} aria-pressed="${i==0}">${c[1]}<span>${count(c[0])}</span></button>`).join('');
+$('vg').innerHTML=V.map(v=>`<div class="vc" tabindex="0" role="button" aria-label="播放 ${v[1]}"><video src="assets/video/${v[0]}.mp4" poster="assets/video/${v[0]}.jpg" muted loop playsinline preload="none"></video><span class="play" aria-hidden="true">▶</span><span class="live">预览中 · 点击有声播放</span><span class="vt"><b>${v[1]}</b><span>${v[2]}</span></span></div>`).join('');
+document.querySelectorAll('.vc').forEach(c=>{const v=c.querySelector('video');
+ c.addEventListener('mouseenter',()=>{v.play().then(()=>c.classList.add('playing')).catch(()=>{})});
+ c.addEventListener('mouseleave',()=>{if(!v.controls){v.pause();c.classList.remove('playing')}});
+ const full=()=>{v.controls=true;v.muted=false;v.play().catch(()=>{});c.classList.add('playing')};
+ c.addEventListener('click',full);c.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();full()}});});
+const io=new IntersectionObserver(es=>es.forEach(en=>{const c=en.target,v=c.querySelector('video');if(v.controls)return;if(en.isIntersecting){v.preload='auto';v.play().then(()=>c.classList.add('playing')).catch(()=>{})}else{v.pause()}}),{threshold:.5});
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('.vc').forEach(c=>io.observe(c));
+const PAGE=16;
+$('list').innerHTML=M.map((s,i)=>`<section class="series" id="s-${s.id}" data-cat="${s.cat}"><div class="wrap">
+ <div class="sh"><span class="n">${NUM[i]}</span><h2>${esc(s.title)}</h2><p>${esc(s.sub)}</p><a class="ls" href="index.html#schedule">这组怎么做？${(LES[s.id]||["","",""])[2]} →</a><span class="c">${s.items.length} 张</span></div>
+ <div class="grid">${s.items.map((it,j)=>`<button type="button" data-s="${i}" data-j="${j}"${j>=PAGE?' class="hide"':''} aria-label="${esc(s.title)} 第 ${j+1} 张"><img src="${src(s,it)}" width="${it[1]}" height="${it[2]}" alt="" loading="lazy"></button>`).join('')}</div>
+ ${s.items.length>PAGE?`<div class="more"><button type="button" data-more="${i}">展开全部 ${s.items.length} 张</button></div>`:''}
+</div></section>${i==3?`<section class="mid" data-cat="all-mid"><div class="wrap"><div><h3>想做出这样的图？</h3><p>第五期 12月9日开课，带着自己的产品来练，学完手里就有能用的图。</p></div><a class="btn pri" href="index.html#contact">加助教微信咨询 →</a></div></section>`:''}`).join('');
+document.querySelectorAll('.grid img').forEach(im=>{const f=()=>im.classList.add('ld');im.complete?f():im.addEventListener('load',f)});
+document.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{b.closest('.series').querySelectorAll('.grid .hide').forEach(x=>x.classList.remove('hide'));b.parentNode.remove()});
+$('flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;
+ [...$('flt').children].forEach(x=>{x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)});
+ document.querySelectorAll('[data-cat]').forEach(sec=>sec.classList.toggle('empty',!(c=='all'||sec.dataset.cat==c)));
+ const first=document.querySelector('[data-cat]:not(.empty)');if(first&&c!='all')window.scrollTo({top:first.getBoundingClientRect().top+scrollY-130});else window.scrollTo({top:document.querySelector('.filters').offsetTop+1});});
+let S=0,J=0,last;
+const show=()=>{const s=M[S];$('li').src=src(s,s.items[J]);$('li').alt=`${s.title} 第 ${J+1} 张`;$('lt').textContent=`${NUM[S]} · ${s.title}`;$('ls').textContent=`${J+1} / ${s.items.length}`;
+ [...$('lth').children].forEach((b,k)=>{b.classList.toggle('on',k==J);if(k==J)b.scrollIntoView({block:'nearest',inline:'center'})})};
+const open=(i,j)=>{S=i;J=j;last=document.activeElement;const s=M[i];
+ $('lth').innerHTML=s.items.map((it,k)=>`<button type="button" aria-label="第 ${k+1} 张"><img src="${src(s,it)}" alt="" loading="lazy"></button>`).join('');
+ [...$('lth').children].forEach((b,k)=>b.onclick=()=>{J=k;show()});
+ $('lb').classList.add('on');document.body.style.overflow='hidden';show();$('lx').focus()};
+const close=()=>{$('lb').classList.remove('on');document.body.style.overflow='';last&&last.focus()};
+const step=d=>{const n=M[S].items.length;J=(J+d+n)%n;show()};
+$('list').addEventListener('click',e=>{const b=e.target.closest('.grid button');if(b)open(+b.dataset.s,+b.dataset.j)});
+$('lx').onclick=close;$('lp').onclick=()=>step(-1);$('ln').onclick=()=>step(1);
+$('lm').addEventListener('click',e=>{if(e.target==$('lm'))close()});
+document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;if(e.key=='Escape')close();if(e.key=='ArrowRight')step(1);if(e.key=='ArrowLeft')step(-1)});
+let tx=0;$('lb').addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});$('lb').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)step(d<0?1:-1)});
+}
+</script>
+</body>
+</html>

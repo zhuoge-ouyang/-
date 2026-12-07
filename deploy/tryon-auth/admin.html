@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>试衣间后台</title>
+<style>
+/* 试衣间后台：看每个账号的用量和费用，开关登录 / 生图，设上限，加人，改设置。数据全部来自 /tryon/admin/api/。 */
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--ink2:#6e6e73;--ink3:#a1a1a6;--sep:rgba(60,60,67,.13);--fill:rgba(118,118,128,.12);
+  --blue:#0071e3;--green:#248a3d;--red:#d70015;--orange:#c93400;--shadow:0 8px 30px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:12px 24px;background:rgba(250,250,252,.86);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--sep);flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand small{font-weight:500;color:var(--ink2);font-size:12px}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
+.seg button{border:0;background:none;border-radius:7px;height:28px;padding:0 12px;cursor:pointer;white-space:nowrap;font-size:13px}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{appearance:none;border:0;border-radius:9px;background:var(--fill);padding:0 14px;height:32px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;color:var(--ink);font-size:13px}
+.btn:hover{filter:brightness(.96)}.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.danger{background:var(--red);color:#fff}
+.link{border:0;background:none;color:var(--blue);cursor:pointer;padding:2px 4px;font-size:13px;white-space:nowrap}
+.link.red{color:var(--red)}
+.me{color:var(--ink2);font-size:13px}
+.gen{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:4px 10px 4px 12px;border-radius:999px;background:#fff;box-shadow:0 0 0 .5px var(--sep)}
+.gen.off{color:var(--red)}
+.sw{appearance:none;border:0;width:42px;height:25px;border-radius:999px;background:#d1d1d6;position:relative;cursor:pointer;flex:none;transition:background .2s;padding:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .2s}
+.sw[aria-checked=true]{background:#34c759}.sw[aria-checked=true]::after{transform:translateX(17px)}
+.sw:disabled{opacity:.4;cursor:not-allowed}
+main{padding:20px 24px 60px;max-width:1440px;margin:0 auto}
+.banner{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;margin-bottom:14px;font-size:13px;background:color-mix(in srgb,var(--orange) 10%,#fff);color:var(--orange)}
+.banner .btn{margin-left:auto}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.cards .c{background:var(--card);border-radius:14px;box-shadow:0 0 0 .5px var(--sep);padding:14px 16px}
+.cards .c span{display:block;font-size:12px;color:var(--ink2)}
+.cards .c b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.cards .c small{color:var(--ink2);font-size:12px}
+.panel{background:var(--card);border-radius:14px;box-shadow:0 0 0 .5px var(--sep);overflow:hidden}
+.tools{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--sep);flex-wrap:wrap}
+.tools .range-note{color:var(--ink2);font-size:12px}
+.tx{background:var(--fill);border:0;border-radius:8px;padding:6px 10px;outline:none;font-size:13px;min-width:0}
+.tx:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 35%,transparent)}
+.search{width:220px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--sep);white-space:nowrap;vertical-align:middle}
+th{font-size:12px;color:var(--ink2);font-weight:600;background:#fafafc;position:sticky;top:0}
+th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--ink)}
+th .arr{font-size:10px;margin-left:2px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.off td{color:var(--ink3)}
+tr:hover td{background:#fafafd}
+.name b{font-weight:600}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:5px;background:var(--fill);color:var(--ink2);margin-left:6px;font-weight:500}
+.tag.admin{background:color-mix(in srgb,var(--blue) 12%,#fff);color:var(--blue)}
+.note{width:130px;background:transparent}.note:hover{background:var(--fill)}
+.lim{width:64px;text-align:right}
+.sub{display:block;color:var(--ink3);font-size:11px}
+.cost b{font-weight:600}
+.empty{padding:40px;text-align:center;color:var(--ink2)}
+/* 抽屉：单个账号明细 */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(860px,100%);background:var(--bg);box-shadow:var(--shadow);z-index:20;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s}
+.drawer.open{transform:none}
+.drawer .dh{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--sep);background:#fff}
+.drawer .dh h3{margin:0;font-size:17px;flex:1}
+.drawer .db{overflow:auto;padding:14px 20px}
+.st-ok{color:var(--green)}.st-error{color:var(--red)}.st-denied{color:var(--orange)}
+.err{max-width:280px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:bottom}
+/* 弹窗 */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.3);display:grid;place-items:center;z-index:30;padding:20px}
+.sheet{background:var(--bg);border-radius:16px;box-shadow:var(--shadow);width:min(620px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:20px 22px}
+.sheet h3{margin:0 0 4px;font-size:19px}
+.sheet h4{margin:18px 0 6px 2px;font-size:12px;color:var(--ink2);font-weight:600}
+.sheet p.cap{margin:4px 2px;color:var(--ink2);font-size:12px}
+.form{background:#fff;border-radius:12px;box-shadow:0 0 0 .5px var(--sep)}
+.form .r{display:flex;align-items:center;gap:10px;padding:9px 14px;min-height:44px}
+.form .r+.r{border-top:.5px solid var(--sep)}
+.form .r>span:first-child{width:96px;flex:none;color:var(--ink)}
+.form .r .tx,.form .r select{flex:1}
+select.tx{appearance:auto}
+.prices{width:100%;font-size:13px}
+.prices td,.prices th{border-bottom:.5px solid var(--sep);padding:7px 8px;background:none}
+.prices input{width:84px;text-align:right}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.test{font-size:12px;margin-left:4px}
+.pw{font:600 26px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em;background:#fff;border-radius:12px;padding:16px;text-align:center;box-shadow:0 0 0 .5px var(--sep);margin:12px 0;user-select:all}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,10px);background:rgba(29,29,31,.92);color:#fff;border-radius:12px;padding:10px 18px;font-size:13px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:40;max-width:min(560px,calc(100% - 40px));text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:var(--red)}
+/* 窄屏：头部按钮会折成几行，不再吸顶（否则滚动时挡住半屏）；模型名太长，藏起来 */
+@media(max-width:980px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}header{position:static;padding:10px 14px;gap:10px}.brand small{display:none}main{padding:14px}.search{width:150px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">试衣间后台 <small id="models"></small></div>
+  <div class="seg" id="range">
+    <button data-v="today" class="on">今天</button><button data-v="7d">近 7 天</button><button data-v="month">本月</button><button data-v="lastmonth">上月</button><button data-v="all">全部</button>
+  </div>
+  <div class="right">
+    <label class="gen" id="genWrap"><span id="genText">AI 生成：开</span><button class="sw" id="genSw" role="switch" aria-checked="true" aria-label="全员 AI 生成开关"></button></label>
+    <button class="btn" id="btnExport">导出明细</button>
+    <button class="btn" id="btnSettings">设置</button>
+    <span class="me" id="me"></span>
+    <a class="btn" href="/tryon/" title="去试衣工作台">工作台</a>
+    <a class="btn" href="/tryon/logout">退出</a>
+  </div>
+</header>
+
+<main>
+  <div id="banners"></div>
+  <section class="cards">
+    <div class="c"><span>出图</span><b id="kImages">–</b><small id="kImageCalls"></small></div>
+    <div class="c"><span>分析衣服</span><b id="kText">–</b><small>次</small></div>
+    <div class="c"><span>费用（美元）</span><b id="kCost">–</b><small id="kCny"></small></div>
+    <div class="c"><span>用过的账号</span><b id="kActive">–</b><small id="kUsers"></small></div>
+    <div class="c"><span>失败 / 被拦</span><b id="kErr">–</b><small>失败不收费</small></div>
+  </section>
+
+  <section class="panel">
+    <div class="tools">
+      <input class="tx search" id="q" placeholder="搜索账号或备注" type="search">
+      <span class="range-note" id="rangeNote"></span>
+      <span style="flex:1"></span>
+      <button class="btn pri" id="btnNew">＋ 新建账号</button>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th class="sortable" data-k="name">账号</th><th>备注</th><th>登录</th><th>生图</th><th class="num">每日上限</th>
+          <th class="num sortable" data-k="images">出图</th><th class="num sortable" data-k="text_calls">分析</th>
+          <th class="num sortable" data-k="errors">失败/被拦</th><th class="num sortable" data-k="cost">费用</th>
+          <th class="sortable" data-k="last_ts">最近使用</th><th>操作</th>
+        </tr></thead>
+        <tbody id="rows"><tr><td colspan="11" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+  <p style="color:var(--ink3);font-size:12px;margin:12px 4px">费用按谷歌官方单价 × 每次返回的实际用量估算，实际以谷歌账单为准；人民币按“设置”里的汇率折算。关掉“登录”会立刻把他踢下线；关掉“生图”他还能登录、用本地功能，但不能调 AI。</p>
+</main>
+
+<aside class="drawer" id="drawer" aria-label="账号明细">
+  <div class="dh"><h3 id="dTitle">明细</h3><button class="btn" id="dClose">关闭</button></div>
+  <div class="db"><div class="panel"><div class="scroll"><table>
+    <thead><tr><th>时间</th><th>类型</th><th>结果</th><th class="num">张数</th><th>清晰度</th><th class="num">费用</th><th class="num">耗时</th><th>说明</th></tr></thead>
+    <tbody id="dRows"></tbody></table></div></div>
+    <p class="cap" id="dNote" style="color:var(--ink2);font-size:12px"></p></div>
+</aside>
+
+<div class="modal" id="mSettings" hidden>
+  <div class="sheet" role="dialog" aria-label="设置">
+    <h3>设置</h3>
+    <h4>AI 接口</h4>
+    <div class="form">
+      <div class="r"><span>接口地址</span><input class="tx" id="sBase" placeholder="https://generativelanguage.googleapis.com"></div>
+      <div class="r"><span>鉴权方式</span><select class="tx" id="sAuth"><option value="google">x-goog-api-key（谷歌官方）</option><option value="bearer">Bearer（多数中转）</option></select></div>
+      <div class="r"><span>钥匙</span><input class="tx" id="sKey" type="password" autocomplete="new-password" placeholder="粘贴钥匙"></div>
+      <div class="r"><span>代理（选填）</span><input class="tx" id="sProxy" placeholder="例如 http://127.0.0.1:18888，不用就留空"></div>
+      <div class="r"><span></span><button class="btn" id="sTest">检测连接</button><span class="test" id="sTestOut"></span></div>
+    </div>
+    <p class="cap">检测用的是谷歌不收费的接口，只看线路通不通、钥匙对不对。改了接口要先“保存”再检测。</p>
+    <h4>模型</h4>
+    <div class="form">
+      <div class="r"><span>生图模型</span><input class="tx" id="sImg"></div>
+      <div class="r"><span>分析模型</span><input class="tx" id="sText"></div>
+    </div>
+    <h4>价格（美元 / 每百万 token，改了从今天起算，以前的记录不变）</h4>
+    <div class="form" style="padding:4px 8px"><table class="prices"><thead><tr><th>模型</th><th class="num">输入</th><th class="num">文字输出</th><th class="num">图片输出</th></tr></thead><tbody id="sPrices"></tbody></table></div>
+    <p class="cap" id="sUpcoming"></p>
+    <h4>汇率</h4>
+    <div class="form"><div class="r"><span>1 美元 =</span><input class="tx" id="sRate" type="number" step="0.01" min="1" max="20" style="max-width:120px"><span style="width:auto">元</span></div></div>
+    <div class="actions"><button class="btn" data-close>取消</button><button class="btn pri" id="sSave">保存</button></div>
+  </div>
+</div>
+
+<div class="modal" id="mNew" hidden>
+  <div class="sheet" role="dialog" aria-label="新建账号" style="width:min(440px,100%)">
+    <h3>新建账号</h3>
+    <p class="cap">账号用小写字母、数字、- 或 _，密码自动生成。</p>
+    <div class="form" style="margin-top:12px">
+      <div class="r"><span>账号</span><input class="tx" id="nName" placeholder="例如 tryon31" autocapitalize="off" spellcheck="false"></div>
+      <div class="r"><span>备注</span><input class="tx" id="nNote" placeholder="例如 张三 / 第五期"></div>
+    </div>
+    <div class="actions"><button class="btn" data-close>取消</button><button class="btn pri" id="nOk">创建</button></div>
+  </div>
+</div>
+
+<div class="modal" id="mConfirm" hidden>
+  <div class="sheet" role="dialog" aria-label="确认" style="width:min(440px,100%)">
+    <h3 id="cTitle">确认</h3><p id="cText" style="color:var(--ink2);margin:8px 0 0"></p>
+    <div class="actions"><button class="btn" data-close>取消</button><button class="btn danger" id="cOk">确定</button></div>
+  </div>
+</div>
+
+<div class="modal" id="mPw" hidden>
+  <div class="sheet" role="dialog" aria-label="新密码" style="width:min(440px,100%)">
+    <h3 id="pTitle">新密码</h3>
+    <p class="cap">只显示这一次，关掉就看不到了。请马上发给对方（最好私聊发，别发群里）。</p>
+    <div class="pw" id="pText"></div>
+    <div class="actions"><button class="btn" id="pCopy">复制账号和密码</button><button class="btn pri" data-close>我记下了</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const API = '/tryon/admin/api/';
+  let RANGE = 'today', DATA = null, ME = '', SORT = { k: 'cost', dir: -1 }, timer = 0;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad = n => String(n).padStart(2, '0');
+  const rate = () => (DATA ? DATA.usd_cny : 6.71);
+  const usd = v => '$' + (v >= 100 ? v.toFixed(0) : v >= 1 ? v.toFixed(2) : v.toFixed(3));
+  const cny = v => '¥' + (v * rate()).toFixed(2);
+  function ago(ts) {
+    if (!ts) return '—';
+    const d = Date.now() / 1000 - ts;
+    if (d < 60) return '刚刚'; if (d < 3600) return Math.floor(d / 60) + ' 分钟前'; if (d < 86400) return Math.floor(d / 3600) + ' 小时前';
+    const t = new Date(ts * 1000); return `${t.getMonth() + 1}-${t.getDate()} ${pad(t.getHours())}:${pad(t.getMinutes())}`;
+  }
+  const fullTime = ts => { const t = new Date(ts * 1000); return `${t.getMonth() + 1}-${pad(t.getDate())} ${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}`; };
+
+  let toastT = 0;
+  function toast(msg, err) {
+    const el = $('#toast'); el.textContent = msg; el.classList.toggle('err', !!err); el.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), err ? 6000 : 2600);
+  }
+  async function api(path, body) {
+    const opt = body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'tryon-admin' }, body: JSON.stringify(body) };
+    let r;
+    try { r = await fetch(API + path, { credentials: 'same-origin', ...opt }); }
+    catch (e) { throw new Error('连不上服务器，请检查网络'); }
+    if (r.status === 401) { location.href = '/tryon/login?next=/tryon/admin'; throw new Error('登录已过期'); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.ok === false) throw new Error(j.error || ('请求失败（' + r.status + '）'));
+    return j;
+  }
+
+  // ---------- 总览 ----------
+  async function load(quiet) {
+    try { DATA = await api('summary?range=' + RANGE); }
+    catch (e) { if (!quiet) toast(e.message, true); return; }
+    render();
+  }
+  function render() {
+    const d = DATA, t = d.totals;
+    $('#models').textContent = `生图 ${d.image_model} · 分析 ${d.text_model}`;
+    $('#kImages').textContent = t.images; $('#kImageCalls').textContent = `张（${t.image_calls} 次生图）`;
+    $('#kText').textContent = t.text_calls;
+    $('#kCost').textContent = usd(t.cost); $('#kCny').textContent = `约 ${cny(t.cost)}（1 美元 = ${rate()} 元）`;
+    $('#kActive').textContent = t.active; $('#kUsers').textContent = `共 ${d.users.filter(u => u.role !== 'gone').length} 个账号`;
+    $('#kErr').textContent = `${t.errors} / ${t.denied}`;
+    $('#rangeNote').textContent = d.from ? (d.from === d.to ? d.from : `${d.from} 至 ${d.to}`) : '全部时间';
+    const gen = $('#genSw'); gen.setAttribute('aria-checked', d.gen_enabled); $('#genText').textContent = d.gen_enabled ? 'AI 生成：开' : 'AI 生成：已暂停';
+    $('#genWrap').classList.toggle('off', !d.gen_enabled);
+    const b = [];
+    if (!d.key_set) b.push('<div class="banner">还没设置 AI 钥匙，大家现在生不了图。<button class="btn" data-open-settings>去设置</button></div>');
+    if (!d.gen_enabled) b.push('<div class="banner">已暂停所有人的 AI 生成（登录和本地功能不受影响）。<button class="btn" id="bResume">恢复</button></div>');
+    if (t.unpriced) b.push(`<div class="banner">有 ${t.unpriced} 次调用的模型没设价格，费用没算进去。<button class="btn" data-open-settings>去设价格</button></div>`);
+    $('#banners').innerHTML = b.join('');
+    renderRows();
+  }
+  function renderRows() {
+    const q = $('#q').value.trim().toLowerCase();
+    let rows = DATA.users.filter(u => !q || u.name.includes(q) || (u.note || '').toLowerCase().includes(q));
+    const k = SORT.k;
+    rows.sort((a, b) => {
+      const av = a[k] ?? -1, bv = b[k] ?? -1;
+      if (av < bv) return -SORT.dir; if (av > bv) return SORT.dir;
+      return a.name.localeCompare(b.name);
+    });
+    $$('th.sortable').forEach(th => { const on = th.dataset.k === k; th.innerHTML = th.textContent.replace(/[▲▼]$/, '') + (on ? `<span class="arr">${SORT.dir > 0 ? '▲' : '▼'}</span>` : ''); });
+    if (!rows.length) { $('#rows').innerHTML = `<tr><td colspan="11" class="empty">${q ? '没有符合的账号' : '还没有账号'}</td></tr>`; return; }
+    $('#rows').innerHTML = rows.map(u => {
+      const gone = u.role === 'gone', self = u.name === ME;
+      const lim = u.daily_limit == null ? '' : u.daily_limit;
+      const limSub = u.daily_limit == null ? `今日 ${u.today_images} 张` : `今日 ${u.today_images}/${u.daily_limit}`;
+      return `<tr class="${!u.login_ok ? 'off' : ''}" data-name="${esc(u.name)}">
+        <td class="name"><b>${esc(u.name)}</b>${u.role === 'admin' ? '<span class="tag admin">管理员</span>' : ''}${!u.login_ok && !gone ? '<span class="tag">已停用</span>' : ''}</td>
+        <td>${gone ? esc(u.note) : `<input class="tx note" data-act="note" value="${esc(u.note)}" placeholder="添加备注" maxlength="100">`}</td>
+        <td>${gone ? '' : `<button class="sw" role="switch" data-act="login" aria-checked="${!!u.login_ok}" aria-label="${esc(u.name)} 登录" ${self ? 'disabled title="不能停用自己"' : ''}></button>`}</td>
+        <td>${gone ? '' : `<button class="sw" role="switch" data-act="api" aria-checked="${!!u.api_ok}" aria-label="${esc(u.name)} 生图"></button>`}</td>
+        <td class="num">${gone ? '' : `<input class="tx lim" data-act="limit" type="number" min="0" step="1" placeholder="不限" value="${lim}" aria-label="${esc(u.name)} 每日上限"><span class="sub">${limSub}</span>`}</td>
+        <td class="num"><b>${u.images}</b><span class="sub">${u.image_calls} 次</span></td>
+        <td class="num">${u.text_calls}</td>
+        <td class="num">${u.errors || u.denied ? `${u.errors} / ${u.denied}` : '<span style="color:var(--ink3)">0</span>'}</td>
+        <td class="num cost">${u.cost ? `<b>${usd(u.cost)}</b><span class="sub">${cny(u.cost)}</span>` : '<span style="color:var(--ink3)">0</span>'}</td>
+        <td>${ago(u.last_ts)}</td>
+        <td><button class="link" data-act="detail">明细</button>${gone ? '' : '<button class="link" data-act="reset">重置密码</button>'}</td>
+      </tr>`;
+    }).join('');
+  }
+  $('#q').addEventListener('input', () => DATA && renderRows());
+  $$('th.sortable').forEach(th => th.addEventListener('click', () => {
+    const k = th.dataset.k; SORT = SORT.k === k ? { k, dir: -SORT.dir } : { k, dir: k === 'name' ? 1 : -1 }; renderRows();
+  }));
+  $('#range').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    RANGE = b.dataset.v; $$('#range button').forEach(x => x.classList.toggle('on', x === b)); load();
+  });
+
+  // ---------- 表格里的操作 ----------
+  async function updateUser(name, patch, okMsg) {
+    try { const j = await api('user', { name, ...patch }); Object.assign(DATA.users.find(u => u.name === name) || {}, j.user); renderRows(); toast(okMsg); }
+    catch (e) { toast(e.message, true); renderRows(); }
+  }
+  $('#rows').addEventListener('click', e => {
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    const name = el.closest('tr').dataset.name, u = DATA.users.find(x => x.name === name), act = el.dataset.act;
+    if (act === 'login') {
+      const on = el.getAttribute('aria-checked') !== 'true';
+      if (!on) return confirmBox(`停用 ${name} 的登录？`, '他会立刻被退出，之后也登录不了。随时可以再打开。', '停用', () => updateUser(name, { login_ok: false }, `已停用 ${name} 的登录`));
+      updateUser(name, { login_ok: true }, `已恢复 ${name} 的登录`);
+    } else if (act === 'api') {
+      const on = el.getAttribute('aria-checked') !== 'true';
+      updateUser(name, { api_ok: on }, on ? `已打开 ${name} 的生图` : `已关闭 ${name} 的生图（他还能登录）`);
+    } else if (act === 'detail') openDrawer(u);
+    else if (act === 'reset') confirmBox(`给 ${name} 换新密码？`, '旧密码和他已登录的设备会立刻失效，新密码只显示一次。', '换密码', async () => {
+      try { const j = await api('user/reset', { name }); showPw(`${name} 的新密码`, name, j.password); }
+      catch (err) { toast(err.message, true); }
+    });
+  });
+  $('#rows').addEventListener('change', e => {
+    const el = e.target, name = el.closest('tr') && el.closest('tr').dataset.name; if (!name) return;
+    if (el.dataset.act === 'limit') {
+      const v = el.value.trim();
+      if (v !== '' && !(Number.isInteger(+v) && +v >= 0)) { toast('每日上限要填 0 或正整数，留空表示不限', true); renderRows(); return; }
+      updateUser(name, { daily_limit: v === '' ? null : +v }, v === '' ? `${name} 每日不限量` : `${name} 每天最多 ${v} 张`);
+    } else if (el.dataset.act === 'note') updateUser(name, { note: el.value.trim() }, '备注已保存');
+  });
+  $('#rows').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) e.target.blur(); });
+
+  // ---------- 全员开关 ----------
+  async function setGen(on) {
+    try { await api('settings', { gen_enabled: on }); toast(on ? '已恢复所有人的 AI 生成' : '已暂停所有人的 AI 生成'); load(true); }
+    catch (e) { toast(e.message, true); }
+  }
+  $('#genSw').addEventListener('click', e => {
+    e.preventDefault();
+    const on = $('#genSw').getAttribute('aria-checked') !== 'true';
+    if (!on) return confirmBox('暂停所有人的 AI 生成？', '大家还能登录、用本地功能，但都不能生图，直到你再打开。', '暂停', () => setGen(false));
+    setGen(true);
+  });
+  $('#banners').addEventListener('click', e => {
+    if (e.target.id === 'bResume') setGen(true);
+    if (e.target.closest('[data-open-settings]')) openSettings();
+  });
+
+  // ---------- 明细抽屉 ----------
+  async function openDrawer(u) {
+    $('#dTitle').textContent = `${u.name} · ${$('#range .on').textContent}的明细`;
+    $('#dRows').innerHTML = '<tr><td colspan="8" class="empty">加载中…</td></tr>'; $('#drawer').classList.add('open');
+    try {
+      const j = await api(`records?range=${RANGE}&user=${encodeURIComponent(u.name)}&limit=500`);
+      const K = { image: '生图', text: '分析衣服' }, S = { ok: '成功', error: '失败', denied: '被拦' };
+      $('#dRows').innerHTML = j.records.length ? j.records.map(r => `<tr>
+        <td>${fullTime(r.ts)}</td><td>${K[r.kind] || esc(r.kind)}</td><td class="st-${esc(r.status)}">${S[r.status] || esc(r.status)}</td>
+        <td class="num">${r.images || ''}</td><td>${esc(r.size || '')}</td>
+        <td class="num">${r.cost == null ? (r.status === 'ok' ? '未设价' : '') : r.cost ? usd(r.cost) : '0'}</td>
+        <td class="num">${r.ms == null ? '' : (r.ms / 1000).toFixed(1) + ' 秒'}</td>
+        <td><span class="err" title="${esc(r.err || '')}">${esc(r.err || '')}</span></td></tr>`).join('') : '<tr><td colspan="8" class="empty">这段时间没有记录</td></tr>';
+      $('#dNote').textContent = j.records.length >= 500 ? '只显示最近 500 条，完整记录请用“导出明细”。' : '';
+    } catch (e) { $('#dRows').innerHTML = `<tr><td colspan="8" class="empty">${esc(e.message)}</td></tr>`; }
+  }
+  $('#dClose').onclick = () => $('#drawer').classList.remove('open');
+
+  // ---------- 弹窗 ----------
+  function openModal(id) { $(id).hidden = false; const f = $(id).querySelector('input:not([type=hidden])'); if (f) setTimeout(() => f.focus(), 30); }
+  function closeModals() { $$('.modal').forEach(m => m.hidden = true); }
+  $$('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.hidden = true; }));
+  addEventListener('keydown', e => { if (e.key === 'Escape') { closeModals(); $('#drawer').classList.remove('open'); } });
+  let confirmFn = null;
+  function confirmBox(title, text, okText, fn) { $('#cTitle').textContent = title; $('#cText').textContent = text; $('#cOk').textContent = okText; confirmFn = fn; openModal('#mConfirm'); }
+  $('#cOk').onclick = () => { $('#mConfirm').hidden = true; const f = confirmFn; confirmFn = null; if (f) f(); };
+  let pwCopy = '';
+  function showPw(title, name, pw) { $('#pTitle').textContent = title; $('#pText').textContent = pw; pwCopy = `账号：${name}\n密码：${pw}\n登录地址：${location.origin}/tryon/`; openModal('#mPw'); }
+  $('#pCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(pwCopy); toast('已复制'); }
+    catch { toast('浏览器不让自动复制，请手动选中密码复制', true); }
+  };
+
+  $('#btnNew').onclick = () => { $('#nName').value = ''; $('#nNote').value = ''; openModal('#mNew'); };
+  $('#nOk').onclick = async () => {
+    const name = $('#nName').value.trim().toLowerCase();
+    try { const j = await api('user/new', { name, note: $('#nNote').value.trim() }); $('#mNew').hidden = true; showPw(`${j.name} 已创建`, j.name, j.password); load(true); }
+    catch (e) { toast(e.message, true); }
+  };
+  $('#nName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#nOk').click(); });
+
+  // ---------- 设置 ----------
+  let SET = null;
+  async function openSettings() {
+    try { SET = await api('settings'); } catch (e) { toast(e.message, true); return; }
+    $('#sBase').value = SET.upstream_base; $('#sAuth').value = SET.upstream_auth; $('#sProxy').value = SET.upstream_proxy;
+    $('#sKey').value = ''; $('#sKey').placeholder = SET.key_set ? `已设置（末四位 ${SET.key_tail || '****'}），留空不改` : '还没设置，粘贴钥匙';
+    $('#sImg').value = SET.image_model; $('#sText').value = SET.text_model; $('#sRate').value = SET.usd_cny;
+    $('#sPrices').innerHTML = Object.entries(SET.prices).map(([m, p]) => `<tr data-m="${esc(m)}"><td>${esc(m)}${m === SET.image_model ? ' <span class="tag">生图</span>' : m === SET.text_model ? ' <span class="tag">分析</span>' : ''}</td>
+      ${['in', 'out', 'img'].map(k => `<td class="num"><input class="tx" type="number" step="0.01" min="0" data-k="${k}" value="${p ? p[k] : ''}" placeholder="未设"></td>`).join('')}</tr>`).join('');
+    const up = Object.entries(SET.upcoming).flatMap(([m, l]) => l.map(p => `${m}：${p.from} 起 输入 ${p.in} / 文字输出 ${p.out}${p.img ? ' / 图片输出 ' + p.img : ''}`));
+    $('#sUpcoming').textContent = up.length ? '已排好的调价（到日子自动生效）：' + up.join('；') : '';
+    $('#sTestOut').textContent = ''; openModal('#mSettings');
+  }
+  $('#btnSettings').onclick = openSettings;
+  $('#sSave').onclick = async () => {
+    const prices = {};
+    $$('#sPrices tr').forEach(tr => {
+      const vals = Object.fromEntries([...tr.querySelectorAll('input')].map(i => [i.dataset.k, i.value.trim()]));
+      if (Object.values(vals).some(v => v !== '')) prices[tr.dataset.m] = { in: +vals.in || 0, out: +vals.out || 0, img: +vals.img || 0 };
+    });
+    const body = { upstream_base: $('#sBase').value.trim(), upstream_auth: $('#sAuth').value, upstream_proxy: $('#sProxy').value.trim(),
+      image_model: $('#sImg').value.trim(), text_model: $('#sText').value.trim(), usd_cny: +$('#sRate').value, prices };
+    if ($('#sKey').value.trim()) body.upstream_key = $('#sKey').value.trim();
+    try { await api('settings', body); $('#mSettings').hidden = true; toast('设置已保存'); load(true); }
+    catch (e) { toast(e.message, true); }
+  };
+  $('#sTest').onclick = async () => {
+    const out = $('#sTestOut'); out.style.color = 'var(--ink2)'; out.textContent = '检测中…（最多等 15 秒）'; $('#sTest').disabled = true;
+    try { const j = await api('test-upstream', {}); out.style.color = j.ok ? 'var(--green)' : 'var(--red)'; out.textContent = j.message; }
+    catch (e) { out.style.color = 'var(--red)'; out.textContent = e.message; }
+    $('#sTest').disabled = false;
+  };
+  $('#btnExport').onclick = () => { location.href = API + 'export.csv?range=' + RANGE; };
+
+  // ---------- 启动 ----------
+  fetch('/tryon/api/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(j => { if (j) { ME = j.user; $('#me').textContent = j.user; if (DATA) renderRows(); } }).catch(() => {});
+  load();
+  // 每分钟自动刷新一次（页面在前台、没开弹窗时）
+  timer = setInterval(() => { if (!document.hidden && $$('.modal').every(m => m.hidden) && !document.activeElement.matches('input')) load(true); }, 60000);
+})();
+</script>
+</body>
+</html>
