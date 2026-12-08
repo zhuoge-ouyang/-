@@ -5,6 +5,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI 试衣工作台</title>
+<!-- 页面一开始就定好显示首页还是工作台（网址带 #work 是工作台），免得先闪一下另一个；hjs 表示脚本能用，首页的入场动效才启用 -->
+<script>document.documentElement.dataset.scene = location.hash === '#work' ? 'work' : 'home'; document.documentElement.classList.add('hjs');</script>
 <style>
 /*
 VOICE  傻瓜式：每一步只做一件事，一句话说明，一个大按钮
@@ -306,12 +308,15 @@ details.adv[open]>summary{margin-bottom:8px}
 /* 新手示例 */
 .sample-box b{font-size:14px}
 /* __FEATURES_CSS__ */
+/* __THEME_CSS__ */
+/* __HOME_CSS__ */
 </style>
 </head>
 <body>
+<!-- __HOME_HTML__ -->
 <div class="app">
 <header class="top">
-  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3L5 5 3 9l3 2v10h12V11l3-2-2-4-3-2c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/></svg><span class="brand-t">AI 试衣工作台</span><div class="segc mode-sw" data-seg="workmode" title="切换换衣服或换模特头"><button data-v="cloth" class="on">换衣服</button><button data-v="head">换头</button></div></div>
+  <div class="brand"><button class="brand-home" id="btnHome" data-home-jump="" title="回到首页"><svg class="bk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3L5 5 3 9l3 2v10h12V11l3-2-2-4-3-2c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/></svg><span class="brand-t">AI 试衣工作台</span></button><div class="segc mode-sw" data-seg="workmode" title="切换换衣服或换模特头"><button data-v="cloth" class="on">换衣服</button><button data-v="head">换头</button></div></div>
   <ol class="steps" id="steps">
     <li data-s="1"><button data-go="1"><b>1</b><span>上传照片</span></button></li>
     <li data-s="2"><button data-go="2"><b>2</b><span id="step2Nav">选衣服</span></button></li>
@@ -340,8 +345,9 @@ details.adv[open]>summary{margin-bottom:8px}
     <h2>上传人物照片</h2>
     <p class="lead">选一张要换衣服的人物照，全身照或半身照都可以。</p>
     <label class="drop" id="dropPhoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg><b>点这里选照片</b><small>或者把照片拖进来</small><input type="file" id="filePhoto" accept="image/*" hidden></label>
+    <button class="btn link demo-link" data-home-jump="models">没有合适的照片？去首页挑一位示例模特 ›</button>
     <div class="card photo-cur" id="photoKeep" hidden><img id="photoThumb1" alt=""><div style="flex:1;min-width:0"><span class="cap">当前照片</span><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="photoName1"></b></div><button class="btn sm pri" id="btnKeepPhoto">继续用这张</button></div>
-    <div class="msg" id="restoreBox" hidden style="display:flex;align-items:center;gap:8px"><span style="flex:1">上次做到一半？</span><button class="btn link" id="btnRestore">继续上次</button></div>
+    <div class="msg restore" id="restoreBox" hidden><div class="restore-t"><b>上次做到一半？</b><small id="restoreName"></small></div><button class="btn sm" id="btnRestore">继续上次</button></div>
     <div class="card ph-box" id="photoHist" hidden>
       <div class="ph-head"><b>上传过的照片</b><span class="cap" id="photoHistN"></span></div>
       <div class="ph-grid" id="photoHistGrid"></div>
@@ -384,7 +390,7 @@ details.adv[open]>summary{margin-bottom:8px}
     <div class="pair"><figure><img id="pairA" alt=""><figcaption id="pairAText">你的照片</figcaption></figure><span class="plus">+</span><figure><img id="pairB" alt=""><figcaption><span id="pairBName">衣服</span><span class="pair-sub" id="pairBSub" hidden></span></figcaption></figure></div>
     <div class="card head-opts" id="headOptsCard" hidden>
       <div class="r col"><p class="cap">换头范围</p><div class="segc" data-seg="headscope"><button data-v="full" class="on">换整个头</button><button data-v="face">仅换脸（留发型）</button></div></div>
-      <div class="r"><span>提取大头特写</span><div class="x"><span class="cap">传全身照时自动裁出头肩</span><button class="sw" id="swAutoHeadCrop" role="switch" aria-checked="true" aria-label="自动提取大头特写"></button></div></div>
+      <div class="r"><span>头肩比例适配</span><div class="x"><span class="cap">全身裁头肩，大头照留白防放大</span><button class="sw" id="swAutoHeadCrop" role="switch" aria-checked="true" aria-label="同比例头肩适配"></button></div></div>
       <div class="r"><span>先校准角度</span><div class="x"><span class="cap">两步精修，专治大角度差</span><button class="sw" id="swHeadCalib" role="switch" aria-checked="false" aria-label="先校准角度（两步精修）"></button></div></div>
       <div class="calib-box" id="calibBox" hidden>
         <div class="calib-head"><b>第 1 步 · 已校准角度的新头</b><span class="calib-badge" id="calibStatus">已选定</span></div>
@@ -454,7 +460,7 @@ details.adv[open]>summary{margin-bottom:8px}
         <div class="r"><span>保护收放</span><div class="x"><input type="range" id="rProtGrow" min="-20" max="20" value="-2"><span class="v" id="vProtGrow"></span></div></div>
         <div class="r"><span>回擦柔化</span><div class="x"><input type="range" id="rProtFeather" min="0" max="40" value="8"><span class="v" id="vProtFeather"></span></div></div>
       </div>
-      <div class="r"><div class="rt-actions" style="width:100%"><button class="btn sm rt-btn-mask" id="btnShowProt" title="在画面上以淡红色标出正在保护回原图的区域">显示保护区</button><button class="btn sm" id="btnResetRt" disabled>重置手修</button></div></div>
+      <div class="r"><div class="rt-actions" style="width:100%"><button class="btn sm rt-btn-mask" id="btnShowProt" title="在画面上以淡红色标出正在保护回原图的区域">显示保护区</button><button class="btn sm rt-btn-guide" id="btnShowGuide" hidden title="叠加原图裸脸轮廓虚线，一眼核对新头有没有变大或偏移">原脸轮廓</button><button class="btn sm" id="btnResetRt" disabled>重置手修</button></div></div>
     </div>
     <div class="card">
       <div class="r"><span>自动校色</span><div class="x"><span class="cap" id="cmInfo"></span><button class="sw" id="swColor" role="switch" aria-checked="true" aria-label="自动校色"></button></div></div>
@@ -464,6 +470,7 @@ details.adv[open]>summary{margin-bottom:8px}
     <div class="foot">
       <button class="btn pri big" id="btnPng" disabled>下载成品</button>
       <div style="display:flex;gap:8px"><button class="btn" style="flex:1" id="btnSaveHist" disabled title="把包含当前自动回擦和手动修边后的最终成品存入「我的作品」">存精修到作品</button><button class="btn" style="flex:1" id="btnPatch" disabled title="AI 生成的那块局部图，已按当前“自动校色”设置追色，保持 AI 原始清晰度">下载局部图</button></div>
+      <button class="btn sm shrink-btn" id="btnShrinkRetry" hidden title="觉得新头还是略大？一键追加“缩小头型”强约束并立刻重抽">头偏大？收小头型重抽</button>
       <div style="display:flex;gap:8px"><button class="btn" style="flex:1" id="btnAgain">再生成几张</button><button class="btn" style="flex:1" id="btnOther">换件衣服</button></div>
       <button class="btn link" id="btnNewPhoto">换一张照片</button>
     </div>
@@ -516,6 +523,7 @@ details.adv[open]>summary{margin-bottom:8px}
       <div class="soft" title="笔刷边缘柔化程度"><span class="lab">柔边</span><input type="range" id="rRtSoft" min="0" max="100" value="55"><span class="v" id="vRtSoft"></span></div>
       <span class="sep"></span>
       <button class="ibtn rt-mask" id="btnRtMask" title="叠加红色遮罩，看清哪里正在被保护回原图">红遮罩</button>
+      <button class="ibtn rt-guide" id="btnRtGuide" hidden title="叠加原图裸脸轮廓线，一眼对比头有没有变大">原脸线</button>
       <button class="ibtn" id="btnRtUndo" title="撤销修边（⌘Z）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
       <button class="ibtn" id="btnRtRedo" title="重做修边（⇧⌘Z）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
     </div>
@@ -525,7 +533,7 @@ details.adv[open]>summary{margin-bottom:8px}
 <aside class="lib" id="lib">
   <div class="libhead"><h3 id="libTitle">我的衣服</h3><button class="btn sm" id="libMulti" title="一次选多件衣服，挂着自动跑">批量</button><button class="btn sm" id="libNew">＋ 新建</button></div>
   <label class="libdrop" id="libDrop"><b id="libDropTitle">拖到这里 = 新建一件衣服</b><span id="libDropSub">同一件衣服的几张图请一起拖进来；拖到下面某件衣服上 = 给它加图</span><input type="file" id="fileLib" accept="image/*" multiple hidden></label>
-  <div class="row2" style="display:flex;justify-content:center;margin:-4px 0 10px"><label class="btn link" style="cursor:pointer;font-size:12px">选择文件夹导入<input type="file" id="fileLibDir" webkitdirectory multiple hidden></label></div>
+  <div class="row2" style="display:flex;justify-content:center;margin:-4px 0 10px"><label class="btn link" style="cursor:pointer;font-size:12px">选择文件夹导入<input type="file" id="fileLibDir" webkitdirectory multiple hidden></label><button class="btn link" style="font-size:12px;margin-left:12px" data-home-jump="lib">去首页挑示例 ›</button></div>
   <div class="liblist" id="libList"></div>
   <input type="file" id="fileAdd" accept="image/*" multiple hidden>
   <div class="batchbar" id="batchBar" hidden>
@@ -540,7 +548,7 @@ details.adv[open]>summary{margin-bottom:8px}
     <button class="btn sm close" id="setClose">完成</button>
     <h3>设置</h3><p class="cap">一般不用改，默认值就能用。</p>
     <h4>AI 接口（Nano Banana 2.1）</h4>
-    <div class="card"><details id="apiBox" open style="display:contents">
+    <div class="card"><details id="apiBox" open style="display:contents"><summary hidden></summary>
       <div class="r"><span>API Key</span><div class="x"><input class="tx" id="apiKey" type="password" autocomplete="off" placeholder="粘贴你的 Key"></div></div>
       <div class="r"><span>接口地址</span><div class="x"><input class="tx" id="apiBase" placeholder="https://generativelanguage.googleapis.com"></div></div>
       <div class="r"><span>生图模型</span><div class="x"><input class="tx" id="apiModel" placeholder="gemini-nano-banana-2.1"></div></div>
@@ -674,7 +682,7 @@ const S = {
   name: 'photo', srcBlob: null, orig: null, W: 0, H: 0, mask: null, mctx: null, seg: null,
   sel: new Set(['Upper-clothes', 'Dress', 'Left-arm', 'Right-arm']),
   tool: 'brush', undo: [], redo: [], bbox: null, live: null, rect: null, out: null,
-  crop: null, cropURL: '', ai: null, result: null, tab: 'sel', cmp: false, showMask: false,
+  crop: null, cropURL: '', ai: null, alignedAI: null, alignInfo: '', result: null, tab: 'sel', cmp: false, showMask: false,
   views: { sel: { s: 1, x: 0, y: 0 }, crop: { s: 1, x: 0, y: 0 } },
   step: 1, lib: [], libSel: null, headLib: [], headSel: null, gens: [], genSel: -1, partsKey: null, detState: 'idle', detErr: ''
 };
@@ -731,7 +739,7 @@ function applyParts() {
 function composeAuto() {
   pushUndo();
   const x = S.mctx; x.clearRect(0, 0, S.W, S.H); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-  for (const p of S.seg) if (S.sel.has(p.label)) x.drawImage(p.c, 0, 0, S.W, S.H);
+  for (const p of S.seg) if (S.sel.has(p.label)) drawClippedHeadPart(x, p, S.W, S.H);
   updateBBox(); render();
 }
 
@@ -748,9 +756,10 @@ async function openPhoto(blob, name, maskBlob) {
   S.orig = await blobToCanvas(blob); S.srcBlob = blob; S.name = baseName(name);
   S.W = S.orig.width; S.H = S.orig.height;
   S.mask = mk(S.W, S.H); S.mctx = S.mask.getContext('2d', { willReadFrequently: true });
-  Object.assign(S, { manual: null, seg: null, undo: [], redo: [], rect: null, out: null, crop: null, cropURL: '', ai: null, result: null, cm: null, gens: [], genSel: -1, partsKey: null, detState: 'idle' });
+  Object.assign(S, { manual: null, seg: null, undo: [], redo: [], rect: null, out: null, crop: null, cropURL: '', ai: null, alignedAI: null, alignInfo: '', result: null, cm: null, gens: [], genSel: -1, partsKey: null, detState: 'idle' });
   promptDirty = false; S.promptKey = '';
-  clearCalibs(); RT.origC = null; RT.aiC = null; RT.dirty = false; RT.showOverlay = false; RT.overlayC = null;
+  HS.geo = null; HS.geoSegRef = null; HS.shrinkBoost = 0;
+  clearCalibs(); RT.origC = null; RT.aiC = null; RT.dirty = false; RT.showOverlay = false; RT.showGuide = false; RT.overlayC = null; RT.alignInfo = '';
   if (maskBlob) { S.mctx.drawImage(await blobToCanvas(maskBlob), 0, 0, S.W, S.H); S.detState = 'restored'; S.partsKey = `${S.workMode}|${curId()}`; }
   renderGens(); updateBBox(); fitView('sel');
   goStep(cur() && S.prods.length ? 3 : 2);
@@ -761,15 +770,15 @@ async function openPhoto(blob, name, maskBlob) {
 
 // ---------- 自动识别（后台进行） ----------
 function detUI() {
-  const m = $('#detMsg'), st = S.detState;
+  const m = $('#detMsg'), st = S.detState, target = isHeadMode() ? (HS.scope === 'face' ? '脸部' : '头部') : '衣服';
   m.className = 'msg' + (st === 'ok' || st === 'restored' ? ' ok' : st === 'fail' || st === 'off' ? ' warn' : '');
   m.textContent = {
-    idle: '准备自动识别衣服…',
-    loading: '正在自动识别衣服…第一次使用要下载识别模型，请稍等。',
-    ok: '已自动识别。看看蓝色是否盖住了要换的衣服。',
+    idle: `准备自动识别${target}…`,
+    loading: `正在自动识别${target}…第一次使用要下载识别模型，请稍等。`,
+    ok: isHeadMode() ? `已自动识别${target}（已自动剥离胸口与吊带），看看蓝色区域与头肩白框是否合适。` : '已自动识别。看看蓝色是否盖住了要换的衣服。',
     restored: '已恢复上次的区域。',
-    fail: '自动识别没成功：' + S.detErr + ' 请用画笔把要换的衣服涂成蓝色。',
-    off: '在线版不能自动识别。请用画笔把要换的衣服涂成蓝色（大致涂满即可）。'
+    fail: '自动识别没成功：' + S.detErr + ` 请用画笔把要换的${target}涂成蓝色。`,
+    off: `在线版不能自动识别。请用画笔把要换的${target}涂成蓝色（大致涂满即可）。`
   }[st];
   $('#btnRedetect').hidden = hosted || st === 'loading';
 }
@@ -1014,7 +1023,7 @@ async function getLast() {
 }
 getLast().then(j => {
   if (!j || !j.imgBlob) return;
-  $('#restoreBox').hidden = false; const b = $('#btnRestore'); b.textContent = `继续上次：${j.name}`;
+  $('#restoreBox').hidden = false; const b = $('#btnRestore'); $('#restoreName').textContent = j.name; b.title = `继续上次：${j.name}`;   // 照片名可能很长，单独一行显示、超出省略，不塞进按钮里
   b.onclick = () => openJob(j, j.imgBlob, j.maskBlob);
 });
 
@@ -1087,15 +1096,16 @@ function lsq(X, Y, w, n) {
   const XtX = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], XtY = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
   let cnt = 0;
   for (let k = 0; k < n; k++) {
-    if (!w[k]) continue; cnt++;
+    const wk = w[k];
+    if (wk <= 0) continue; cnt += wk;
     const v = [X[k * 3], X[k * 3 + 1], X[k * 3 + 2], 1];
-    for (let i = 0; i < 4; i++) { for (let j = 0; j < 4; j++) XtX[i][j] += v[i] * v[j]; for (let c = 0; c < 3; c++) XtY[c][i] += v[i] * Y[k * 3 + c]; }
+    for (let i = 0; i < 4; i++) { for (let j = 0; j < 4; j++) XtX[i][j] += wk * v[i] * v[j]; for (let c = 0; c < 3; c++) XtY[c][i] += wk * v[i] * Y[k * 3 + c]; }
   }
   const lam = Math.max(1, cnt) * 2e-3; // 轻微地拉向“不改颜色”，防止样本单一时矩阵失控
   const A = XtX.map((r, i) => r.map((x, j) => x + (i === j ? lam : 0)));
   return [0, 1, 2].map(c => solve4(A, XtY[c].map((x, i) => x + (i === c ? lam : 0))));
 }
-function fitColor(rect, aiC) {
+function fitColor(rect, aiC, mode = rtMode()) {
   const sc = Math.min(1, 256 / Math.max(rect.w, rect.h));
   const sw = Math.max(8, Math.round(rect.w * sc)), sh = Math.max(8, Math.round(rect.h * sc)), kx = sw / rect.w, ky = sh / rect.h;
   const grab = (src, dx, dy, dw, dh) => { const c = mk(sw, sh), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(src, dx, dy, dw, dh); return x.getImageData(0, 0, sw, sh).data; };
@@ -1104,35 +1114,48 @@ function fitColor(rect, aiC) {
   const Mk = grab(S.mask, -rect.x * kx, -rect.y * ky, S.W * kx, S.H * ky);
   let m = new Float32Array(sw * sh);
   for (let i = 0; i < m.length; i++) m[i] = Mk[i * 4 + 3] / 255;
-  m = boxBlur(m, sw, sh, Math.max(2, Math.round(Math.max(sw, sh) * 0.04)), 1); // 避开衣服边缘一圈
-  const X = [], Y = [], XA = [], YA = [];
+  m = boxBlur(m, sw, sh, Math.max(2, Math.round(Math.max(sw, sh) * 0.04)), 1); // 避开替换区边缘一圈
+  const headMode = mode === 'head' || mode === 'head_face';
+  const geo = headMode && typeof analyzeHeadGeometry === 'function' ? analyzeHeadGeometry() : null;
+  const X = [], Y = [], W0 = [], XA = [], YA = [];
   for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) {
     const ix = rect.x + (i + .5) / kx, iy = rect.y + (j + .5) / ky;
     if (ix < 0 || iy < 0 || ix >= S.W || iy >= S.H) continue;
     const p = j * sw + i; if (A[p * 4 + 3] < 250) continue;
     const a = [A[p * 4] / 255, A[p * 4 + 1] / 255, A[p * 4 + 2] / 255], o = [O[p * 4] / 255, O[p * 4 + 1] / 255, O[p * 4 + 2] / 255];
     XA.push(...a); YA.push(...o);
-    if (m[p] <= 0.01) { X.push(...a); Y.push(...o); }
+    if (m[p] <= 0.01) {
+      X.push(...a); Y.push(...o);
+      // 换头模式下，对原图颈部下方/锁骨胸口未改动肤色区域提高追色权重，防止被白衣和大面积墙面淹没
+      let wt = 1;
+      if (geo) {
+        const fb = geo.faceBox, sb = geo.shoulderBox;
+        const inNeckChest = iy >= fb.y1 && iy <= fb.y1 + fb.h * 2.1 && Math.abs(ix - fb.cx) <= sb.w * 0.60;
+        const looksSkin = o[0] >= o[2] * 1.02 && Math.min(o[0], o[1], o[2]) < 0.86 && Math.max(o[0], o[1], o[2]) > 0.14;
+        if (inNeckChest && looksSkin) wt = 4.0;
+      }
+      W0.push(wt);
+    }
   }
   const n = X.length / 3, total = Math.max(1, XA.length / 3);
   if (n < 300) {
-    // 衣服几乎占满画面，没有可对照的区域：退回到整体色调（均值/方差）匹配
+    // 替换区几乎占满画面，没有可对照的区域：退回到整体色调（均值/方差）匹配
     const st = arr => { const mu = [0, 0, 0], sd = [0, 0, 0], k = arr.length / 3; for (let i = 0; i < arr.length; i++) mu[i % 3] += arr[i] / k; for (let i = 0; i < arr.length; i++) sd[i % 3] += (arr[i] - mu[i % 3]) ** 2 / k; return [mu, sd.map(Math.sqrt)]; };
     const [ma, sa] = st(XA), [mo, so] = st(YA);
     const M = [0, 1, 2].map(c => { const g = Math.min(1.6, Math.max(0.6, so[c] / (sa[c] || 1e-3))), r = [0, 0, 0, 0]; r[c] = g; r[3] = mo[c] - g * ma[c]; return r; });
     return { M, mode: 'global' };
   }
-  const w = new Uint8Array(n).fill(1); let M;
+  const w = Float32Array.from(W0); let M;
   for (let it = 0; it < 3; it++) {
     M = lsq(X, Y, w, n);
     const r = new Float32Array(n); let s = 0, cnt = 0;
     for (let k = 0; k < n; k++) {
       let e = 0;
       for (let c = 0; c < 3; c++) { const pr = M[c][0] * X[k * 3] + M[c][1] * X[k * 3 + 1] + M[c][2] * X[k * 3 + 2] + M[c][3]; e += (pr - Y[k * 3 + c]) ** 2; }
-      r[k] = Math.sqrt(e); if (w[k]) { s += e; cnt++; }
+      r[k] = Math.sqrt(e); if (w[k] > 0) { s += e * w[k]; cnt += w[k]; }
     }
     const thr = 2.5 * Math.sqrt(s / Math.max(1, cnt)) + 0.01; // 丢掉 AI 改动过的、对不上的像素
-    for (let k = 0; k < n; k++) w[k] = r[k] < thr ? 1 : 0;
+    for (let k = 0; k < n; k++) w[k] = r[k] < thr ? W0[k] : 0;
   }
   return { M, mode: 'match', share: n / total };
 }
@@ -1156,14 +1179,31 @@ $('#swColor').onclick = () => {
 
 function paste(opts = {}) {
   if (!S.ai || !S.rect) return;
-  const rect = S.rect, aiC = fitAI(rect);
-  if (colorOn()) {
-    S.cm ??= fitColor(rect, aiC);
-    applyColor(aiC, S.cm.M, +$('#rColor').value / 100);
-    $('#cmInfo').textContent = S.cm.mode === 'global' ? '按整体色调' : `参照 ${Math.round(S.cm.share * 100)}% 未改动区域`;
-  }
+  const rect = S.rect;
   const manual = opts.manual !== false;
   const mode = opts.mode || rtMode();
+  let aiC;
+  if (mode === 'head' || mode === 'head_face') {
+    if (!S.alignedAI || S.alignedAI.width !== rect.w || S.alignedAI.height !== rect.h) {
+      const al = alignAIPatch(rect, fitAI(rect));
+      S.alignedAI = al.canvas;
+      S.alignInfo = al.text || '';
+    }
+    aiC = mk(rect.w, rect.h);
+    aiC.getContext('2d').drawImage(S.alignedAI, 0, 0);
+  } else {
+    S.alignedAI = null;
+    S.alignInfo = '';
+    aiC = fitAI(rect);
+  }
+  if (colorOn()) {
+    S.cm ??= fitColor(rect, aiC, mode);
+    applyColor(aiC, S.cm.M, +$('#rColor').value / 100);
+    const cmText = S.cm.mode === 'global' ? '按整体色调' : `参照 ${Math.round(S.cm.share * 100)}% 未改动区域`;
+    if (manual) $('#cmInfo').textContent = S.alignInfo ? `${S.alignInfo} · ${cmText}` : cmText;
+  } else if (manual) {
+    $('#cmInfo').textContent = S.alignInfo || '';
+  }
   const res = rtPasteCompose(rect, aiC, { manual, mode });
   S.result = res;
   if (manual) {
@@ -1407,7 +1447,7 @@ function doCrop() {
   const same = S.rect && ['x', 'y', 'w', 'h'].every(k => S.rect[k] === rect[k]) && S.out && S.out.w === outW;
   S.rect = { ...rect }; S.out = { w: outW, h: outH };
   S.crop = makeCrop(rect, outW, outH, segVal('bg'));
-  if (!same) { S.ai = null; S.result = null; S.cm = null; S.promptKey = ''; RT.origC = null; RT.showOverlay = false; RT.overlayC = null; clearCalibs(); }
+  if (!same) { S.ai = null; S.alignedAI = null; S.alignInfo = ''; S.result = null; S.cm = null; S.promptKey = ''; RT.origC = null; RT.showOverlay = false; RT.showGuide = false; RT.overlayC = null; clearCalibs(); }
   const t = mk(240, Math.round(240 * outH / outW)); t.getContext('2d').drawImage(S.crop, 0, 0, t.width, t.height); S.cropURL = t.toDataURL('image/jpeg', .85);
   saveLast(); return true;
 }
@@ -1421,7 +1461,7 @@ $('#btnMask').onclick = async () => {
 // ---------- 结果 ----------
 async function openAI(blob, genIdx = S.genSel) {
   if (!S.rect) { status('请先确认区域', true); return; }
-  S.ai = await blobToCanvas(blob); S.cm = null;
+  S.ai = await blobToCanvas(blob); S.alignedAI = null; S.alignInfo = ''; S.cm = null;
   const g = genIdx >= 0 ? S.gens[genIdx] : null;
   if (g && g.rtSnap && rtApplySnap(g.rtSnap)) {
     // 恢复该张结果之前保存的手动修边
@@ -1432,7 +1472,7 @@ async function openAI(blob, genIdx = S.genSel) {
 }
 ['#rGrow', '#rFeather'].forEach(s => $(s).addEventListener('input', schedulePaste));
 $('[data-seg=mode]').addEventListener('change', schedulePaste);
-$('[data-seg=fit]').addEventListener('change', () => { S.cm = null; schedulePaste(); });
+$('[data-seg=fit]').addEventListener('change', () => { S.alignedAI = null; S.alignInfo = ''; S.cm = null; schedulePaste(); });
 $('#rColor').addEventListener('input', schedulePaste);
 async function saveResult(jpg) {
   if (!S.result) return;
@@ -1464,7 +1504,7 @@ $('#fileAI').onchange = async e => {
 
 // ---------- 一键 AI 试穿 / AI 换头 ----------
 let promptDirty = false; S.promptKey = '';
-const promptKey = () => `${S.workMode}|${curId()}|${HS.scope}|${activeCalib() ? HS.calibSel : ''}|${S.rect ? [S.rect.x, S.rect.y, S.rect.w, S.rect.h].join(',') : ''}|${S.prods.map(p => p.role).join('')}`;
+const promptKey = () => `${S.workMode}|${curId()}|${HS.scope}|${HS.shrinkBoost}|${activeCalib() ? HS.calibSel : ''}|${S.rect ? [S.rect.x, S.rect.y, S.rect.w, S.rect.h].join(',') : ''}|${S.prods.map(p => p.role).join('')}`;
 $('#prompt').addEventListener('input', () => { promptDirty = true; });
 function apiHint() {
   const err = $('#genErr');
@@ -1493,7 +1533,8 @@ async function productParts(withLabels, it = cur(), crop = S.crop, opts = {}) {
   for (let i = 0; i < items.length; i++) {
     const ext = await extractHeadRef(items[i].blob);
     const desc = (withLabels ? HEAD_ROLE_DESC : HEAD_ROLE)[items[i].role] || '目标模特参考图';
-    parts.push({ text: `图${idx}：${desc}${ext.cropped ? '（已自动裁取头肩特写）' : ''}` }, await imgPart(ext.src, 1024));
+    const note = ext.padded ? '（四周已柔和留白以匹配头肩比例，留白仅用于平衡构图）' : ext.cropped ? '（已自动适配为头肩中近景比例）' : '';
+    parts.push({ text: `图${idx}：${desc}${note}` }, await imgPart(ext.src, 1024));
     idx++;
   }
   updatePair();
@@ -1586,9 +1627,9 @@ async function runGo() {
     rtSaveToCurrentGen();
     const first = S.gens.length; ok.forEach(b => S.gens.push({ blob: b, url: URL.createObjectURL(b) }));
     S.genSel = first; renderGens(); await openAI(ok[0], first);
-    const histMode = head ? (activeCalib() ? '换头·精修' : '换头') : '单件';
+    const histMode = head ? (HS.scope === 'face' ? (activeCalib() ? '仅换脸·精修' : '仅换脸') : (activeCalib() ? '换头·精修' : '换头')) : '单件';
     for (const b of ok) { const ai = await blobToCanvas(b), res = composite(S.mask, S.rect, ai); histAdd({ res: await toBlob(res, 'image/jpeg', 0.95), patch: await toBlob(patchOf(ai, composite.cm), 'image/png'), clothId: curId(), clothName: curName(), mode: histMode }); }
-    stage('paste', 'done'); log(head ? '已贴回照片并自动回擦保护实拍衣服' : '已贴回照片并自动回擦保护原图头部', 'ok'); goStep(5);
+    stage('paste', 'done'); log(head ? (HS.scope === 'face' ? '已贴回照片并自动锁死原发型与实拍衣服' : '已贴回照片并自动对齐肩衣、保护实拍衣服') : '已贴回照片并自动回擦保护原图头部', 'ok'); goStep(5);
     status(`完成！生成了 ${ok.length} 张，已自动回擦保护，可用下方画笔微调`);
   } catch (e) {
     console.error(e); clearInterval(tick);
@@ -1697,6 +1738,7 @@ function selectCloth(id) {
 }
 function onClothChange() {
   promptDirty = false; S.promptKey = ''; $('#prompt').value = '';
+  HS.shrinkBoost = 0;
   clearCalibs();
   const key = `${S.workMode}|${curId()}`;
   const want = [...(isHeadMode() ? headDefaultParts() : partsForItem(cur()))].sort().join();
@@ -2003,8 +2045,8 @@ function patchOf(ai, cm) {
   return c;
 }
 function composite(mask, rect, ai, mode = rtMode()) {
-  const keep = { mask: S.mask, rect: S.rect, ai: S.ai, cm: S.cm, result: S.result };
-  Object.assign(S, { mask, rect, ai, cm: null });
+  const keep = { mask: S.mask, rect: S.rect, ai: S.ai, alignedAI: S.alignedAI, alignInfo: S.alignInfo, cm: S.cm, result: S.result };
+  Object.assign(S, { mask, rect, ai, alignedAI: null, alignInfo: '', cm: null });
   try { paste({ manual: false, mode }); composite.cm = S.cm; return S.result; } finally { Object.assign(S, keep); }
 }
 async function runOne(q, cfg) {
@@ -2195,11 +2237,12 @@ function updatePair() {
   const head = isHeadMode(), it = cur(), mainRole = curRoleOrder()[0];
   const p = it && (it.items.find(x => x.role === mainRole) || it.items[0]);
   const cached = head && p && HS.autoCropRef && HS.refCropCache.get(p.blob);
-  $('#pairB').src = (cached && cached.cropped && cached.url) ? cached.url : (p ? p.url : '');
+  const adapted = cached && (cached.cropped || cached.padded) && cached.url;
+  $('#pairB').src = adapted ? cached.url : (p ? p.url : '');
   $('#pairBName').textContent = it ? it.name : (head ? '目标模特头' : '衣服');
   const sub = $('#pairBSub');
   if (sub) {
-    if (head && cached && cached.cropped) { sub.hidden = false; sub.textContent = '已自动提取大头特写'; }
+    if (head && adapted && cached.label) { sub.hidden = false; sub.textContent = cached.label; }
     else { sub.hidden = true; sub.textContent = ''; }
   }
 }
@@ -2268,8 +2311,9 @@ const vKey = () => S.tab === 'crop' ? 'crop' : 'sel';
 const contentSize = k => k === 'crop' ? (S.crop ? [S.crop.width, S.crop.height] : [1, 1]) : [S.W || 1, S.H || 1];
 function fitView(k = vKey()) {
   const [w, h] = contentSize(k), cw = wrap.clientWidth, ch = wrap.clientHeight;
-  const s = Math.min((cw - 48) / w, (ch - (k === 'sel' ? 110 : 48)) / h);
-  S.views[k] = { s, x: (cw - w * s) / 2, y: (ch - h * s) / 2 - (k === 'sel' ? 24 : 0) }; render();
+  // 上下留出的空：顶上要让开左上角的“原图 / AI 看到的 / 结果”切换条（约 48px），原图视图底下还要让开画笔工具条（约 70px），照片才不会被它们盖住
+  const s = Math.min((cw - 48) / w, (ch - (k === 'sel' ? 148 : 116)) / h);
+  S.views[k] = { s, x: (cw - w * s) / 2, y: (ch - h * s) / 2 - (k === 'sel' ? 12 : -10) }; render();
 }
 $('#btnFit').onclick = () => fitView();
 const ro = new ResizeObserver(() => { const d = devicePixelRatio || 1; view.width = wrap.clientWidth * d; view.height = wrap.clientHeight * d; render(); });
@@ -2720,7 +2764,9 @@ rtRefreshUI();
 updateHeadStep4UI();
 renderPhotoHist();
 
-loadLib(); goStep(1); detUI();
+loadLib().then(homeRefresh); goStep(1); detUI();   // 衣柜读完后让首页补上“已选”标记
+
+// __HOME_JS__
 }
 
 </script>

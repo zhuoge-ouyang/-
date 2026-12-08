@@ -10,6 +10,9 @@
   - src/features.css   模式切换、自动回擦/修边工具条、换头模式与两步角度校准样式
   - src/retouch.js     第 5 步自动回擦保护引擎 + 高性能局部脏区手动修边画笔
   - src/headswap.js    换头模式、模特头库、本地大头特写提取、换头提示词与两步角度校准
+  - src/theme.css      工作台的苹果风格外观和动效（只管样子，不改结构和功能）
+  - src/home.html / home.css / home.js   首页（大标题、分类、示例卡片）和“首页 ⇄ 工作台”的切换
+     首页用的示例图在 samples/demo/，由 make-demo-assets.py 生成
 """
 import hashlib
 import os
@@ -41,12 +44,20 @@ def main():
     css = read_utf8(os.path.join(SRC_DIR, 'features.css'))
     retouch_js = read_utf8(os.path.join(SRC_DIR, 'retouch.js'))
     headswap_js = read_utf8(os.path.join(SRC_DIR, 'headswap.js'))
+    theme_css = read_utf8(os.path.join(SRC_DIR, 'theme.css'))
+    home_html = read_utf8(os.path.join(SRC_DIR, 'home.html'))
+    home_css = read_utf8(os.path.join(SRC_DIR, 'home.css'))
+    home_js = read_utf8(os.path.join(SRC_DIR, 'home.js'))
 
     slots = [
         ('__HF_DIR__', hf_dir),
         ('/* __FEATURES_CSS__ */', css),
         ('// __RETOUCH_JS__', retouch_js),
         ('// __HEADSWAP_JS__', headswap_js),
+        ('/* __THEME_CSS__ */', theme_css),
+        ('/* __HOME_CSS__ */', home_css),
+        ('<!-- __HOME_HTML__ -->', home_html),
+        ('// __HOME_JS__', home_js),
     ]
     html = base
     for marker, content in slots:
@@ -55,7 +66,7 @@ def main():
             sys.exit(f'拼装占位符数量异常：{marker} 应出现 1 次，实际 {cnt} 次')
         html = html.replace(marker, content)
 
-    for leftover in ('__HF_DIR__', '__FEATURES_CSS__', '__RETOUCH_JS__', '__HEADSWAP_JS__'):
+    for leftover in ('__HF_DIR__', '__FEATURES_CSS__', '__RETOUCH_JS__', '__HEADSWAP_JS__', '__THEME_CSS__', '__HOME_CSS__', '__HOME_HTML__', '__HOME_JS__'):
         if leftover in html:
             sys.exit(f'输出里存在未替换的占位符：{leftover}')
 
@@ -67,6 +78,9 @@ def main():
         'id="headOptsCard"',
         'id="swHeadCalib"',
         'id="calibBox"',
+        'id="home"',
+        'id="rowHot"',
+        'id="btnHome"',
         f"'{hf_dir}/'",
     ]
     for ck in checks:

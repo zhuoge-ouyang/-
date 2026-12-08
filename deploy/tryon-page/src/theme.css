@@ -1,0 +1,168 @@
+/* ===== 以下由 src/theme.css 注入：工作台的苹果风格外观和动效（只管样子，不改结构和功能） ===== */
+/*
+取向：像新版 macOS 的侧边栏——浅灰桌面上浮着两块圆角白板（左边向导、右边衣柜），中间是放照片的“画板”；
+按钮是圆角胶囊，标题大而紧，动效用慢停曲线（--ease）和轻微回弹（--spring）。
+这个文件排在原有样式后面，同名规则以这里为准；所以原样式里按屏幕宽度变布局的那几条，在文件末尾照着重写了一遍。
+*/
+:root{
+--ease:cubic-bezier(.22,.8,.22,1);
+--spring:cubic-bezier(.34,1.42,.44,1);
+--display:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+--well:light-dark(#e9e9ee,#0f0f11);
+--panel:0 0 0 .5px var(--sep),0 10px 34px -14px rgba(0,0,0,.16);
+--shadow:0 18px 50px rgba(0,0,0,.16),0 0 0 .5px var(--sep)}
+body{font-family:var(--display)}
+
+/* ---------- 整体：顶栏 + 三块浮着的圆角面板 ---------- */
+.app{grid-template-columns:348px minmax(0,1fr) 308px;grid-template-rows:58px minmax(0,1fr);gap:0 12px;padding:0 12px 12px;background:var(--bg)}
+header.top{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.wiz,.lib{background:var(--card);border:0;border-radius:20px;box-shadow:var(--panel);scrollbar-width:thin;scrollbar-color:var(--ink3) transparent}
+/* 画板：比桌面深一点的底，上面铺一层很淡的点阵（像苹果“无边记”的画布） */
+.stage{background:var(--well) radial-gradient(circle,light-dark(rgba(0,0,0,.075),rgba(255,255,255,.07)) 1px,transparent 1.5px) 0 0/22px 22px;border-radius:20px;overflow:hidden;box-shadow:inset 0 0 0 .5px var(--sep)}
+
+/* ---------- 顶栏 ---------- */
+.brand{padding:0;gap:10px}
+.brand-home{border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px 0 6px;border-radius:980px;font:inherit;color:var(--ink);min-width:0;transition:background .25s}
+.brand-home:hover{background:var(--fill)}
+.brand-home .bk{width:17px;height:17px;color:var(--ink2);transition:transform .45s var(--spring)}
+.brand-home:hover .bk{transform:translateX(-3px)}
+.mode-sw{margin-left:0;border-radius:980px;padding:3px}
+.mode-sw button{border-radius:980px;height:28px;padding:0 13px;font-size:13px}
+/* 五步进度：一整条胶囊，当前这一步是浮起来的白色小胶囊 */
+.steps{gap:2px;padding:3px;border-radius:980px;background:var(--fill)}
+.steps li+li::before{display:none}
+.steps li button{padding:4px 13px 4px 5px;gap:7px;transition:background .35s var(--ease),color .3s,box-shadow .35s}
+.steps li b{transition:background .35s,color .3s,transform .5s var(--spring)}
+.steps li.ok button:hover{color:var(--ink)}
+.steps li.cur button{background:var(--seg);box-shadow:0 1px 4px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.steps li.cur b{transform:scale(1.06)}
+.tright{padding:0;gap:4px;align-items:center}
+.tright .btn{background:none;height:34px;padding:0 13px;font-size:13.5px;font-weight:500}
+.tright .btn:hover{background:var(--fill);filter:none}
+.tright .btn svg{transition:transform .6s var(--ease)}
+#btnSet:hover svg{transform:rotate(40deg)}
+.acct-menu{border-radius:16px;background:var(--hud);backdrop-filter:saturate(180%) blur(28px);-webkit-backdrop-filter:saturate(180%) blur(28px);transform-origin:92% 0}
+.acct-menu:not([hidden]){animation:popIn .32s var(--spring)}
+.acct-menu a{border-radius:10px;transition:background .2s}
+
+/* ---------- 左边向导 ---------- */
+.pane{gap:16px;padding:28px 22px 22px}
+.pane h2{font-size:28px;letter-spacing:-.022em;line-height:1.16}
+.pane .lead{font-size:15px;line-height:1.55}
+/* 换步骤时，新一步的内容自上而下依次浮上来 */
+.pane:not([hidden])>*{animation:riseIn .6s var(--ease) both}
+.pane>*:nth-child(2){animation-delay:40ms}.pane>*:nth-child(3){animation-delay:80ms}.pane>*:nth-child(4){animation-delay:120ms}
+.pane>*:nth-child(5){animation-delay:160ms}.pane>*:nth-child(6){animation-delay:200ms}.pane>*:nth-child(n+7){animation-delay:240ms}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes fadeIn{from{opacity:0}}
+/* 白色面板里的分组卡片改成浅灰底、不描边（苹果的分组列表） */
+.pane .card,.lib .item,.queue li{background:var(--bg);box-shadow:none;border-radius:14px}
+.back{font-size:15px}
+.msg{border-radius:12px}
+/* 第 1 步“上次做到一半？”：和上面“当前照片”卡片同一个样子——左边两行字（照片名太长就省略），右边一个小按钮 */
+.restore{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg);border-radius:14px}
+.restore-t{flex:1;min-width:0;display:grid;gap:2px}
+.restore-t b{font-size:14px;font-weight:600;color:var(--ink)}
+.restore-t small{font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.restore .btn{flex:none}
+.drop{border-radius:22px;border-width:1.5px;padding:40px 18px;background:var(--bg);transition:border-color .25s,background .25s,transform .45s var(--spring)}
+.drop svg{transition:transform .5s var(--spring)}
+.drop:hover,.drop.over{transform:scale(1.012)}
+.drop:hover svg,.drop.over svg{transform:translateY(-5px) scale(1.06)}
+.drop b{font-size:17px}
+.demo-link{align-self:center;font-size:13px;margin-top:-6px}
+.photo-cur img,.sel-cloth img{border-radius:10px}
+.pair img{border-radius:14px}
+.gen{border-radius:14px;transition:box-shadow .25s,transform .4s var(--spring)}
+.gen:hover{transform:scale(1.02)}
+.ph{border-radius:12px}
+
+/* ---------- 按钮和小控件 ---------- */
+.btn{border-radius:980px;height:36px;padding:0 16px;transition:transform .35s var(--spring),filter .2s,background .2s}
+.btn:active{transform:scale(.96)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.big{height:50px;border-radius:980px;font-size:17px}
+.btn.big.pri:not(:disabled):hover{transform:scale(1.015);box-shadow:0 10px 26px color-mix(in srgb,var(--blue) 30%,transparent)}
+.btn.sm{height:30px;padding:0 12px}
+.btn.link{height:auto;padding:0 4px;border-radius:6px}
+.btn.link:active{transform:none}
+.btn:disabled,.btn:disabled:hover{transform:none;box-shadow:none;filter:none}
+.segc{border-radius:10px;padding:2.5px}
+.segc button{border-radius:8px;transition:background .3s var(--ease),box-shadow .3s,color .2s}
+.tx,textarea{border-radius:11px}
+select{border-radius:9px}
+.chip{height:31px;padding:0 14px;transition:background .25s,color .2s,transform .35s var(--spring)}
+.chip:active{transform:scale(.94)}
+.ibtn{border-radius:10px;transition:background .2s,color .2s,transform .35s var(--spring)}
+.ibtn:active{transform:scale(.94)}
+.shrink-btn{border-radius:980px}
+
+/* ---------- 中间画板 ---------- */
+.vtabs{left:14px;top:14px;border-radius:980px;padding:3px;background:var(--hud);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);box-shadow:0 2px 10px rgba(0,0,0,.08),0 0 0 .5px var(--sep)}
+.vtabs button{border-radius:980px;height:28px;padding:0 14px}
+.vtabs:not([hidden]){animation:fadeIn .4s var(--ease)}
+.vbtns{right:14px;top:14px}
+.vbtns .ibtn{border-radius:980px;height:34px;padding:0 13px;box-shadow:0 2px 10px rgba(0,0,0,.08),0 0 0 .5px var(--sep)}
+.hint{font-size:16px;line-height:1.7;color:var(--ink2)}
+.hint small{color:var(--ink3);font-size:13px}
+.hint svg{width:72px;height:72px;margin-bottom:14px;opacity:.5}
+.hud{bottom:20px;border-radius:20px;padding:6px}
+.hud:not([hidden]){animation:hudIn .55s var(--spring)}
+@keyframes hudIn{from{opacity:0;transform:translate(-50%,24px) scale(.94)}}
+.toast{bottom:84px;border-radius:22px;padding:11px 20px;font-size:14px;background:rgba(29,29,31,.92);color:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 12px 34px rgba(0,0,0,.22);transform:translate(-50%,14px) scale(.96);transition:opacity .3s,transform .5s var(--spring)}
+.toast.err{color:#fff;background:rgba(215,0,21,.94)}
+.board{background:var(--well);scrollbar-width:thin;scrollbar-color:var(--ink3) transparent}
+.board:not([hidden]){animation:fadeIn .35s var(--ease)}
+.bhead{background:var(--well)}
+.bhead h3{font-size:24px;letter-spacing:-.02em}
+.bgrid{gap:16px}
+.bgrid>.cap{grid-column:1/-1;font-size:14px}
+.bc{border-radius:18px;transition:box-shadow .35s,transform .5s var(--ease)}
+.bc:hover{transform:translateY(-4px);box-shadow:0 0 0 .5px var(--sep),0 18px 36px -14px rgba(0,0,0,.24)}
+.bc .pic img{transition:opacity .4s,filter .4s,transform .9s var(--ease)}
+.bc.done .pic:hover img,.gc .pic:hover img{transform:scale(1.04)}
+.banner{border-radius:18px}
+.lb{background:color-mix(in srgb,var(--well) 90%,transparent);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px)}
+.lb:not([hidden]){animation:fadeIn .3s var(--ease)}
+.lb:not([hidden]) .cmpv{animation:zoomIn .55s var(--ease)}
+@keyframes zoomIn{from{opacity:0;transform:scale(.94)}}
+.cmpv{border-radius:18px}
+.ref{border-radius:14px}
+
+/* ---------- 右边衣柜 ---------- */
+.libhead{padding:20px 18px 12px}
+.libhead h3{font-size:20px;letter-spacing:-.015em}
+.libdrop{margin:0 18px 10px;border-radius:14px;padding:14px 12px;transition:background .25s,border-color .25s,color .25s,transform .45s var(--spring)}
+.libdrop:hover,.libdrop.over{transform:scale(1.015)}
+.liblist{padding:0 18px 24px;scrollbar-width:thin;scrollbar-color:var(--ink3) transparent}
+.item{transition:box-shadow .25s,background .25s,transform .4s var(--spring)}
+.item:not(.on):hover{transform:translateY(-1px);background:color-mix(in srgb,var(--fill) 60%,var(--bg))}
+.item .head img,.item .head .ph{border-radius:9px}
+.item .head .ck{transition:background .25s,border-color .25s,transform .45s var(--spring)}
+.item.on .head .ck,.lib.multi .item.pick .head .ck{transform:scale(1.08)}
+.tile{border-radius:10px}
+.batchbar{background:none;border-radius:0 0 20px 20px;padding:12px 18px 16px}
+.batchbar:not([hidden]){animation:riseIn .45s var(--ease)}
+
+/* ---------- 设置弹窗 ---------- */
+.modal{z-index:60;background:rgba(0,0,0,.32);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.modal:not([hidden]){animation:fadeIn .3s var(--ease)}
+.modal:not([hidden]) .sheet{animation:sheetIn .55s var(--spring)}
+@keyframes sheetIn{from{opacity:0;transform:translateY(26px) scale(.95)}}
+.sheet{border-radius:24px;padding:26px 24px 24px;scrollbar-width:thin;scrollbar-color:var(--ink3) transparent}
+.sheet h3{font-size:24px;letter-spacing:-.02em}
+.sheet .card{border-radius:14px}
+
+/* ---------- 屏幕变窄时（原样式里的三档，按新的浮动面板重写） ---------- */
+@media(max-width:1180px){
+  .app{grid-template-columns:330px minmax(0,1fr)}
+  .lib{top:64px;right:12px;bottom:12px;width:320px;box-shadow:var(--shadow);transform:translateX(calc(100% + 28px));transition:transform .5s var(--ease)}
+  .lib.open{transform:none}
+  .steps li button{padding:4px 5px}
+}
+@media(max-width:760px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto auto 70vh;height:auto;gap:8px;padding:0 8px 8px}
+  header.top{grid-template-columns:1fr auto;gap:6px;padding:6px 0}
+  .steps{justify-self:center}
+  .lib{top:8px;right:8px;bottom:8px;width:min(320px,calc(100% - 16px))}
+}

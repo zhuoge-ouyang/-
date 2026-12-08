@@ -11,6 +11,10 @@ __pycache__/
 deploy/tryon-page/vendor/*
 !deploy/tryon-page/vendor/MANIFEST.txt
 
+# 首页示例图（约 13 MB）：里面有没授权的品牌官网图，本仓库是公开的，所以不提交；
+# 用 python -I -X utf8 deploy/tryon-page/make-demo-assets.py 从仓库外的素材文件夹重新生成
+deploy/tryon-page/samples/demo/
+
 # 密钥、数据库与账号明文（防误提交）
 *.db
 *.sqlite
