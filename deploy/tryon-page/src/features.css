@@ -26,6 +26,9 @@
 .rt-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .rt-actions .btn{flex:1;min-width:0}
 .rt-btn-mask.on{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red);font-weight:600}
+.rt-btn-guide.on{background:color-mix(in srgb,#00b4d8 18%,transparent);color:light-dark(#007799,#48cae4);font-weight:600}
+.shrink-btn{width:100%;height:36px;background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue);font-weight:600}
+.shrink-btn:hover{background:color-mix(in srgb,var(--blue) 18%,transparent)}
 
 /* 第 5 步修边画笔浮动 HUD */
 .hud5{gap:3px;padding:4px 6px}
@@ -36,6 +39,7 @@
 .hud5 .ibtn.rt-orig.on{background:var(--red);color:#fff}
 .hud5 .ibtn.rt-ai.on{background:var(--blue);color:#fff}
 .hud5 .ibtn.rt-mask.on{background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red);font-weight:600}
+.hud5 .ibtn.rt-guide.on{background:color-mix(in srgb,#00b4d8 22%,transparent);color:light-dark(#007799,#48cae4);font-weight:600}
 .hud5 .soft{display:flex;align-items:center;gap:5px;padding:0 4px;width:106px;flex:none}
 .hud5 .soft .lab{font-size:11.5px;color:var(--ink2);flex:none}
 .hud5 .soft .v{width:28px;font-size:11.5px}
