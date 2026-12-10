@@ -1,0 +1,91 @@
+{
+  "说明": "首页两排 Skill 的清单。group：tool 放“工具 Skill”那一排，layout 放“排版 Skill”那一排；cover：gallery / editorial / film 三种现成封面之一（或用 image 指定 skills/ 下的一张封面图）；file 是 skills/files/ 里的压缩包名，folder 是压缩包里 Skill 文件夹的名字；cases 可以放案例图 [{image, title}]。改完重新跑 assemble.py。压缩包由 make-skill-assets.py 生成。",
+  "skills": [
+    {
+      "id": "pinterest-reference-gallery",
+      "group": "tool",
+      "name": "找参考图",
+      "tagline": "说一个风格，自动去 Pinterest 收 100 张参考图，做成能筛选的图库页",
+      "tags": ["Pinterest", "参考图", "离线图库页"],
+      "cover": "gallery",
+      "intro": "告诉它你想找什么风格，它会接管你的浏览器，到 Pinterest 上搜索、挑选，去掉重复和不相关的图，最后生成一个可以离线打开的参考页面。主题不限：服装、室内、产品、摄影、插画、配色都可以；数量可以自己定，不说就是 100 张。",
+      "outputs": [
+        "一个参考页面（网页文件）：图片都在里面，没网也能看",
+        "页面里能按分类看、按关键词搜、点开放大、收藏喜欢的",
+        "一份来源清单：每张图对应的 Pinterest 原帖链接，可以导出"
+      ],
+      "needs": [
+        "一个能装 Skill 的 AI 助手（比如 Codex、Claude Code）",
+        "助手要能控制你的浏览器",
+        "电脑能正常打开 Pinterest，并且先登录好"
+      ],
+      "file": "pinterest-reference-gallery.zip",
+      "folder": "pinterest-reference-gallery",
+      "use": "使用 pinterest-reference-gallery，在 Pinterest 收集 100 张xxx风格参考，接管我的浏览器，生成筛选参考页面。",
+      "hint": "把 xxx 换成你想找的风格或主题，数量也可以改。",
+      "examples": [
+        "使用 pinterest-reference-gallery，在 Pinterest 收集 100 张侘寂风格室内设计参考，接管我的浏览器，生成筛选参考页面。",
+        "使用 pinterest-reference-gallery，在 Pinterest 收集 100 张复古胶片风格人像摄影参考，接管我的浏览器，生成筛选参考页面。",
+        "使用 pinterest-reference-gallery，在 Pinterest 收集 60 张极简风格产品摄影参考，接管我的浏览器，生成筛选参考页面。"
+      ],
+      "cases": []
+    },
+    {
+      "id": "fashion-editorial-soul",
+      "group": "tool",
+      "name": "时尚大片创作",
+      "tagline": "给一个主题，从找参考、定造型、写策划到分镜，一路做到九张成组大片",
+      "tags": ["视觉策划", "分镜", "九张成片"],
+      "cover": "editorial",
+      "intro": "给它一个主题，它会先问你几个关键问题（主题和用途、想要的情绪、服装和人物），然后自己去 Pinterest 找参考图、到 Vogue Runway 看秀场造型，写出完整的视觉策划和 9–15 个分镜，最后用 Higgsfield 的 Soul 2.0 生成九张成组的时尚大片。只想要策划、先不出图也可以，说一声就行。",
+      "outputs": [
+        "视觉策划 PDF，外加一份可以改的文字稿",
+        "参考图册：Pinterest 参考图和秀场造型",
+        "九张独立成片，外加一张无缝九宫格",
+        "网页图册和生成记录，全部打成一个压缩包"
+      ],
+      "needs": [
+        "一个能装 Skill 的 AI 助手（比如 Codex、Claude Code）",
+        "助手要能联网查资料、操作网页",
+        "Higgsfield 的账号和额度：出图在那边算钱，Skill 本身不带额度",
+        "电脑能正常打开 Pinterest 和 Vogue Runway"
+      ],
+      "file": "fashion-editorial-soul.zip",
+      "folder": "fashion-editorial-soul",
+      "use": "用时尚大片创作技能（fashion-editorial-soul），围绕【主题】完成策划和出图。",
+      "hint": "把【主题】换成你的主题。只想要策划、先不出图，就在后面加一句“这次只做策划”。",
+      "examples": [
+        "用时尚大片创作技能（fashion-editorial-soul），围绕“雨后的城市”完成策划和出图。",
+        "用时尚大片创作技能（fashion-editorial-soul），围绕“海边的白衬衫”做视觉策划，这次只做策划，先不出图。"
+      ],
+      "cases": []
+    },
+    {
+      "id": "brand-film-storyboard",
+      "group": "tool",
+      "name": "品牌短片分镜",
+      "tagline": "发几张概念图，得到能直接拿去生成视频的逐秒分镜提示词",
+      "tags": ["图生视频", "分镜提示词", "逐秒动作"],
+      "cover": "film",
+      "intro": "把概念图发给它，它会按上传顺序给每张图编号（A、B、C……），先问你用哪种模式：单镜头（保持原图构图，只让人物自然动起来）还是三镜头（每张图延伸出三个不同构图的镜头）。然后为每个镜头写好一条中文提示词：画面、第 1–5 秒每一秒的动作、现场声音，再加统一的手持拍摄描述。它只写提示词，不会替你生成图片或视频。",
+      "outputs": [
+        "每个镜头一条完整的分镜提示词，编号 A1、A2、B1……",
+        "每条都写清画面、逐秒动作和现场声音，默认不带配乐和旁白",
+        "每条都能单独复制，直接贴到图生视频工具里用"
+      ],
+      "needs": [
+        "一个能装 Skill 的 AI 助手（比如 Codex、Claude Code）",
+        "你的概念图：时装、产品、品牌画面都可以"
+      ],
+      "file": "brand-film-storyboard.zip",
+      "folder": "brand-film-storyboard",
+      "use": "使用 brand-film-storyboard，根据我发的这几张概念图，写品牌短片的分镜提示词。",
+      "hint": "发这句话的时候，把概念图一起发过去。它会先问用“单镜头”还是“三镜头”，回 1 或 2 就行；想要 4 秒一个镜头也可以直接说。",
+      "examples": [
+        "使用 brand-film-storyboard，为我发的每张概念图设计 3 个 5 秒镜头，逐秒写清动作，附现场音效，不要配乐。",
+        "使用 brand-film-storyboard，这几张概念图每张只做 1 个镜头，保持原构图，每个镜头 4 秒。"
+      ],
+      "cases": []
+    }
+  ]
+}

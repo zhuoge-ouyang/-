@@ -29,9 +29,10 @@ html:not(.hready) .home,html:not(.hready) .hpage,html:not(.hready) .app{transiti
 .hbrand svg{width:24px;height:24px;transition:transform .6s var(--spring)}
 .hbrand:hover svg{transform:rotate(-10deg) scale(1.06)}
 .hlinks{display:flex;gap:clamp(18px,2.6vw,40px)}
-.hlinks button{font-size:15px;font-weight:500;padding:8px 0;white-space:nowrap;opacity:.82;position:relative;transition:opacity .25s}
-.hlinks button::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1.5px;border-radius:1px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .4s var(--ease)}
-.hlinks button:hover{opacity:1}.hlinks button:hover::after{transform:scaleX(1)}
+/* 导航里大多是按钮（在本页内切换），“上手教程”是链接（另开一页），样子一样 */
+.hlinks button,.hlinks a{font-size:15px;font-weight:500;padding:8px 0;white-space:nowrap;opacity:.82;position:relative;color:inherit;text-decoration:none;transition:opacity .25s}
+.hlinks button::after,.hlinks a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1.5px;border-radius:1px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .4s var(--ease)}
+.hlinks button:hover,.hlinks a:hover{opacity:1}.hlinks button:hover::after,.hlinks a:hover::after{transform:scaleX(1)}
 .hright{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .hicon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;transition:background .25s,transform .5s var(--spring)}
 .hicon svg{width:19px;height:19px}
@@ -61,6 +62,11 @@ html:not(.hready) .home,html:not(.hready) .hpage,html:not(.hready) .app{transiti
 .hero-cta{margin-top:clamp(24px,4vh,38px);display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;animation:fadeUp .9s var(--ease) .64s both}
 .hero-hint{margin:16px 0 0;font-size:13px;color:var(--ink3);animation:fadeUp .9s var(--ease) .76s both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}}
+/* 还没填 Key 的人才看得到的一行：去看上手教程 */
+.hero-guide{display:inline-flex;align-items:center;gap:6px;margin-top:20px;min-height:38px;padding:6px 12px 6px 17px;border-radius:980px;background:var(--blue2);color:var(--blue);font-size:14px;line-height:1.4;text-decoration:none;animation:fadeUp .9s var(--ease) .88s both;transition:transform .35s var(--spring),box-shadow .35s}
+.hero-guide b{font-weight:600}
+.hero-guide svg{width:15px;height:15px;transition:transform .4s var(--spring)}
+.hero-guide:hover{transform:scale(1.03);box-shadow:0 8px 22px color-mix(in srgb,var(--blue) 18%,transparent)}.hero-guide:hover svg{transform:translateX(3px)}
 .hbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font-size:17px;font-weight:500}
 .hbtn.pri{height:50px;padding:0 28px;border-radius:980px;background:var(--blue);color:#fff;transition:transform .35s var(--spring),box-shadow .35s,filter .2s}
 .hbtn.pri svg{width:19px;height:19px}
@@ -168,6 +174,53 @@ html.hjs .hrow:not(.in) .hrow-h,html.hjs .hrow:not(.in) .htrack>*{opacity:0}
 .fcount{position:absolute;right:4.4cqw;top:4.4cqw;z-index:4;font:600 max(11px,3.4cqw)/1 var(--display);padding:1.5cqw 2.6cqw;border-radius:980px;background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .fcount:empty{display:none}
 
+/* ---------- Skill 卡片：和功能卡是同一种横版卡，下面多一行标签；封面用首页已有的示例小图拼成 ---------- */
+.scard .ftxt small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.stags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.stags i{font-style:normal;font-size:12px;line-height:1;padding:5px 9px;border-radius:980px;background:var(--fill);color:var(--ink2);white-space:nowrap}
+.scard .ppill{z-index:6}
+.scard:hover .ppill,.scard:focus-visible .ppill{opacity:1;transform:translate(-50%,0)}
+.fart>.skimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* 找参考图：一面瀑布流图墙，移上去时相邻两列一上一下错开 */
+.fart.sk-gallery{background:linear-gradient(140deg,#eef0f4,#d6dbe5)}
+.skw{position:absolute;left:-2.3cqw;top:-10cqw;display:flex;gap:2.4cqw}
+.skw>span{display:flex;flex-direction:column;gap:2.4cqw;width:19cqw;transform:translateY(calc(var(--y0,0cqw) + var(--dy,0cqw)));transition:transform 1.2s var(--ease)}
+.skw i{display:block;border-radius:2.6cqw;overflow:hidden;background:#c9cfd9;box-shadow:0 1.2cqw 3cqw -1.4cqw rgba(0,0,0,.34)}
+.skw img{width:100%;height:100%;object-fit:cover;display:block}
+.scard:hover .skw>span:nth-child(odd){--dy:-5cqw}.scard:hover .skw>span:nth-child(even){--dy:5cqw}
+.fart.sk-gallery .fbadge{width:12cqw;height:12cqw;margin:-6cqw 0 0 -6cqw}
+.fart.sk-gallery .fbadge svg{width:5.6cqw;height:5.6cqw}
+.scard:hover .sk-gallery .fbadge{transform:scale(1.12)}
+
+/* 时尚大片创作：一页策划稿 + 一张切成九格的成片，移上去九格合成一整张 */
+.fart.sk-editorial{background:linear-gradient(140deg,#2b2b30,#101012)}
+.skp{position:absolute;left:53cqw;top:9cqw;width:31cqw;height:44cqw;padding:3.6cqw 3.4cqw;border-radius:2.2cqw;background:#f7f5f0;display:flex;flex-direction:column;gap:2cqw;transform:rotate(7deg);box-shadow:0 2cqw 5cqw -1.6cqw rgba(0,0,0,.5);transition:transform .8s var(--spring)}
+.skp b{display:block;width:62%;height:1.8cqw;border-radius:1cqw;background:#1d1d1f}
+.skp u{display:block;height:1.1cqw;border-radius:1cqw;background:#d8d4cb}
+.skp u:nth-of-type(2n){width:72%}
+.skp em{display:flex;gap:1.4cqw;margin:1cqw 0}
+.skp em i{flex:1;aspect-ratio:1;border-radius:50%;background:var(--c)}
+.skg{position:absolute;left:15cqw;top:5cqw;z-index:2;width:35cqw;aspect-ratio:2/3;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:1.1cqw;transform:rotate(-3deg);filter:drop-shadow(0 2cqw 3cqw rgba(0,0,0,.4));transition:gap .7s var(--ease),transform .8s var(--spring)}
+.skg i{background-color:#3a3a40;background-size:300% 300%;border-radius:.9cqw;transition:border-radius .7s}
+.scard:hover .skg{gap:0;transform:rotate(-1deg) scale(1.04)}.scard:hover .skg i{border-radius:0}
+.scard:hover .skp{transform:translateX(3.4cqw) rotate(10deg)}
+
+/* 品牌短片分镜：三张分镜卡（远、中、近），移上去每张下面的 5 秒进度条依次走完 */
+.fart.sk-film{background:linear-gradient(140deg,#f4ecdf,#e3d2bb)}
+.skf{position:absolute;top:10.6cqw;width:25cqw;padding:1.6cqw 1.6cqw 2.4cqw;border-radius:2.4cqw;background:#fff;color:#1d1d1f;box-shadow:0 2cqw 5cqw -1.8cqw rgba(0,0,0,.34);transform:translateY(var(--y,0cqw)) rotate(var(--r,0deg));transition:transform .7s var(--spring)}
+.skf.f1{left:8.5cqw;--r:-4deg}.skf.f2{left:37.5cqw;--y:-2cqw;z-index:2}.skf.f3{left:66.5cqw;--r:4deg}
+.skf>span{display:block;position:relative;aspect-ratio:4/5;border-radius:1.4cqw;overflow:hidden;background:#d9d1c4}
+.skf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(var(--z,1));transform-origin:var(--o,50% 30%)}
+.skf.f2 img{--z:1.9;--o:50% 16%}.skf.f3 img{--z:3.3;--o:50% 10%}
+.skf>span::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.1cqw;background:#0071e3;transform:scaleX(0);transform-origin:0 50%}
+.scard:hover .skf>span::after{transform:scaleX(1);transition:transform 1s linear calc(var(--n)*.4s)}
+.skf b{display:flex;justify-content:space-between;margin-top:1.7cqw;font:600 max(8px,2.7cqw)/1 var(--display)}
+.skf b em{font-style:normal;font-weight:500;color:#8e8e93}
+.skf u{display:block;height:.9cqw;margin-top:1.4cqw;border-radius:1cqw;background:#e5e2dc}
+.skf u:last-child{width:64%}
+.scard:hover .skf.f1,.scard:hover .skf.f3{--y:-1.6cqw}.scard:hover .skf.f2{--y:-4.4cqw}
+
 /* ---------- 竖版卡（衣服、模特、头像、作品） ---------- */
 .pcard{width:clamp(164px,15.2vw,222px);outline:0}
 .pimg{display:block;position:relative;aspect-ratio:2/3;border-radius:18px;overflow:hidden;background:var(--fill);isolation:isolate;transition:transform .6s var(--ease),box-shadow .5s}
@@ -221,12 +274,65 @@ html.hjs .hrow:not(.in) .hrow-h,html.hjs .hrow:not(.in) .htrack>*{opacity:0}
 .hdrop b{font-size:24px;font-weight:600}
 .hdrop.on{opacity:1}.hdrop.on>div{transform:none}
 
+/* ---------- Skill 详情：盖在首页上的一张大卡片（介绍、下载、安装口令、使用口令） ---------- */
+.skm{position:absolute;inset:0;z-index:25;display:flex;padding:clamp(12px,3.4vh,36px) 16px;overflow-y:auto;overscroll-behavior:contain;background:rgba(0,0,0,.4);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);animation:fadeIn .3s var(--ease)}
+.skm-sheet{position:relative;margin:auto;width:min(980px,100%);padding:clamp(20px,3vw,36px);border-radius:28px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.32),0 0 0 .5px var(--sep);outline:0;animation:sheetIn .55s var(--spring)}
+.skm-x{position:absolute;right:16px;top:16px;z-index:2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--ink2);transition:background .2s,transform .45s var(--spring)}
+.skm-x svg{width:15px;height:15px}
+.skm-x:hover{background:color-mix(in srgb,var(--ink) 16%,transparent);transform:rotate(90deg)}
+.skm-top,.skm-body{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(18px,2.8vw,34px)}
+.skm-top{align-items:center}
+.skm-top .fart{border-radius:20px;box-shadow:0 14px 34px -16px rgba(0,0,0,.4)}
+.skm-g{font-size:13px;font-weight:600;color:var(--blue)}
+.skm-hd{padding-right:26px}
+.skm-hd h3{margin:6px 0 0;font-size:clamp(24px,2.6vw,32px);font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.skm-hd p{margin:8px 0 0;font-size:15.5px;line-height:1.6;color:var(--ink2)}
+.skm-hd .stags{margin-top:12px}
+.skm-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.skm-b{height:40px;padding:0 18px;border-radius:980px;background:var(--fill);font-size:15px;font-weight:600;white-space:nowrap;transition:background .2s,transform .35s var(--spring)}
+.skm-b:hover{background:color-mix(in srgb,var(--ink) 16%,transparent)}.skm-b:active{transform:scale(.97)}
+.skm-body{margin-top:clamp(20px,3vh,28px);padding-top:clamp(18px,2.8vh,26px);border-top:1px solid var(--sep)}
+.skm h4{margin:20px 0 7px;font-size:13px;font-weight:600;color:var(--ink2);letter-spacing:.02em}
+.skm h4:first-child{margin-top:0}
+.skm-body p,.skm-body ul{margin:0;padding:0;list-style:none;font-size:14.5px;line-height:1.75}
+.skm-body ul li{position:relative;padding-left:16px}
+.skm-body ul li::before{content:"";position:absolute;left:3px;top:.78em;width:5px;height:5px;border-radius:50%;background:var(--ink3)}
+.skm-steps{margin:0;padding:0;list-style:none;counter-reset:sk}
+.skm-steps>li{position:relative;padding:0 0 18px 38px;counter-increment:sk}
+.skm-steps>li:last-child{padding-bottom:0}
+.skm-steps>li::before{content:counter(sk);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:13px;font-weight:600}
+.skm-steps>li:not(:last-child)::after{content:"";position:absolute;left:12.5px;top:32px;bottom:6px;width:1px;background:var(--sep)}
+.skm-steps b{display:block;font-size:15px;line-height:26px}
+.skm-steps span{display:block;font-size:14px;line-height:1.7;color:var(--ink2)}
+.skm code{display:inline-block;max-width:100%;vertical-align:baseline;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:1px 6px;border-radius:6px;background:var(--fill);color:var(--ink);overflow-wrap:anywhere}
+/* 口令框：整段文字 + 右下角的复制按钮 */
+.skm-code{margin:8px 0 6px;border-radius:14px;background:var(--fill)}
+.skm-code pre{margin:0;padding:12px 14px 4px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 var(--display);color:var(--ink)}
+.skm-code button{display:block;margin-left:auto;padding:6px 14px 11px;font-size:13px;font-weight:600;color:var(--blue)}
+.skm-code button:hover{text-decoration:underline;text-underline-offset:3px}
+.skm .done{color:var(--green)}
+.skm-steps .skm-alt{font-size:13px;color:var(--ink3)}
+.skm-ex{display:grid;gap:6px;margin-top:8px}
+.skm-ex:empty{display:none}
+.skm-ex::before{content:"也可以这样说（点一下就复制）";font-size:13px;color:var(--ink3)}
+.skm-ex button{text-align:left;padding:9px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--sep);font-size:13.5px;line-height:1.6;color:var(--ink2);transition:background .2s,color .2s}
+.skm-ex button:hover{background:var(--fill);color:var(--ink)}
+.skm-cases{margin-top:clamp(18px,2.8vh,26px);padding-top:clamp(16px,2.4vh,22px);border-top:1px solid var(--sep)}
+.skm-caserow{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.skm-caserow figure{flex:none;width:clamp(180px,22vw,240px);margin:0}
+.skm-caserow img{display:block;width:100%;border-radius:14px;background:var(--fill)}
+.skm-caserow figcaption{margin-top:6px;font-size:12.5px;color:var(--ink2)}
+.skm-foot{margin:clamp(18px,2.8vh,26px) 0 0;padding-top:14px;border-top:1px solid var(--sep);font-size:12.5px;line-height:1.6;color:var(--ink3)}
+
 /* ---------- 首页上的提示（和工作台里那条提示同步） ---------- */
 .htoast{position:absolute;left:50%;top:78px;z-index:30;max-width:min(560px,calc(100% - 40px));padding:11px 20px;border-radius:22px;background:rgba(29,29,31,.92);color:#fff;font-size:14px;line-height:1.5;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.22);opacity:0;transform:translate(-50%,-14px) scale(.96);pointer-events:none;transition:opacity .3s,transform .5s var(--spring)}
 .htoast.show{opacity:1;transform:translate(-50%,0)}
 .htoast.err{background:rgba(215,0,21,.94)}
 
+/* 导航放不下七项时，先收起首页下面本来就有入口的两项（批量换装、示例素材） */
+@media(max-width:1280px){.hlinks .lo{display:none}}
 @media(max-width:900px){.hlinks{display:none}.hnav{grid-template-columns:1fr auto}.hacct-b span{display:none}}
+@media(max-width:760px){.skm-top,.skm-body{grid-template-columns:minmax(0,1fr)}.skm-hd{padding-right:0}}
 @media(max-width:560px){.hdock-t span{display:none}.hero-hint{display:none}}
 @media(hover:none){.ppill{opacity:1;transform:translate(-50%,0)}}
 /* 要求减少动效时（原页面已有一条全局规则把动画和过渡都关掉）：靠动画才显出来的东西直接显示 */

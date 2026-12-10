@@ -15,6 +15,13 @@ deploy/tryon-page/vendor/*
 # 用 python -I -X utf8 deploy/tryon-page/make-demo-assets.py 从仓库外的素材文件夹重新生成
 deploy/tryon-page/samples/demo/
 
+# 首页给学员下载的 Skill 压缩包：是甲方的资料，本仓库是公开的，所以不提交；
+# 用 python -I -X utf8 deploy/tryon-page/make-skill-assets.py 从仓库外的原件文件夹重新生成
+deploy/tryon-page/skills/files/
+
+# 拼装出来的上手教程（图片嵌在里面，一兆多）：源文件在 deploy/tryon-page/guide/，跑 assemble.py 就有
+deploy/tryon-page/guide.html
+
 # 密钥、数据库与账号明文（防误提交）
 *.db
 *.sqlite

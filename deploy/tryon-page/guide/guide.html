@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>上手教程 · AI 试衣工作台</title>
+<!--
+上手教程：教学员申请自己的谷歌 API Key、开通付费、填进试衣工作台、出第一张图。
+这是源文件，图片在旁边的 img/ 里；python -I -X utf8 assemble.py 会把图片嵌进去，生成单个文件 deploy/tryon-page/guide.html，
+既随页面一起发布到 /tryon/guide.html，也可以直接把这一个文件发给学员（双击就能看，不用联网）。
+截图是用本机预览站点拍的真实界面；谷歌那两步没法截登录后的画面，用的是手画的示意图，页面上写明了。
+-->
+<style>
+:root{--bg:#fff;--soft:#f5f5f7;--ink:#1d1d1f;--ink2:#6e6e73;--ink3:#a1a1a6;--sep:rgba(60,60,67,.14);--fill:rgba(118,118,128,.1);
+  --blue:#0071e3;--blue2:rgba(0,113,227,.09);--green:#248a3d;--green2:rgba(36,138,61,.1);--red:#d70015;--red2:rgba(215,0,21,.08);--orange:#b25000;--orange2:rgba(255,149,0,.13);
+  --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.4,.64,1);--r:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:3px}
+[hidden]{display:none!important}
+.print-only{display:none}   /* 只在打印版（PDF）里出现的话；反过来的是 .print-hide */
+b,strong{font-weight:600}
+kbd{font:600 13px/1 ui-monospace,SFMono-Regular,Consolas,monospace;padding:3px 7px;border-radius:6px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--sep);white-space:nowrap}
+.en{font-family:ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace;font-size:.93em;font-weight:600;padding:1px 6px;border-radius:6px;background:var(--soft);white-space:nowrap}
+
+/* ---------- 顶栏 ---------- */
+.top{position:sticky;top:0;z-index:20;height:60px;padding:0 max(20px,min(4vw,56px));display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--sep)}
+.brand{display:inline-flex;align-items:center;gap:8px;font-size:17px;font-weight:700;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+.brand:hover{text-decoration:none}
+.brand svg{width:22px;height:22px}
+.crumb{color:var(--ink2);font-size:14px;white-space:nowrap}
+.crumb::before{content:"/";margin-right:12px;color:var(--ink3)}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:12px}
+.prog{display:inline-flex;align-items:center;gap:9px;font-size:13px;color:var(--ink2);white-space:nowrap}
+.prog i{display:block;width:92px;height:6px;border-radius:6px;background:var(--fill);overflow:hidden}
+.prog i::after{content:"";display:block;height:100%;width:var(--p,0%);border-radius:6px;background:var(--green);transition:width .6s var(--ease)}
+.btn{appearance:none;border:0;border-radius:980px;height:36px;padding:0 16px;background:var(--fill);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--ink);transition:transform .3s var(--spring),filter .2s,background .2s}
+.btn:hover{filter:brightness(.95);text-decoration:none}.btn:active{transform:scale(.96)}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.big{height:46px;padding:0 24px;font-size:16px;font-weight:600}
+.btn svg{width:15px;height:15px}
+
+/* ---------- 版面：左边目录，右边正文 ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(20px,min(4vw,56px)) 80px;display:grid;grid-template-columns:232px minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.side{position:sticky;top:84px;padding-top:44px;font-size:14px}
+.side h6{margin:0 0 10px 12px;font-size:12px;font-weight:600;color:var(--ink3);letter-spacing:.04em}
+.side ol{list-style:none;margin:0 0 18px;padding:0}
+.side a{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:10px;color:var(--ink2);line-height:1.4;transition:background .2s,color .2s}
+.side a:hover{background:var(--fill);text-decoration:none;color:var(--ink)}
+.side a.on{color:var(--ink);font-weight:600;background:var(--soft)}
+.side .dot{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--fill);color:var(--ink2);transition:background .3s,color .3s,transform .5s var(--spring)}
+.side a.done .dot{background:var(--green);color:#fff;transform:scale(1.08)}
+.side a.done .dot::before{content:"✓"}.side a.done .dot span{display:none}
+.side .plain .dot{background:none;color:var(--ink3);font-size:15px}
+.side-foot{display:flex;flex-direction:column;gap:6px;padding:14px 12px 0;border-top:1px solid var(--sep)}
+.side-foot button{border:0;background:none;padding:4px 0;text-align:left;color:var(--blue);font-size:13px}
+.side-foot button:hover{text-decoration:underline;text-underline-offset:3px}
+main{min-width:0;max-width:780px}
+
+/* ---------- 开头 ---------- */
+.hero{padding:clamp(40px,7vh,72px) 0 8px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--blue);background:var(--blue2);padding:5px 12px;border-radius:980px}
+h1{margin:18px 0 0;font-size:clamp(32px,4.4vw,52px);font-weight:700;line-height:1.14;letter-spacing:-.022em}
+.lead{margin:16px 0 0;font-size:clamp(17px,1.5vw,20px);line-height:1.65;color:var(--ink2);max-width:40em}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
+.three>div{background:var(--soft);border-radius:var(--r);padding:20px 20px 22px}
+.three .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 .5px var(--sep),0 2px 8px rgba(0,0,0,.05);margin-bottom:14px;color:var(--blue)}
+.three .ic svg{width:20px;height:20px}
+.three b{display:block;font-size:16px;margin-bottom:4px}
+.three p{margin:0;font-size:14px;line-height:1.65;color:var(--ink2)}
+/* 一条线讲清楚“谁跟谁打交道” */
+.flow{margin:16px 0 0;padding:20px;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--sep);display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:10px;font-size:14px;text-align:center}
+.flow .nd{padding:14px 10px;border-radius:14px;background:var(--soft)}
+.flow .nd b{display:block;font-size:15px}.flow .nd span{color:var(--ink2);font-size:13px}
+.flow .nd.you{background:var(--blue2)}
+.flow .ar{color:var(--ink3);font-size:12px;line-height:1.35;min-width:92px}
+.flow .ar::after{content:"→";display:block;font-size:20px;color:var(--blue);animation:nudge 1.8s var(--ease) infinite}
+@keyframes nudge{50%{transform:translateX(6px)}}
+
+/* ---------- 每一节 ---------- */
+section{padding-top:clamp(44px,7vh,68px)}
+h2{margin:0;font-size:clamp(24px,2.5vw,30px);font-weight:700;line-height:1.25;letter-spacing:-.015em}
+h3{margin:30px 0 8px;font-size:18px;font-weight:600}
+p{margin:10px 0}
+.sub{color:var(--ink2);margin-top:8px}
+.step-h{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.num{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:20px;font-weight:700;transition:background .4s,transform .6s var(--spring)}
+.step.is-done .num{background:var(--green);transform:rotate(360deg)}
+.chip{font-size:12.5px;font-weight:500;color:var(--ink2);background:var(--soft);padding:4px 11px;border-radius:980px;white-space:nowrap}
+.how{list-style:none;counter-reset:how;margin:18px 0 0;padding:0}
+.how>li{counter-increment:how;position:relative;padding:0 0 18px 40px}
+.how>li::before{content:counter(how);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--blue2);color:var(--blue);font-size:13.5px;font-weight:700}
+.how>li:not(:last-child)::after{content:"";position:absolute;left:12.5px;top:32px;bottom:4px;width:1px;background:var(--sep)}
+.how>li>p:first-child{margin-top:0}
+ul.plain{margin:8px 0;padding-left:1.25em}ul.plain li{margin:4px 0}
+
+/* 网址一行：能复制、能打开 */
+.url{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:8px 8px 8px 16px;border-radius:14px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--sep)}
+.url code{flex:1;min-width:0;font:600 15px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-all;user-select:all}
+
+/* 提示框 */
+.note{margin:16px 0;padding:14px 16px 14px 46px;border-radius:14px;position:relative;font-size:15px;line-height:1.7;background:var(--blue2)}
+.note::before{content:"i";position:absolute;left:15px;top:15px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 Georgia,serif;background:var(--blue);color:#fff}
+.note.warn{background:var(--orange2)}.note.warn::before{content:"!";background:#e67700;font-family:inherit}
+.note.ok{background:var(--green2)}.note.ok::before{content:"✓";background:var(--green);font-family:inherit}
+.note p{margin:4px 0}.note p:first-child{margin-top:0}.note p:last-child{margin-bottom:0}
+.note b:first-child{display:inline}
+
+/* 截图 */
+.fig{margin:16px 0 6px}
+.fig .shot{display:block;position:relative;width:100%;padding:0;border:0;background:var(--soft);border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--sep),0 12px 34px -14px rgba(0,0,0,.22);cursor:zoom-in;transition:transform .5s var(--ease),box-shadow .4s}
+.fig .shot:hover{transform:translateY(-3px);box-shadow:0 0 0 1px var(--sep),0 22px 44px -16px rgba(0,0,0,.3)}
+.fig .shot img{display:block;width:100%;height:auto}
+.fig .shot::after{content:"点一下放大";position:absolute;right:12px;bottom:12px;font-size:12px;font-weight:600;color:#fff;background:rgba(29,29,31,.72);padding:4px 10px;border-radius:980px;opacity:0;transform:translateY(4px);transition:opacity .25s,transform .35s var(--spring)}
+.fig .shot:hover::after{opacity:1;transform:none}
+.fig.narrow{max-width:560px}.fig.small{max-width:400px}
+.fig figcaption{margin-top:9px;font-size:13.5px;color:var(--ink2);line-height:1.6}
+.fig figcaption i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#ff3b30;color:#fff;font-size:11px;font-weight:700;vertical-align:1px;margin:0 2px}
+
+/* 谷歌那两步的示意图（不是截图） */
+.mock{position:relative;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--sep),0 12px 34px -14px rgba(0,0,0,.22);font-size:13px;line-height:1.4;user-select:none}
+.mock::after{content:"示意图";position:absolute;right:12px;top:9px;font-size:11px;font-weight:600;color:var(--ink2);background:#fff;box-shadow:0 0 0 1px var(--sep);padding:2px 8px;border-radius:980px}
+.mock-bar{height:36px;display:flex;align-items:center;gap:6px;padding:0 14px;background:#ececee}
+.mock-bar i{width:10px;height:10px;border-radius:50%;background:#c9c9ce}
+.mock-bar span{margin-left:10px;padding:3px 14px;border-radius:8px;background:#fff;color:var(--ink2);font-size:12px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mock-body{display:grid;grid-template-columns:150px minmax(0,1fr);min-height:218px}
+.mock-side{padding:16px 10px;background:#fafafb;border-right:1px solid var(--sep);display:flex;flex-direction:column;gap:3px}
+.mock-side b{padding:0 8px 10px;font-size:13px}
+.mock-side span{padding:6px 8px;border-radius:8px;color:var(--ink2)}
+.mock-side span.on{background:#e8f0fe;color:#174ea6;font-weight:600}
+.mock-main{padding:18px 20px 22px;min-width:0}
+.mock-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-right:64px}
+.mock-h b{font-size:17px}
+.mock-btn{display:inline-block;font-style:normal;font-weight:600;font-size:12.5px;padding:7px 13px;border-radius:980px;background:#0b57d0;color:#fff;white-space:nowrap}
+.mock-btn.ghost{background:#fff;color:#0b57d0;box-shadow:inset 0 0 0 1px #c6d3ea}
+.mock-tr{display:grid;grid-template-columns:1fr .8fr 1.8fr;gap:10px;align-items:center;padding:10px 10px;border-bottom:1px solid var(--sep)}
+.mock-tr.th{color:var(--ink2);font-size:12px;padding-top:4px;padding-bottom:8px}
+.mock-tr code{font:13px ui-monospace,Consolas,monospace}
+.mock-tr .tier{display:flex;align-items:center;gap:14px;flex-wrap:wrap}   /* 间距留够：红色序号凸出按钮 13px，并排或挤到换行时都不压到旁边的字 */
+.hot{position:relative;box-shadow:0 0 0 3px #ff3b30,0 0 0 7px rgba(255,59,48,.18)!important;border-radius:10px}
+.mock-btn.hot{border-radius:980px}
+.hot[data-n]::before{content:attr(data-n);position:absolute;left:-13px;top:-13px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#ff3b30;color:#fff;font:700 13px/1 inherit;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:1}
+.mock-dlg{margin:14px auto 0;max-width:330px;padding:14px 16px;border-radius:14px;box-shadow:0 0 0 1px var(--sep),0 10px 26px -10px rgba(0,0,0,.25)}
+.mock-dlg b{display:block;font-size:14px;margin-bottom:10px}
+.mock-dlg .f{padding:7px 10px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--sep);color:var(--ink2);margin-bottom:8px;display:flex;justify-content:space-between}
+.mock-dlg .a{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 0;counter-reset:stg}
+.stages div{counter-increment:stg;padding:12px 10px;border-radius:12px;background:var(--soft);font-size:13.5px;line-height:1.5;text-align:center;position:relative}
+.stages div::before{content:counter(stg);display:block;margin:0 auto 6px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;line-height:22px}
+.stages div.fin{background:var(--green2)}.stages div.fin::before{content:"✓";background:var(--green)}
+
+/* 准备清单 */
+.cks{margin:18px 0 0;display:grid;gap:10px}
+.ck{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--soft);cursor:pointer;transition:background .25s,box-shadow .25s}
+.ck:hover{box-shadow:inset 0 0 0 1px var(--sep)}
+.ck input{position:absolute;opacity:0;pointer-events:none}
+.ck .box{flex:none;width:24px;height:24px;margin-top:2px;border-radius:8px;display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink3);color:transparent;font-size:14px;font-weight:700;transition:background .25s,box-shadow .25s,transform .45s var(--spring)}
+.ck input:checked+.box{background:var(--green);box-shadow:none;color:#fff;transform:scale(1.08)}
+.ck input:focus-visible+.box{outline:3px solid color-mix(in srgb,var(--blue) 50%,transparent);outline-offset:2px}
+.ck:has(input:checked){background:var(--green2)}
+.ck b{display:block}.ck span.d{display:block;font-size:14px;color:var(--ink2);line-height:1.6}
+.pre-note{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14.5px;color:var(--ink2)}
+
+/* 做完一步 */
+.done-row{margin-top:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.done-btn{appearance:none;border:0;height:46px;padding:0 22px;border-radius:980px;background:var(--ink);color:#fff;font-size:15.5px;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:background .3s,transform .35s var(--spring)}
+.done-btn:hover{transform:scale(1.03)}.done-btn:active{transform:scale(.97)}
+.step.is-done .done-btn{background:var(--green2);color:var(--green)}
+.done-row small{color:var(--ink2);font-size:13.5px}
+.all-done{margin-top:26px;padding:24px;border-radius:var(--r);background:linear-gradient(135deg,rgba(36,138,61,.13),rgba(0,113,227,.1));animation:pop .7s var(--spring)}
+.all-done b{font-size:20px}.all-done p{margin:6px 0 14px;color:var(--ink2)}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(10px)}}
+
+/* 遇到提示怎么办 */
+.fix{margin-top:18px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+.fix-list{display:grid;gap:6px}
+.fix-list h6{margin:10px 0 2px 4px;font-size:12px;font-weight:600;color:var(--ink3);letter-spacing:.03em}
+.fix-list h6:first-child{margin-top:0}
+.fix-list button{appearance:none;border:0;text-align:left;padding:10px 14px;border-radius:12px;background:var(--soft);font-size:14px;line-height:1.5;display:flex;gap:10px;align-items:flex-start;transition:background .2s,box-shadow .2s,transform .3s var(--spring)}
+.fix-list button:hover{box-shadow:inset 0 0 0 1px var(--ink3)}
+.fix-list button.on{background:var(--ink);color:#fff;transform:translateX(4px)}
+.fix-list button i{flex:none;margin-top:6px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.fix-list button i.ok{background:var(--green)}.fix-list button i.mid{background:#e67700}
+.fix-ans{position:sticky;top:84px;padding:20px 22px;border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--sep);min-height:220px}
+.fix-item>b{display:block;font-size:16px;line-height:1.5;margin-bottom:4px}
+.fix-item .why{color:var(--ink2);font-size:14.5px}
+.fix-item ol,.fix-item ul{margin:8px 0;padding-left:1.3em;font-size:15px}.fix-item li{margin:5px 0}
+.fix-empty{color:var(--ink2);font-size:15px;display:grid;place-items:center;min-height:180px;text-align:center}
+.fix-item{animation:fadeIn .45s var(--ease)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}}
+
+/* 费用估算 */
+.est{margin-top:18px;border-radius:var(--r);background:var(--soft);padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px}
+.est label,.est .lab{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:0 0 7px}
+.est .row{margin-bottom:18px}.est .row:last-child{margin-bottom:0}
+.seg{display:inline-flex;padding:3px;border-radius:11px;background:rgba(118,118,128,.14);gap:2px}
+.seg button{appearance:none;border:0;background:none;height:32px;min-width:58px;padding:0 14px;border-radius:9px;font-size:14px;font-weight:500;transition:background .25s,box-shadow .25s}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.14);font-weight:600}
+.est input[type=range]{width:100%;accent-color:var(--blue)}
+.est .val{float:right;font-weight:600;color:var(--ink)}
+.est-out{background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 0 0 .5px var(--sep);align-self:start}
+.est-out .line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--sep);font-size:14.5px;color:var(--ink2)}
+.est-out .line:last-of-type{border-bottom:0}
+.est-out .line b{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.est-out .line b small{font-size:13px;font-weight:500;color:var(--ink2);margin-left:6px}
+.est-out .big b{font-size:24px;letter-spacing:-.01em}
+.est-out p{margin:10px 0 0;font-size:13px;color:var(--ink2);line-height:1.6}
+table.price{width:100%;border-collapse:collapse;margin:14px 0 4px;font-size:14.5px}
+table.price th,table.price td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--sep)}
+table.price th{font-size:12.5px;color:var(--ink2);font-weight:600}
+table.price td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 常见问题 */
+.faq{margin-top:16px;border-top:1px solid var(--sep)}
+.faq details{border-bottom:1px solid var(--sep)}
+.faq summary{list-style:none;cursor:pointer;padding:16px 36px 16px 2px;font-size:16.5px;font-weight:600;position:relative;line-height:1.5}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:50%;margin-top:-13px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:400;color:var(--ink2);background:var(--soft);transition:transform .4s var(--spring)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq .a{padding:0 2px 18px;color:var(--ink2);font-size:15.5px}
+.faq .a p:first-child{margin-top:0}
+details.more{margin:14px 0;border-radius:14px;box-shadow:inset 0 0 0 1px var(--sep);padding:0 16px}
+details.more summary{cursor:pointer;padding:13px 0;font-weight:600;font-size:15px;color:var(--blue)}
+details.more[open]{padding-bottom:14px}
+
+footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--sep);font-size:13px;color:var(--ink2);line-height:1.8}
+footer a{white-space:nowrap}
+
+/* 放大看图、提示 */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;padding:28px;cursor:zoom-out;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .3s}
+.lb.on{opacity:1;visibility:visible;transition:opacity .3s}
+.lb img{max-width:100%;max-height:calc(100vh - 56px);border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.5);transform:scale(.94);transition:transform .45s var(--spring)}
+.lb.on img{transform:none}
+.toast{position:fixed;left:50%;bottom:30px;z-index:60;transform:translate(-50%,14px);padding:10px 20px;border-radius:980px;background:rgba(29,29,31,.92);color:#fff;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .45s var(--spring);max-width:calc(100% - 40px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.totop{position:fixed;right:22px;bottom:24px;z-index:15;width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.16),0 0 0 .5px var(--sep);display:grid;place-items:center;opacity:0;transform:scale(.7);pointer-events:none;transition:opacity .3s,transform .4s var(--spring)}
+.totop.on{opacity:1;transform:none;pointer-events:auto}
+.totop svg{width:18px;height:18px}
+
+@media(max-width:920px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;padding-top:22px}
+  .side ol{display:flex;flex-wrap:wrap;gap:4px}.side h6,.side-foot{display:none}
+  .side a{padding:6px 10px;background:var(--soft)}
+  .three,.est,.fix{grid-template-columns:minmax(0,1fr)}
+  .fix-ans{position:static}
+  .flow{grid-template-columns:1fr}.flow .ar::after{content:"↓";animation:none}
+  .stages{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mock-body{grid-template-columns:minmax(0,1fr)}.mock-side{display:none}
+  .prog i{display:none}.crumb{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* 打印 / 存成 PDF：只留正文，折叠的内容全部展开 */
+@media print{
+  @page{margin:14mm 13mm}
+  body{font-size:11.5pt}
+  .top,.side,.totop,.toast,.lb,.done-btn,.pre-note,.fix-list,.url button,.fig .shot::after,.print-hide{display:none!important}
+  /* 网址旁边的“打开”留成一个朴素的链接：在 PDF 里还能点 */
+  .url a.btn{background:none;color:var(--blue)!important;height:auto;padding:0 10px;font-size:10pt}
+  p,li{orphans:3;widows:3}
+  .print-only{display:inline!important}
+  /* 纸面比窄屏宽，并排的版式照常并排（上面窄屏的规则在打印时也会生效，这里改回来） */
+  .three{grid-template-columns:repeat(3,minmax(0,1fr))}.est{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .flow{grid-template-columns:1fr auto 1fr auto 1fr}.flow .ar::after{content:"→"}
+  .stages{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mock-body{grid-template-columns:150px minmax(0,1fr)}.mock-side{display:flex}
+  /* 按钮不印，“做到什么样算完成”那句话留着 */
+  .done-row{margin-top:10pt}.done-row small{font-size:10.5pt}.done-row small::before{content:"✓ ";color:var(--green);font-weight:700}
+  .wrap{display:block;max-width:none;padding:0}main{max-width:none}
+  section{padding-top:22pt}.hero{padding-top:0}
+  h2,h3,.step-h{break-after:avoid}.keep,.fig,.note,.mock,.ck,.fix-item,.est,.faq details,.three>div{break-inside:avoid}
+  /* 边框画在图框里面：画在外侧的细边（box-shadow）在换页时会漏一条线到上一页的底部 */
+  .fig .shot,.mock{box-shadow:none;border:1px solid #c9c9ce}.fig .shot{cursor:default}
+  .fig{max-width:138mm}.fig.narrow{max-width:92mm}.fig.small{max-width:72mm}.fig:has(.mock){max-width:160mm}
+  .fix{display:block}.fix-ans{position:static;box-shadow:none;padding:0;min-height:0}
+  .fix-item[hidden]{display:block!important}.fix-item{margin:0 0 12pt;padding:10pt 12pt;border:1px solid #ccc;border-radius:10px;animation:none}.fix-empty{display:none}
+  .faq summary::after{display:none}
+  /* 纸面上问答排紧一点，页脚不单独占一页 */
+  .faq summary{padding:10pt 0 3pt;font-size:11.5pt}.faq .a{padding:0 0 9pt;font-size:10.5pt}
+  footer{margin-top:18pt;padding-top:10pt;font-size:9pt}
+  a{color:inherit}.flow .ar::after{animation:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" data-site href="http://115.29.229.53/tryon/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3L5 5 3 9l3 2v10h12V11l3-2-2-4-3-2c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/></svg>AI 试衣工作台</a>
+  <span class="crumb">上手教程</span>
+  <div class="top-r">
+    <span class="prog" id="prog"><i></i><span id="progT">已完成 0 / 5 步</span></span>
+    <a class="btn pri" data-site href="http://115.29.229.53/tryon/" target="_blank" rel="noopener">打开工作台</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="side" id="side" aria-label="目录">
+    <h6>跟着做</h6>
+    <ol>
+      <li><a href="#pre" class="plain"><span class="dot">◦</span>先准备 5 样东西</a></li>
+      <li><a href="#s1" data-s="s1"><span class="dot"><span>1</span></span>登录网站</a></li>
+      <li><a href="#s2" data-s="s2"><span class="dot"><span>2</span></span>申请 API Key</a></li>
+      <li><a href="#s3" data-s="s3"><span class="dot"><span>3</span></span>开通付费</a></li>
+      <li><a href="#s4" data-s="s4"><span class="dot"><span>4</span></span>把 Key 填进网站</a></li>
+      <li><a href="#s5" data-s="s5"><span class="dot"><span>5</span></span>出第一张图</a></li>
+    </ol>
+    <h6>用得上的</h6>
+    <ol>
+      <li><a href="#fix" class="plain"><span class="dot">◦</span>遇到提示怎么办</a></li>
+      <li><a href="#cost" class="plain"><span class="dot">◦</span>大概花多少钱</a></li>
+      <li><a href="#safe" class="plain"><span class="dot">◦</span>保管好你的 Key</a></li>
+      <li><a href="#faq" class="plain"><span class="dot">◦</span>常见问题</a></li>
+    </ol>
+    <div class="side-foot">
+      <button id="btnPrint">打印 / 存成 PDF</button>
+      <button id="btnReset">清空进度，重新开始</button>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero" id="top">
+      <span class="eyebrow">上手教程 · 全程大约 15 分钟</span>
+      <h1>申请自己的 API Key，<br>接进试衣工作台</h1>
+      <p class="lead">跟着 5 步做完，就能用自己的账号出第一张图。<span class="print-hide">每做完一步点一下「这一步做完了」，页面会帮你记住做到哪了，中途关掉也不怕。</span><span class="print-only">这是打印版；网页版在工作台首页顶上的「上手教程」里，能点着查，还会帮你记住做到哪一步。</span></p>
+
+      <div class="three">
+        <div><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3M14 9l2 2"/></svg></span><b>API Key 是什么</b><p>一把钥匙。出图的 AI（Nano Banana）是谷歌的，谁用谁付费；Key 就是谷歌发给你的那把钥匙，网站拿着它替你去叫 AI 出图。</p></div>
+        <div><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/></svg></span><b>钱怎么算</b><p>按张计费，一张大约 3 毛到 9 毛人民币（看清晰度），由谷歌直接从你自己的账户里扣。网站不收费，也不经手这笔钱。</p></div>
+        <div><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><b>东西存在哪</b><p>Key、照片、衣服和作品都只存在你这台电脑的浏览器里。换电脑或换浏览器，Key 要重新填一次，作品也不会跟过去。</p></div>
+      </div>
+      <div class="flow" aria-label="出一张图的过程">
+        <div class="nd you"><b>你的电脑</b><span>试衣工作台 + 你的照片</span></div>
+        <div class="ar">带着你的 Key<br>把照片发过去</div>
+        <div class="nd"><b>谷歌的 AI</b><span>Nano Banana 出图，按张扣费</span></div>
+        <div class="ar">一两分钟后<br>把图发回来</div>
+        <div class="nd you"><b>你的电脑</b><span>自动贴回原照片，存进「我的作品」</span></div>
+      </div>
+    </section>
+
+    <!-- ================= 准备 ================= -->
+    <section id="pre">
+      <h2>先准备 5 样东西</h2>
+      <p class="sub">备齐一样勾一样。前两样老师会给你，后三样需要你自己有。</p>
+      <div class="cks" id="cks">
+        <label class="ck"><input type="checkbox" data-pre="pc"><span class="box">✓</span><span><b>一台电脑，装了 Chrome 或 Edge 浏览器</b><span class="d">网站目前只支持电脑，手机和平板暂时用不了。</span></span></label>
+        <label class="ck"><input type="checkbox" data-pre="acct"><span class="box">✓</span><span><b>老师发给你的账号和密码</b><span class="d">每人一个，不要和别人共用。</span></span></label>
+        <label class="ck"><input type="checkbox" data-pre="google"><span class="box">✓</span><span><b>一个谷歌账号（就是 Gmail 邮箱）</b><span class="d">申请 Key 要用它登录谷歌的网站。没有的话先注册一个。</span></span></label>
+        <label class="ck"><input type="checkbox" data-pre="card"><span class="box">✓</span><span><b>一张能付外币的信用卡或借记卡</b><span class="d">Visa、Mastercard 这一类。用来给谷歌预付出图的费用，第 3 步要用。</span></span></label>
+        <label class="ck"><input type="checkbox" data-pre="net"><span class="box">✓</span><span><b>能正常打开谷歌服务的网络</b><span class="d">谷歌的 AI 服务目前不对中国内地、香港、澳门开放，要在谷歌支持的地区和网络下才能申请和使用。这一点请按老师的安排来。</span></span></label>
+      </div>
+      <div class="pre-note"><span id="preT">还差 5 样</span><a class="btn dark" href="#s1" id="preGo" hidden>都备齐了，开始第 1 步 ↓</a></div>
+    </section>
+
+    <!-- ================= 第 1 步 ================= -->
+    <section class="step" id="s1" data-step="s1">
+      <div class="step-h"><span class="num">1</span><h2>登录网站</h2><span class="chip">约 1 分钟</span></div>
+      <ol class="how">
+        <li><p>用 Chrome 或 Edge 打开工作台的网址：</p>
+          <div class="url"><code id="siteUrl">http://115.29.229.53/tryon/</code><button class="btn" data-copy="#siteUrl">复制</button><a class="btn pri" data-site href="http://115.29.229.53/tryon/" target="_blank" rel="noopener">打开</a></div></li>
+        <li><p>输入老师发的<b>账号</b>和<b>密码</b>，点「登录」。登录一次能保持 7 天。</p></li>
+      </ol>
+      <figure class="fig"><button class="shot"><img src="img/login.jpg" alt="登录页：右边输入账号和密码" width="1440" height="900"></button><figcaption>登录页。账号、密码都在右边这张卡片里填。</figcaption></figure>
+      <div class="note"><p><b>浏览器先弹出一整页提醒？</b>新版 Chrome 第一次打开没有加密的网址时会提醒一下，点页面上的「继续访问网站」就可以。原因是网站暂时用的是数字地址，正式的域名还在办手续。</p></div>
+      <div class="note warn"><p><b>登不上？</b>账号和密码都是小写字母加数字，里面没有容易看错的 0、o、1、l、i，注意别多带空格。还不行就请老师帮你重置密码。</p></div>
+      <div class="done-row"><button class="done-btn" data-done="s1">这一步做完了</button><small>登录后能看到写着「今天想换点什么？」的首页，就算完成。</small></div>
+    </section>
+
+    <!-- ================= 第 2 步 ================= -->
+    <section class="step" id="s2" data-step="s2">
+      <div class="step-h"><span class="num">2</span><h2>申请 API Key</h2><span class="chip">约 3 分钟</span><span class="chip">在谷歌的网站上操作</span></div>
+      <p class="sub">这一步和下一步都在谷歌的 AI Studio 里做。它的页面是英文的，认准下面标出来的几个英文词就行；也可以在页面上点右键选「翻译成中文」。</p>
+      <ol class="how">
+        <li><p>新开一个标签页，打开谷歌 AI Studio 的 Key 页面：</p>
+          <div class="url"><code id="keyUrl">https://aistudio.google.com/apikey</code><button class="btn" data-copy="#keyUrl">复制</button><a class="btn pri" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">打开</a></div></li>
+        <li><p>用你的谷歌账号登录。第一次进来会让你同意服务条款，勾选后继续。</p></li>
+        <li><p>先看一眼列表。新注册的账号同意条款后，谷歌一般会自动建好一个默认项目和一把 Key：列表里已经有一行的话，直接用这一把，跳到最后一小步去复制。列表是空的，就点右上角的 <span class="en">Create API key</span>（创建 API 密钥）。</p></li>
+        <li><p>弹出的小窗口里：给这把 Key 起个名字（比如 <span class="en">tryon</span>），项目用默认的那个；没有项目就点 <span class="en">Create project</span> 新建一个。然后点 <span class="en">Create key</span>。</p></li>
+        <li><p>列表里会多出一行。点这一行，再点 <span class="en">Copy key</span>，把整串 Key 复制下来，先粘到电脑的记事本里放着。</p></li>
+      </ol>
+      <figure class="fig">
+        <div class="mock" aria-hidden="true">
+          <div class="mock-bar"><i></i><i></i><i></i><span>aistudio.google.com/apikey</span></div>
+          <div class="mock-body">
+            <div class="mock-side"><b>Google AI Studio</b><span class="on">API keys</span><span>Projects</span><span>Usage</span><span>Billing</span><span>Spend</span></div>
+            <div class="mock-main">
+              <div class="mock-h"><b>API Keys</b><em class="mock-btn hot" data-n="1">Create API key</em></div>
+              <div class="mock-tr th"><span>Key</span><span>Project</span><span>Billing Tier</span></div>
+              <div class="mock-tr hot" data-n="3"><code>···x7Qk</code><span>tryon</span><span class="tier">Free tier</span></div>
+              <div class="mock-dlg"><b>Create a new key</b><div class="f"><span>Name your key</span><span>tryon</span></div><div class="f"><span>Choose a project</span><span>▾</span></div><div class="a"><em class="mock-btn ghost">Cancel</em><em class="mock-btn hot" data-n="2">Create key</em></div></div>
+            </div>
+          </div>
+        </div>
+        <figcaption><i>1</i>点 Create API key　<i>2</i>起名、选项目，点 Create key　<i>3</i>点新出现的这一行，复制 Key。<br>这是按谷歌页面画的示意图，不是截图；谷歌会不定期改版，按钮的位置可能略有不同。</figcaption>
+      </figure>
+      <div class="note"><p><b>Key 长什么样？</b>一长串没有规律的字符，有几十位长。用 <span class="en">Copy key</span> 按钮复制最稳妥，不要用鼠标一点点拖着选；粘贴时前后不要带空格。</p></div>
+      <div class="note warn"><p><b>Key 等于你的钱包钥匙。</b>别人拿到它就能花你账户里的钱。不要发到群里，不要截图给别人，也不要写在公开的文档里。老师和我们的网站都不会向你要 Key。</p></div>
+      <div class="done-row"><button class="done-btn" data-done="s2">这一步做完了</button><small>记事本里有一整串 Key，就算完成。</small></div>
+    </section>
+
+    <!-- ================= 第 3 步 ================= -->
+    <section class="step" id="s3" data-step="s3">
+      <div class="step-h"><span class="num">3</span><h2>开通付费</h2><span class="chip">约 5 分钟</span><span class="chip">这一步不能跳过</span></div>
+      <p class="sub">Nano Banana 出图没有免费额度。不开通付费，Key 能申请下来，但一生成就会提示额度用完。开通的意思是：绑一张卡，先往账户里存一点钱，出一张扣一张。</p>
+      <ol class="how">
+        <li><p>还是在谷歌 AI Studio，点左边菜单的 <span class="en">API keys</span> 或 <span class="en">Projects</span>，找到你刚才用的那个项目。</p></li>
+        <li><p>这一行的 <span class="en">Billing Tier</span>（结算层级）如果写着 <span class="en">Free tier</span>，点旁边的 <span class="en">Set up billing</span>（设置结算）。</p></li>
+        <li><p>按弹出的步骤一步步填：选国家或地区、填付款资料 → 添加银行卡 → 预付一笔余额。最低预付多少以页面显示的为准，我们查资料时是 5 美元起。个别账号看到的步骤会略有不同：让你在 <span class="en">Prepay</span>（预付）和 <span class="en">Postpay</span>（后付）之间选的，选 <span class="en">Prepay</span>，存多少花多少、花完就停；没让预付就直接完成的，也算开通成功。</p></li>
+        <li><p>付完回到 AI Studio，这个项目的层级变成 <span class="en">Tier 1</span>，就可以出图了。</p></li>
+      </ol>
+      <figure class="fig">
+        <div class="mock" aria-hidden="true">
+          <div class="mock-bar"><i></i><i></i><i></i><span>aistudio.google.com/projects</span></div>
+          <div class="mock-body" style="min-height:150px">
+            <div class="mock-side"><b>Google AI Studio</b><span>API keys</span><span class="on">Projects</span><span>Usage</span><span>Billing</span><span>Spend</span></div>
+            <div class="mock-main">
+              <div class="mock-h"><b>Projects</b></div>
+              <div class="mock-tr th"><span>Project</span><span>Keys</span><span>Billing Tier</span></div>
+              <div class="mock-tr"><span>tryon</span><span>1 key</span><span class="tier">Free tier <em class="mock-btn ghost hot" data-n="1">Set up billing</em></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="stages"><div>填付款资料<br>（国家或地区、姓名、地址）</div><div>添加银行卡</div><div>预付一笔余额</div><div class="fin">层级变成 Tier 1<br>可以出图了</div></div>
+        <figcaption><i>1</i>点 Set up billing，然后按上面四格的顺序走完。示意图，实际界面以谷歌为准。</figcaption>
+      </figure>
+      <div class="note ok"><p><b>强烈建议顺手设一个每月花费上限。</b>在 AI Studio 左边菜单点 <span class="en">Spend</span>，找到 <span class="en">Monthly spend cap</span>，点 <span class="en">Edit spend cap</span>，填一个你能接受的数（比如 10 美元）。这样就算 Key 不小心泄露，损失也有个封顶。</p></div>
+      <div class="note"><p>预付的余额用完后，Key 会暂停、出不了图；在 <span class="en">Billing</span> 页面点 <span class="en">Buy credits</span> 充值后就恢复。充进去的钱从充值那天起 12 个月内有效，过期作废，也不能退款，所以按需充值，不要一次充太多。想先算算要充多少，看下面的<a href="#cost">「大概花多少钱」</a>。</p></div>
+      <div class="done-row"><button class="done-btn" data-done="s3">这一步做完了</button><small>项目的层级显示 Tier 1，就算完成。</small></div>
+    </section>
+
+    <!-- ================= 第 4 步 ================= -->
+    <section class="step" id="s4" data-step="s4">
+      <div class="step-h"><span class="num">4</span><h2>把 Key 填进网站</h2><span class="chip">约 1 分钟</span></div>
+      <ol class="how">
+        <li><p>回到试衣工作台的首页，点右上角的<b>齿轮</b>（设置）。</p>
+          <figure class="fig"><button class="shot"><img src="img/home-gear.jpg" alt="首页右上角的齿轮按钮" width="1728" height="564"></button><figcaption>首页右上角，账号名左边的齿轮。</figcaption></figure></li>
+        <li><p>在第一格 <b>API Key</b> 里粘贴你的 Key，下面几格保持默认、不用改，然后点右下角的「<b>确认</b>」。</p>
+          <figure class="fig narrow"><button class="shot"><img src="img/settings-key.jpg" alt="设置窗口：粘贴 Key 后点确认" width="1112" height="1024"></button><figcaption><i>1</i>粘贴 Key　<i>2</i>点「确认」。确认只是检测 Key 能不能用，不会生成图片，也不花钱。</figcaption></figure></li>
+        <li><p>看到绿色的「<b>✓ 已保存，Key 可以用。</b>」就成功了，点右上角「完成」关掉窗口。</p>
+          <figure class="fig narrow"><button class="shot"><img src="img/settings-ok.jpg" alt="设置窗口：提示已保存，Key 可以用" width="1112" height="1024"></button><figcaption>出现这句绿色的话就对了。<i>3</i>点「完成」。</figcaption></figure></li>
+      </ol>
+      <div class="note warn"><p><b>没出现绿色那句话？</b>把你看到的提示对照下面的<a href="#fix">「遇到提示怎么办」</a>，点一下就有对应的做法。</p></div>
+      <details class="more"><summary>没提前填也没关系：第一次生成时也能填</summary>
+        <p>如果没有在设置里填过 Key，走到工作台第 4 步「AI 试穿」时，左边会多出一张小卡片，在里面粘贴 Key、点「确认」，效果和上面一样。</p>
+        <figure class="fig small"><button class="shot"><img src="img/step4-key.jpg" alt="第 4 步里第一次使用时粘贴 Key 的卡片" width="728" height="382"></button><figcaption><i>1</i>粘贴 Key　<i>2</i>点「确认」。</figcaption></figure>
+      </details>
+      <details class="more"><summary>老师另外给了你「接口地址」？这样填</summary>
+        <p>有的班级会统一发一个接口地址和配套的 Key，那就不用自己申请谷歌的 Key 了。在设置里：</p>
+        <ul class="plain"><li>「接口地址」填老师给的网址，只填到域名为止，后面不要带别的路径；</li><li>「API Key」填老师给的那把 Key；</li><li>「鉴权方式」会自动换成 Bearer，一般不用动；</li><li>最后点「确认」。</li></ul>
+        <figure class="fig narrow"><button class="shot"><img src="img/settings-relay.jpg" alt="设置窗口：填接口地址和配套的 Key" width="1112" height="1024"></button><figcaption>图里的网址和 Key 是举例，请填老师发给你的。</figcaption></figure>
+      </details>
+      <div class="done-row"><button class="done-btn" data-done="s4">这一步做完了</button><small>看到「✓ 已保存，Key 可以用。」，就算完成。</small></div>
+    </section>
+
+    <!-- ================= 第 5 步 ================= -->
+    <section class="step" id="s5" data-step="s5">
+      <div class="step-h"><span class="num">5</span><h2>出第一张图</h2><span class="chip">约 3 分钟</span><span class="chip">会真的扣一点钱</span></div>
+      <p class="sub">先用网站自带的示例走一遍，确认整条路是通的，再换成你自己的照片和衣服。</p>
+      <ol class="how">
+        <li><p>在首页点「<b>用示例试一下</b>」。网站会自动放进一张示例人物照和一件米白开衫。</p>
+          <figure class="fig"><button class="shot"><img src="img/home-sample.jpg" alt="首页的「用示例试一下」" width="1728" height="564"></button><figcaption>首页大按钮旁边的「用示例试一下」。</figcaption></figure></li>
+        <li><p>等照片上出现<b>蓝色的区域</b>（网站在自动找要换的那件衣服；第一次用要先下载识别程序，可能要等几十秒），然后点「<b>区域没问题，下一步</b>」。</p>
+          <figure class="fig"><button class="shot"><img src="img/step3-next.jpg" alt="第 3 步：蓝色区域识别好后点下一步" width="1728" height="1200"></button><figcaption>蓝色盖住的就是待会儿要换掉的部分。</figcaption></figure></li>
+        <li><p>点「<b>开始生成</b>」，一般一两分钟出图。按钮上方会写着这一次预计花多少钱；默认出 2 张、2K 清晰度，大约 0.12 美元（8 毛钱左右）。想省一点，可以先把「一次出几张」改成 1 张、「清晰度」改成 1K。</p>
+          <figure class="fig"><button class="shot"><img src="img/step4-go.jpg" alt="第 4 步：点开始生成" width="1728" height="1200"></button><figcaption>左下角的「开始生成」。上面的「预计费用」会跟着张数和清晰度变。</figcaption></figure></li>
+        <li><p>图出来后会自动贴回原照片，并跳到第 5 步。不满意的边角可以用画笔擦一擦，满意了点「<b>下载成品</b>」。每一张也会自动存进「我的作品」。</p></li>
+      </ol>
+      <div class="note ok"><p><b>接下来换成自己的：</b>回首页点「上传人物照片」放自己的照片；进工作台后把衣服图拖进右边的「我的衣服」。想一次试很多件，用「批量换装」。</p></div>
+      <div class="done-row"><button class="done-btn" data-done="s5">这一步做完了</button><small>中间出现了换好衣服的图，就算完成。</small></div>
+      <div class="all-done" id="allDone" hidden><b>全部完成，可以正式开工了。</b><p>以后打开网站直接用就行，不用再重复这些步骤。把这页留着，遇到提示时回来查。</p><a class="btn pri big" data-site href="http://115.29.229.53/tryon/" target="_blank" rel="noopener">去工作台</a></div>
+    </section>
+
+    <!-- ================= 排查 ================= -->
+    <section id="fix">
+      <h2>遇到提示怎么办</h2>
+      <p class="sub"><span class="print-hide">在左边点一下你看到的那句话，右边就是原因和做法。</span><span class="print-only">找到你看到的那句话，下面就是原因和做法。省略号的地方是谷歌返回的英文原因，每次不一样。</span></p>
+      <div class="fix"><div class="fix-list" id="fixList"></div><div class="fix-ans" id="fixAns"><div class="fix-empty" id="fixEmpty">← 先点一下你看到的提示</div></div></div>
+    </section>
+
+    <!-- ================= 费用 ================= -->
+    <section id="cost">
+      <div class="keep"><!-- 打印时标题、说明和估算表整块在同一页，不把标题单独留在上一页底部 -->
+      <h2>大概花多少钱</h2>
+      <p class="sub">出图按张收费，清晰度越高越贵。<span class="print-hide">拖一拖下面的选项，算算自己的用法大概要多少。</span><span class="print-only">下面是按选中的清晰度、张数和每天次数算出来的一个例子；网页版里可以换成自己的用法来算。</span></p>
+      <div class="est" id="est">
+        <div>
+          <div class="row"><span class="lab">清晰度</span><div class="seg" data-est="size"><button aria-pressed="false" data-v="1K">1K</button><button aria-pressed="true" data-v="2K">2K</button><button aria-pressed="false" data-v="4K">4K</button></div></div>
+          <div class="row"><span class="lab">一次出几张</span><div class="seg" data-est="count"><button aria-pressed="false" data-v="1">1 张</button><button aria-pressed="true" data-v="2">2 张</button><button aria-pressed="false" data-v="4">4 张</button></div></div>
+          <div class="row"><label for="estRuns">每天点几次「开始生成」<span class="val" id="estRunsV">10 次</span></label><input type="range" id="estRuns" min="1" max="60" step="1" value="10"></div>
+        </div>
+        <div class="est-out">
+          <div class="line"><span>点一次「开始生成」</span><b id="eRun">–</b></div>
+          <div class="line"><span>一天</span><b id="eDay">–</b></div>
+          <div class="line big"><span>一个月（按 30 天）</span><b id="eMon">–</b></div>
+          <p id="eNote"></p>
+        </div>
+      </div>
+      </div>
+      <table class="price">
+        <thead><tr><th>清晰度</th><th>一张图</th><th>折合人民币</th><th>适合</th></tr></thead>
+        <tbody>
+          <tr><td>1K</td><td class="n">约 0.04 美元</td><td class="n">约 3 毛</td><td>先看效果、练手</td></tr>
+          <tr><td>2K</td><td class="n">约 0.06 美元</td><td class="n">约 4 毛</td><td>日常出图（默认）</td></tr>
+          <tr><td>4K</td><td class="n">约 0.12 美元</td><td class="n">约 9 毛</td><td>要放大看细节、交稿用</td></tr>
+        </tbody>
+      </table>
+      <p class="sub" style="font-size:13.5px">按谷歌官方单价估算（出图费 1K 0.0336、2K 0.0504、4K 0.113 美元一张，另加每张约 0.006 美元的传图费；自动分析衣服每次约 0.004 美元），和网站里「预计费用」的算法一样。汇率按 1 美元约 7.2 元粗算。价格核对于 2026 年 12 月，谷歌可能调整，实际以你的谷歌账单为准。</p>
+      <h3>三个省钱的习惯</h3>
+      <ul class="plain">
+        <li><b>先 1K 看效果，满意了再出 2K 或 4K。</b>同一张图 4K 的价钱差不多是 1K 的三倍。</li>
+        <li><b>一次先出 1～2 张。</b>出 4 张就是 4 张的钱，不满意再点一次也来得及。</li>
+        <li><b>批量之前先单件试。</b>区域和提示词调顺了再开批量，免得一整批都要重来。</li>
+      </ul>
+    </section>
+
+    <!-- ================= 保管 ================= -->
+    <section id="safe">
+      <h2>保管好你的 Key</h2>
+      <ul class="plain">
+        <li><b>当成银行卡密码。</b>不发群、不截图、不写进公开的文档。老师和网站都不会向你要 Key。</li>
+        <li><b>设好每月花费上限</b>（第 3 步里那个绿色提示），给损失封个顶。</li>
+        <li><b>用公用电脑？</b>用完在「设置」里把 API Key 那一格清空，再点「完成」。Key 是存在浏览器里的，不清掉下一个人就能接着用。</li>
+        <li><b>怀疑泄露了？</b>马上到谷歌 AI Studio 的 <span class="en">API keys</span> 页面把这把 Key 删掉，重新建一把，再回网站的设置里换上新的。</li>
+        <li><b>常去看看账单。</b>AI Studio 的 <span class="en">Usage</span> 页面能看到每天用了多少，发现不是自己用的就立刻删 Key。</li>
+      </ul>
+    </section>
+
+    <!-- ================= 常见问题 ================= -->
+    <section id="faq">
+      <h2>常见问题</h2>
+      <div class="faq">
+        <details><summary>为什么要自己申请 Key，网站不能直接出图吗？</summary><div class="a"><p>出图的 AI 是谷歌的付费服务，按张计费。每个人用自己的 Key，花了多少、用了多少一清二楚，也不会因为别人用得多而影响到你。</p></div></details>
+        <details><summary>Key 要每次都填吗？</summary><div class="a"><p>不用。填一次就存在这台电脑的浏览器里了。只有这几种情况要重新填：换了电脑、换了浏览器、清理过浏览器数据，或者在同一台电脑上换了一个账号登录。</p></div></details>
+        <details><summary>我的照片会传到哪里？网站会记录什么？</summary><div class="a"><p>照片和衣服图只在生成的时候，从你的浏览器直接发给谷歌的 AI，不经过、也不保存在我们的服务器上。作品存在你自己电脑的浏览器里。</p><p>网站只会记一些次数，比如你出了几张图、下载了哪个 Skill，用来了解大家的使用情况；照片、提示词和 Key 都不会上传。</p></div></details>
+        <details><summary>换了电脑，以前的作品还在吗？</summary><div class="a"><p>不在。作品只存在原来那台电脑的浏览器里，清理浏览器数据也会一起清掉。重要的图请及时点「下载成品」存到电脑里。</p></div></details>
+        <details><summary>免费额度能出图吗？</summary><div class="a"><p>不能。Nano Banana 出图没有免费额度，必须先开通付费（第 3 步）。没开通时一生成就会提示额度用完。</p></div></details>
+        <details><summary>生成很慢，或者一直在转圈？</summary><div class="a"><p>一般一两分钟。左边的「过程记录」会写卡在哪一步：卡在「上传」是你这边网络慢；卡在「AI 正在生成」是谷歌那边忙。可以把清晰度改成 1K 再试，或者在「设置」里把「最长等待」调大一些。</p></div></details>
+        <details><summary>一把 Key 能几个人一起用吗？</summary><div class="a"><p>技术上可以，但钱都从这把 Key 的主人账户里扣，而且多一个人知道就多一分泄露的风险，不建议外借。</p></div></details>
+        <details><summary>谷歌的页面全是英文，看不懂怎么办？</summary><div class="a"><p>在页面空白处点右键，选「翻译成中文」。教程里出现的那几个英文词都是按钮上的原文，照着找就行：<span class="en">Create API key</span>、<span class="en">Set up billing</span>、<span class="en">Spend</span>。</p></div></details>
+        <details><summary>手机上能用吗？</summary><div class="a"><p>目前只支持电脑上的 Chrome 和 Edge。</p></div></details>
+        <details><summary>首页那一排 Skill 是什么？和 Key 有关系吗？</summary><div class="a"><p>没有关系。Skill 是可以装进你自己的 AI 助手（比如 Codex、Claude）里的小工具包，在那边用，不占用出图的 Key。点开卡片有下载和安装的说明。</p></div></details>
+        <details><summary>忘记密码，或者账号登不上？</summary><div class="a"><p>请老师在后台帮你重置密码。提示「这个账号已被停用」的话，也请联系老师。</p></div></details>
+      </div>
+    </section>
+
+    <footer>
+      <p>谷歌那几步的做法和价格核对于 2026 年 12 月。谷歌的页面和价格会调整，如有出入以谷歌官方为准：<br>
+        <a href="https://ai.google.dev/gemini-api/docs/api-key" target="_blank" rel="noopener">申请 Key</a>　·　
+        <a href="https://ai.google.dev/gemini-api/docs/billing" target="_blank" rel="noopener">结算与付费</a>　·　
+        <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">价格</a>　·　
+        <a href="https://ai.google.dev/gemini-api/docs/available-regions" target="_blank" rel="noopener">支持的地区</a></p>
+      <p>教程里的界面截图来自本网站；谷歌页面的两张是示意图。按教程做还是卡住了，把你看到的提示原话发给老师。</p>
+    </footer>
+  </main>
+</div>
+
+<button class="totop" id="toTop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<div class="lb" id="lb" role="dialog" aria-label="放大的图片"><img alt=""></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  // 这一页既放在网站上（/tryon/guide.html），也会作为单个文件发给学员。在网站上时“打开工作台”就指向当前这个网站
+  //（以后换成域名也不用改这里）；单独打开文件时用写好的地址。
+  const ON_SITE = /^https?:$/.test(location.protocol) && location.pathname.startsWith('/tryon/');
+  const SITE = ON_SITE ? location.origin + '/tryon/' : 'http://115.29.229.53/tryon/';
+  $$('[data-site]').forEach(a => { a.href = SITE; });
+  $('#siteUrl').textContent = SITE;
+
+  // ---------- 进度记在这台电脑的浏览器里 ----------
+  const KEY = 'tryon-guide-v1', STEPS = ['s1', 's2', 's3', 's4', 's5'];
+  let st = { done: {}, pre: {} };
+  try { const j = JSON.parse(localStorage.getItem(KEY) || '{}'); if (j && typeof j === 'object') st = { done: j.done || {}, pre: j.pre || {} }; } catch {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+
+  let toastT = 0;
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+
+  function paint() {
+    const n = STEPS.filter(s => st.done[s]).length;
+    $('#progT').textContent = n === 5 ? '5 步全部完成' : `已完成 ${n} / 5 步`;
+    $('#prog').style.setProperty('--p', n * 20 + '%');
+    for (const s of STEPS) {
+      const on = !!st.done[s];
+      $('#' + s).classList.toggle('is-done', on);
+      $(`.side a[data-s="${s}"]`).classList.toggle('done', on);
+      $(`[data-done="${s}"]`).textContent = on ? '✓ 已完成（点一下取消）' : '这一步做完了';
+    }
+    $('#allDone').hidden = n !== 5;
+    const boxes = $$('#cks input'), left = boxes.filter(b => !b.checked).length;
+    $('#preT').textContent = left ? `还差 ${left} 样` : '';
+    $('#preGo').hidden = left > 0;
+  }
+  $$('#cks input').forEach(b => { b.checked = !!st.pre[b.dataset.pre]; b.addEventListener('change', () => { st.pre[b.dataset.pre] = b.checked; save(); paint(); }); });
+  $$('[data-done]').forEach(b => b.addEventListener('click', () => {
+    const s = b.dataset.done, on = !st.done[s];
+    st.done[s] = on; save(); paint();
+    if (!on) return;
+    const next = STEPS[STEPS.indexOf(s) + 1];
+    if (next) { toast('记下了，接着做下一步'); setTimeout(() => $('#' + next).scrollIntoView({ behavior: 'smooth', block: 'start' }), 420); }
+    else setTimeout(() => $('#allDone').scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+  }));
+  $('#btnReset').onclick = () => { st = { done: {}, pre: {} }; save(); $$('#cks input').forEach(b => b.checked = false); paint(); toast('进度已清空'); scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  // ---------- 复制（网站暂时没有加密，浏览器的新复制接口用不了，所以备一个老办法） ----------
+  async function copyText(text) {
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch {}
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch {}
+    ta.remove(); return ok;
+  }
+  $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    const ok = await copyText($(b.dataset.copy).textContent.trim());
+    toast(ok ? '已复制' : '没复制成功，请手动选中网址再复制');
+  }));
+
+  // ---------- 点截图放大 ----------
+  const lb = $('#lb');
+  $$('.fig .shot').forEach(b => b.addEventListener('click', () => { const im = b.querySelector('img'); lb.querySelector('img').src = im.currentSrc || im.src; lb.querySelector('img').alt = im.alt; lb.classList.add('on'); }));
+  lb.addEventListener('click', () => lb.classList.remove('on'));
+  addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('on'); });
+
+  // ---------- 遇到提示怎么办 ----------
+  // q：页面上的原话（省略号后面是谷歌返回的英文原因）；t：ok 成功 / mid 已保存但还不能用 / bad 没成功
+  const FIX = [
+    { g: '填 Key、点「确认」的时候' },
+    { t: 'ok', q: '✓ 已保存，Key 可以用。', why: '成功了，这把 Key 能正常使用。', a: '<p>点右上角「完成」关掉窗口，去出第一张图吧。</p>' },
+    { t: 'bad', q: 'Key 不对或没有权限：……', why: '谷歌不认这把 Key。十有八九是复制的时候少了几位，或者前后多带了空格。', a: '<ol><li>回到谷歌 AI Studio 的 API keys 页面，点那一行，用 <span class="en">Copy key</span> 重新复制一次。</li><li>把设置里 API Key 那一格清空，重新粘贴，再点「确认」。</li><li>还是不行：这把 Key 可能已经被删掉，或者是很早以前申请的旧 Key（谷歌已经不认没加限制的旧 Key，列表里会标着 <span class="en">Unrestricted</span> 或 <span class="en">Blocked</span>）。新建一把最省事。</li></ol>' },
+    { t: 'mid', q: '已保存，但连不上谷歌接口。……', why: 'Key 已经存好了，不用重填。问题出在网络：你现在的网络到不了谷歌。', a: '<ol><li>谷歌的 AI 服务不对中国内地、香港、澳门开放，要换到谷歌支持的地区和网络下再用，这一点请按老师的安排来。</li><li>网络换好后回到「设置」，再点一次「确认」。</li><li>如果老师给过你「接口地址」，把它填进「接口地址」那一格（见第 4 步最后）。</li></ol>' },
+    { t: 'mid', q: '已保存，但谷歌不支持现在网络所在的地区，……', why: '能连上谷歌，但谷歌认出你当前的网络所在地不在它的服务范围里。', a: '<p>做法和上一条一样：换到谷歌支持的地区和网络，回「设置」再点一次「确认」。</p>' },
+    { t: 'mid', q: '已保存。Key 是对的，但现在额度用完了或请求太频繁：……', why: 'Key 没问题，是账户这边不让出图。最常见的原因是还没开通付费，或者预付的余额用完了。', a: '<ol><li>回到第 3 步，看项目的 <span class="en">Billing Tier</span> 是不是 <span class="en">Tier 1</span>；还是 <span class="en">Free tier</span> 就说明没开通成功。</li><li>已经是 Tier 1：到 <span class="en">Billing</span> 页面看余额，用完了就点 <span class="en">Buy credits</span> 充一点。</li><li>如果是刚才连着点了很多次，等一分钟再试。</li></ol>' },
+    { t: 'mid', q: '已保存，但检测超时（15 秒没有回应），……', why: 'Key 已经存好了。网络太慢或者不稳定，15 秒内没等到谷歌回话。', a: '<p>等一会儿、或者换个稳定些的网络，回「设置」再点一次「确认」。</p>' },
+    { t: 'mid', q: '已保存。这个接口地址不支持检测，……', why: '只有填了老师给的「接口地址」才会出现。有的接口不提供检测功能，不代表 Key 有问题。', a: '<p>直接去生成一张试试，能出图就说明没问题。</p>' },
+    { t: 'mid', q: '已保存，但检测时接口返回 ……', why: 'Key 已经存好了。检测的时候对面回了一个不常见的状态，要看那个数字是多少。', a: '<ul><li>数字是 402：预付的余额用完了。到谷歌 AI Studio 的 <span class="en">Billing</span> 页面点 <span class="en">Buy credits</span> 充值，过几分钟回「设置」再点一次「确认」。</li><li>其他数字（比如 500、503）：多半是谷歌那边临时繁忙。等几分钟，回「设置」再点一次「确认」；也可以直接去生成一张试试，能出图就说明没问题。</li></ul>' },
+    { g: '点「开始生成」之后' },
+    { t: 'bad', q: '没成功：接口返回 429：……', why: '账户的额度或余额不够，或者短时间内请求太多。', a: '<ol><li>先看有没有开通付费、余额还有没有（第 3 步）。</li><li>都正常的话，等一两分钟再点「开始生成」。一次出 4 张比较容易碰到，可以先改成 1～2 张。</li></ol>' },
+    { t: 'bad', q: '没成功：接口返回 402：……', why: '预付的余额用完了。余额一到 0，谷歌会把这个付款账户下所有的 Key 一起停掉，充值后才恢复。', a: '<ol><li>到谷歌 AI Studio 的 <span class="en">Billing</span> 页面点 <span class="en">Buy credits</span> 充值，最低 5 美元。</li><li>充好后等几分钟再点「开始生成」，谷歌那边更新余额有时会慢一点。</li></ol>' },
+    { t: 'bad', q: '没成功：接口返回 400 / 403：……', why: '要看冒号后面那句英文写的是什么。', a: '<ul><li>有 <span class="en">API key not valid</span> 或 <span class="en">PERMISSION_DENIED</span>：Key 不对或者被停用了。到「设置」里重新粘贴 Key 并点「确认」；还提示 Key 不对，就按上面「Key 不对或没有权限」那一条处理。</li><li>有 <span class="en">User location is not supported</span>：谷歌不支持你现在网络所在的地区，按上面「谷歌不支持现在网络所在的地区」那一条处理。</li></ul>' },
+    { t: 'bad', q: '没成功：接口返回 500 / 503：……', why: '谷歌那边临时繁忙或者出了点状况（英文里常见 <span class="en">overloaded</span>、<span class="en">try again later</span>），不是你这边的问题。', a: '<p>等一两分钟再点「开始生成」。连着几次都这样，就换个时间段再试，或者先把清晰度改成 1K。</p>' },
+    { t: 'bad', q: '没成功：连不上接口地址。……', why: '生成的时候网络到不了谷歌。', a: '<p>和「连不上谷歌接口」是同一个原因：换到谷歌支持的地区和网络后再试。之前能用、突然不行，多半是网络断了一下，重新点「开始生成」。</p>' },
+    { t: 'bad', q: '超时了：……还没有返回。', why: '等了很久谷歌还没把图发回来，网站先停下了。下面的「过程记录」会写卡在哪一步。', a: '<ol><li>卡在「上传」：你这边的网络慢，换个网络或者等会儿再试。</li><li>卡在「AI 正在生成」：谷歌那边忙。把清晰度改成 1K，或者在「设置」里把「最长等待」调大。</li></ol>' },
+    { t: 'bad', q: '没成功：请求被拦截：…… ／ 模型没有返回图片（……）', why: '谷歌的内容安全规则拦下了这次生成，常见于穿着过于暴露、看起来像未成年人，或者是公众人物的照片。', a: '<p>换一张人物照或者换一张衣服图再试。同一张图反复点一般还是会被拦。</p>' },
+    { g: '登录和打开页面的时候' },
+    { t: 'bad', q: '账号或密码不对，再试一次', why: '账号或密码打错了。', a: '<p>账号和密码都是小写字母加数字，里面没有 0、o、1、l、i。注意前后不要带空格。确认没打错还是不行，请老师帮你重置密码。</p>' },
+    { t: 'bad', q: '这个账号已被停用，有需要请联系管理员', why: '老师在后台关掉了这个账号的登录。', a: '<p>联系老师确认情况。</p>' },
+    { t: 'bad', q: '尝试太频繁，请 1 分钟后再试', why: '短时间内登录失败的次数太多，网站让你歇一分钟。', a: '<p>等一分钟，确认好账号和密码再登录。</p>' },
+    { t: 'bad', q: '没取到当前登录的账号（网络或服务器出了问题）……', why: '页面打开时没能问到“现在登录的是谁”，为了不把别人的东西混进来，页面先停下了。', a: '<p>先刷新页面；还不行就点那条红色提示里的「重新登录」。</p>' },
+  ];
+  const fl = $('#fixList'), fa = $('#fixAns');
+  FIX.forEach((f, i) => {
+    if (f.g) { const h = document.createElement('h6'); h.textContent = f.g; fl.appendChild(h); return; }
+    const b = document.createElement('button'); b.dataset.fix = i; b.innerHTML = `<i class="${f.t === 'ok' ? 'ok' : f.t === 'mid' ? 'mid' : ''}"></i><span></span>`; b.querySelector('span').textContent = f.q; fl.appendChild(b);
+    const d = document.createElement('div'); d.className = 'fix-item'; d.dataset.fix = i; d.hidden = true;
+    d.innerHTML = `<b></b><p class="why">${f.why}</p>${f.a}`; d.querySelector('b').textContent = f.q; fa.appendChild(d);
+  });
+  fl.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $$('#fixList button').forEach(x => x.classList.toggle('on', x === b));
+    $('#fixEmpty').hidden = true;
+    $$('#fixAns .fix-item').forEach(x => { x.hidden = x.dataset.fix !== b.dataset.fix; });
+    if (innerWidth <= 920) fa.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  // ---------- 费用估算：和网站里「预计费用」同一个算法 ----------
+  const PRICE = { '1K': 0.0336, '2K': 0.0504, '4K': 0.113 }, RATE = 7.2;
+  const E = { size: '2K', count: 2 };
+  // 小数位跟着数的大小走：不到 1 美元留两位，10 美元以内留一位，再大取整；人民币不到 1 元留一位，其余取整
+  const usdTxt = v => v < 0.995 ? v.toFixed(2) : v < 9.95 ? v.toFixed(1) : String(Math.round(v));
+  const cnyTxt = v => v < 0.95 ? v.toFixed(1) : String(Math.round(v));
+  const money = usd => `${usdTxt(usd)} 美元<small>约 ${cnyTxt(usd * RATE)} 元</small>`;
+  function est() {
+    const runs = +$('#estRuns').value, run = E.count * (PRICE[E.size] + 0.006) + 0.004;
+    $('#estRunsV').textContent = runs + ' 次';
+    $('#eRun').innerHTML = money(run); $('#eDay').innerHTML = money(run * runs); $('#eMon').innerHTML = money(run * runs * 30);
+    $('#eNote').textContent = `按这个用法，一天出 ${runs * E.count} 张图；预付 5 美元大约够点 ${Math.floor(5 / run)} 次「开始生成」。`;
+  }
+  $$('#est .seg').forEach(seg => seg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    E[seg.dataset.est] = seg.dataset.est === 'count' ? +b.dataset.v : b.dataset.v; est();
+  }));
+  $('#estRuns').addEventListener('input', est);
+  est();
+
+  // ---------- 目录跟着滚动亮起来、回到顶部、打印 ----------
+  const links = $$('.side a');
+  const spy = new IntersectionObserver(es => es.forEach(en => {
+    if (!en.isIntersecting) return;
+    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
+  }), { rootMargin: '-18% 0px -72% 0px' });
+  $$('main section[id]').forEach(s => { if (s.id !== 'top') spy.observe(s); });
+  addEventListener('scroll', () => $('#toTop').classList.toggle('on', scrollY > 700), { passive: true });
+  $('#toTop').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+  // 打印时把折叠的内容都展开，打完再收回去
+  let closed = [];
+  const expand = on => { if (on) { closed = $$('details:not([open])'); closed.forEach(d => d.open = true); } else { closed.forEach(d => d.open = false); closed = []; } };
+  addEventListener('beforeprint', () => expand(true)); addEventListener('afterprint', () => expand(false));
+  window.__printMode = expand;   // 生成 PDF 的脚本用
+  $('#btnPrint').onclick = () => print();
+
+  paint();
+})();
+</script>
+</body>
+</html>

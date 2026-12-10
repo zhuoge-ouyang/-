@@ -44,7 +44,7 @@ function setScene(name, push = true) {
   document.documentElement.dataset.scene = name;
   hEl.inert = name !== 'home'; appEl.inert = name === 'home';   // 看不见的那一层不接收点击和键盘
   if (changed && push) history.pushState(null, '', name === 'work' ? '#work' : location.pathname + location.search);
-  if (name === 'home') { if (changed) hToast.classList.remove('show'); homeRefresh(); } else homeMenu(false);   // 工作台里还没消失的旧提示不带到首页
+  if (name === 'home') { if (changed) hToast.classList.remove('show'); homeRefresh(); } else { homeMenu(false); skillClose(); }   // 工作台里还没消失的旧提示不带到首页
 }
 addEventListener('popstate', () => setScene(location.hash === '#work' ? 'work' : 'home', false));
 function enterWork() { if (S.gallery) openGallery(false); setScene('work'); }
@@ -52,7 +52,7 @@ const homeBusy = () => { if (running || B.running) { status('正在生成，请�
 // 工作台的快捷键（B 画笔、撤销等）绑在整个窗口上；在首页时拦下来，免得在首页按键改到工作台里的东西。设置弹窗开着时不拦（Esc 要能关它）。
 addEventListener('keydown', e => {
   if (HM.scene !== 'home' || !$('#setModal').hidden) return;
-  if (e.key === 'Escape') homeMenu(false);
+  if (e.key === 'Escape') { if (!$('#skm').hidden) skillClose(); else homeMenu(false); }
   e.stopPropagation();
 }, true);
 
@@ -93,8 +93,48 @@ $('#rowClothes').addEventListener('pointerover', e => {
   im.onload = () => im.classList.add('ok'); im.src = im.dataset.src; im.removeAttribute('data-src');
 });
 
-// ---------- 功能卡：跟着鼠标微微倾斜，里面的小图错开一点点（有远近的感觉） ----------
-$$('#rowHot .fcard').forEach(c => {
+// ---------- Skill 两排（工具 / 排版） ----------
+// Skill 是装进学员自己的 AI 助手（Codex、Claude 这类）里用的小工具包，网站只管展示、下载和教怎么用。
+// 清单是 skills/index.json，拼装时原样嵌在下面这一行（assemble.py 负责，顺带检查格式）；压缩包在本站 skills/files/，要登录才能下载，
+// 所以这两排和示例图一样只在本站显示（标了 data-demo）。加一个 Skill：清单里加一条 + 压缩包放进 skills/files/，重新拼装发版。
+const SK_DATA = __SKILLS_JSON__;
+const SK_DIR = 'skills/';
+const SK_LIST = SK_DATA && Array.isArray(SK_DATA.skills) ? SK_DATA.skills : [];
+const SK_GROUP = { tool: '工具 Skill', layout: '排版 Skill' };
+const SK_EMPTY = {
+  tool: ['工具 Skill 正在准备中', '做好以后会出现在这里，可以直接下载、复制口令。'],
+  layout: ['排版 Skill 正在准备中', '做好以后会出现在这里，可以直接下载、复制口令。'],
+};
+const skById = id => SK_LIST.find(s => s.id === id);
+const skImg = file => `<img src="${DEMO_DIR}${file}" alt="" draggable="false">`;
+const SK_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15.2 15.2L20 20"/></svg>';
+// 封面：用首页本来就要加载的示例小图拼出来（服务器带宽小，不另外放大图）。清单里给了 image 就直接用那张图。
+const SK_ART = {
+  // 找参考图：五列瀑布流（[文件名, 宽高比]），每列起点高低不同
+  gallery: () => `<span class="skw" aria-hidden="true">${[
+    [['m10', '2/3'], ['c03', '4/5'], ['m06', '2/3']], [['c08', '1/1'], ['m02', '2/3'], ['h03', '5/6'], ['c04', '2/3']], [['m13', '2/3'], ['c07', '3/4'], ['m09', '2/3']],
+    [['h04', '5/6'], ['m15', '2/3'], ['c01', '4/5'], ['m08', '2/3']], [['m12', '2/3'], ['s-cloth', '3/4'], ['m07', '2/3']],
+  ].map((col, k) => `<span style="--y0:${[0, -7, 4, -11, -3][k]}cqw">${col.map(([f, ar]) => `<i style="aspect-ratio:${ar}">${skImg(f + '.webp')}</i>`).join('')}</span>`).join('')}</span><i class="fbadge">${SK_SEARCH}</i>`,
+  // 时尚大片：后面一页策划稿（标题、几行字、一排色卡），前面把一张图切成九格
+  editorial: () => `<span class="skp" aria-hidden="true"><b></b><u></u><u></u><em>${['#c9a27e', '#7d5a45', '#e9dccb', '#2f2a27'].map(c => `<i style="--c:${c}"></i>`).join('')}</em><u></u><u></u><u></u><u></u></span>`
+    + `<span class="skg" aria-hidden="true">${Array.from({ length: 9 }, (_, k) => `<i style="background-image:url(${DEMO_DIR}m04.webp);background-position:${k % 3 * 50}% ${Math.floor(k / 3) * 50}%"></i>`).join('')}</span>`,
+  // 品牌短片分镜：同一张图的远景、中景、特写三张分镜卡
+  film: () => ['A1', 'A2', 'A3'].map((n, k) => `<span class="skf f${k + 1}" style="--n:${k}" aria-hidden="true"><span>${skImg('m01.webp')}</span><b>${n}<em>5s</em></b><u></u><u></u></span>`).join(''),
+};
+const skCover = s => SK_ART[s.cover] ? s.cover : 'gallery';
+const skArt = s => s.image ? `<img class="skimg" src="${SK_DIR}${hEsc(s.image)}" alt="" draggable="false">` : SK_ART[skCover(s)]();
+const skTags = s => (s.tags || []).map(t => `<i>${hEsc(t)}</i>`).join('');
+const skCard = (s, i) => `<button class="fcard scard" data-skill="${hEsc(s.id)}" style="--i:${i}"><span class="fart sk-${skCover(s)}">${skArt(s)}<span class="ppill">查看 · 下载</span></span><span class="ftxt"><b>${hEsc(s.name)}</b><small>${hEsc(s.tagline)}</small><span class="stags">${skTags(s)}</span></span></button>`;
+if (ON_SITE && SK_LIST.length) {
+  $$('#home [data-skrow]').forEach(sec => {
+    const g = sec.dataset.skrow, list = SK_LIST.filter(s => s.group === g), tr = sec.querySelector('.htrack');
+    tr.innerHTML = list.length ? list.map(skCard).join('') : `<div class="wempty"><b>${SK_EMPTY[g][0]}</b>${SK_EMPTY[g][1]}</div>`;
+    tr.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+  });
+} else $$('#home [data-skrow],#home [data-tab^="sk-"],#home [data-jump^="sk-"]').forEach(el => el.hidden = true);   // 清单是空的（或不在本站）：两排和它们的入口都不显示
+
+// ---------- 功能卡、Skill 卡：跟着鼠标微微倾斜，里面的小图错开一点点（有远近的感觉） ----------
+$$('#home .fcard').forEach(c => {
   const a = c.querySelector('.fart'), clamp = v => Math.min(1, Math.max(0, v));
   c.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
@@ -196,7 +236,10 @@ function homeMarks() {
   $$('#rowClothes .pcard').forEach((c, i) => c.classList.toggle('on', !head && name === DEMO.clothes[i][1]));
   $$('#rowHeads .pcard').forEach((c, i) => c.classList.toggle('on', head && name === headName(i)));
 }
-function homeRefresh() { homeDock(); homeMarks(); homeWorks(); }
+// 大标题下面那行“第一次用？先看上手教程”：只给还没填 Key 的人看（教程在本站，单独打开这个网页文件时不显示）
+const heroGuide = () => { $('#heroGuide').hidden = !ON_SITE || !!apiCfg().key; };
+new MutationObserver(heroGuide).observe($('#setModal'), { attributes: true, attributeFilter: ['hidden'] });   // 在设置里填好 Key、关掉弹窗后马上收起
+function homeRefresh() { homeDock(); homeMarks(); homeWorks(); heroGuide(); }
 
 // ---------- 点示例卡片 ----------
 async function demoFile(file, name) {
@@ -287,12 +330,100 @@ function homeMenu(open) {
   const m = $('#hAcctMenu'); if (m.hidden === !open) return;
   m.hidden = !open; $('#hAcctBtn').setAttribute('aria-expanded', open);
 }
+
+// ---------- Skill 详情：下载、安装口令、使用口令 ----------
+// Skill 在学员自己的 AI 助手里运行，网站看不到它在那边用了几次；这里记的是网站上能看到的三样：打开详情、下载、复制口令（tally 报给管理后台的“使用统计”）。
+const skm = $('#skm');
+let skCur = null, skFrom = null;
+const skInstall = s => `请帮我安装一个 Skill。我已经把「${s.file}」下载到电脑的“下载”文件夹里。请把它解压，把里面的「${s.folder}」文件夹整个放进你的 skills 目录（Codex 一般是 ~/.codex/skills/，Claude Code 一般是 ~/.claude/skills/），然后读一下里面的 SKILL.md，告诉我装好了没有、应该怎么用。`;
+const skLi = list => (list || []).map(x => `<li>${hEsc(x)}</li>`).join('');
+function skillOpen(id, from) {
+  const s = skById(id); if (!s) return;
+  skCur = s; skFrom = from || null;
+  const art = $('#skmArt');
+  art.className = 'fart sk-' + skCover(s); art.innerHTML = skArt(s);
+  $('#skmG').textContent = SK_GROUP[s.group] || 'Skill';
+  $('#skmT').textContent = s.name; $('#skmS').textContent = s.tagline;
+  $('#skmTags').innerHTML = skTags(s);
+  $('#skmIntro').textContent = s.intro;
+  $('#skmOut').innerHTML = skLi(s.outputs); $('#skmNeed').innerHTML = skLi(s.needs);
+  $('#skmFile').textContent = s.file; $('#skmFolder').textContent = s.folder;
+  $('#skmInstall').textContent = skInstall(s); $('#skmUse').textContent = s.use;
+  $('#skmHint').textContent = s.hint || ''; $('#skmHint').hidden = !s.hint;
+  $('#skmEx').innerHTML = (s.examples || []).map((x, k) => `<button data-skex="${k}">${hEsc(x)}</button>`).join('');
+  const cases = s.cases || [];
+  $('#skmCases').hidden = !cases.length;
+  $('#skmCaseRow').innerHTML = cases.map(c => `<figure><img src="${SK_DIR}${hEsc(c.image)}" alt="" loading="lazy" draggable="false">${c.title ? `<figcaption>${hEsc(c.title)}</figcaption>` : ''}</figure>`).join('');
+  skm.hidden = false; skm.scrollTop = 0;
+  hPage.inert = true; $('#hdock').inert = true;   // 弹窗开着时，后面的首页不接收点击和键盘
+  skm.querySelector('.skm-sheet').focus({ preventScroll: true });
+  tally('skill', 'view', s.id);
+}
+function skillClose() {
+  if (skm.hidden) return;
+  skm.hidden = true; hPage.inert = false; $('#hdock').inert = false;
+  if (skFrom && skFrom.isConnected && HM.scene === 'home') skFrom.focus({ preventScroll: true });
+  skCur = skFrom = null;
+}
+$('#skmArt').addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+// 复制：本站目前还是 http，浏览器只在 https 下才给新的剪贴板接口，所以用老办法（选中一个看不见的文本框再执行复制）兜底
+async function hCopy(text) {
+  try { if (isSecureContext && navigator.clipboard) { await navigator.clipboard.writeText(text); return true; } } catch (e) { console.warn('剪贴板接口不可用，改用老办法复制', e); }
+  const ta = document.createElement('textarea'), back = document.activeElement;
+  ta.value = text; ta.readOnly = true; ta.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';
+  skm.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { console.warn('复制失败', e); }
+  ta.remove(); if (back && back.focus) back.focus({ preventScroll: true });
+  return ok;
+}
+async function skillCopy(text, btn, what) {
+  const s = skCur;
+  if (!(await hCopy(text))) { status('复制没成功，请用鼠标选中这段文字再复制', true); return; }
+  tally('skill', 'copy', s.id);
+  status(`已复制${what}，发给你的 AI 助手就行`);
+  if (btn.dataset.skex !== undefined) return;   // 例句按钮上写的就是例句本身，不改字
+  btn.dataset.t ??= btn.textContent;
+  btn.textContent = '已复制 ✓'; btn.classList.add('done');
+  clearTimeout(btn.tm); btn.tm = setTimeout(() => { btn.textContent = btn.dataset.t; btn.classList.remove('done'); }, 1800);
+}
+// 下载：先把压缩包取回来、确认真的是压缩包，再交给浏览器保存。这样登录过期时能说清楚原因（不然会存下一个打不开的文件），统计也只记真正下载成功的。
+// 现在的 Skill 每个只有一二十 KB；以后要是放几十兆以上的大包，这里要改成直接给链接，不要整个读进内存。
+async function skillDownload(s, btn) {
+  if (btn.disabled) return;
+  const lab = btn.querySelector('span'), old = lab.textContent;
+  btn.disabled = true; lab.textContent = '正在下载…';
+  try {
+    const r = await fetch(`${SK_DIR}files/${encodeURIComponent(s.file)}`, { cache: 'no-cache' });
+    if (!r.ok) throw new Error(`下载没成功（${r.status}），请刷新页面再试`);
+    const buf = await r.arrayBuffer(), head = new Uint8Array(buf.slice(0, 2));
+    // 登录过期时服务器会把请求转到登录页，拿回来的就不是压缩包了（压缩包开头两个字节是 PK）
+    if (head[0] !== 0x50 || head[1] !== 0x4b) throw new Error('没有取到压缩包，可能是登录过期了，请刷新页面重新登录');
+    const url = URL.createObjectURL(new Blob([buf], { type: 'application/zip' })), a = document.createElement('a');
+    a.href = url; a.download = s.file; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    tally('skill', 'download', s.id);
+    status(`已下载 ${s.file}，在浏览器的“下载”里能找到`);
+  } catch (e) { console.error(e); status(e.message || String(e), true); }
+  finally { btn.disabled = false; lab.textContent = old; }
+}
+function skillClick(t) {
+  if (t === skm || t.closest('#skmX')) return skillClose();   // 点弹窗外面的暗处或右上角的叉：关闭
+  if (!skCur) return;
+  let b;
+  if ((b = t.closest('#skmDl'))) return skillDownload(skCur, b);
+  if ((b = t.closest('[data-skcopy]'))) return b.dataset.skcopy === 'install' ? skillCopy(skInstall(skCur), b, '安装口令') : skillCopy(skCur.use, b, '使用口令');
+  if ((b = t.closest('[data-skex]'))) return skillCopy(skCur.examples[+b.dataset.skex], b, '这句话');
+}
 hEl.addEventListener('click', async e => {
   const t = e.target;
   if (t.closest('#hAcctBtn')) { homeMenu($('#hAcctMenu').hidden); return; }
   if (!t.closest('#hAcctMenu')) homeMenu(false);
   if (t.closest('.harrow')) return;
+  if (t.closest('#skm')) return skillClick(t);
   let b;
+  if ((b = t.closest('[data-skill]'))) return skillOpen(b.dataset.skill, b);
   if ((b = t.closest('[data-cloth]'))) return pickCloth(+b.dataset.cloth, b);
   if ((b = t.closest('[data-model]'))) return pickModel(+b.dataset.model, b);
   if ((b = t.closest('[data-head]'))) return pickHead(+b.dataset.head, b);

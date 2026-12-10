@@ -292,6 +292,8 @@ details.adv[open]>summary{margin-bottom:8px}
 .api-msg{line-height:1.5}
 .api-msg.ok{color:var(--green)}
 .api-msg.bad{color:var(--red)}
+.glink{color:var(--blue);text-decoration:none;font-weight:500;white-space:nowrap}
+.glink:hover{text-decoration:underline;text-underline-offset:3px}
 /* 上传过的照片 */
 .ph-box{padding:12px;display:grid;gap:10px}
 .ph-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -332,6 +334,7 @@ details.adv[open]>summary{margin-bottom:8px}
       <button class="btn sm" id="acctBtn" aria-haspopup="true" aria-expanded="false" title="账号"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span class="nm" id="acctName">账号</span></button>
       <div class="acct-menu" id="acctMenu" hidden>
         <div class="info" id="acctInfo"></div>
+        <a href="guide.html" target="_blank" rel="noopener" data-guide>上手教程</a>
         <a href="/tryon/admin" id="acctAdmin" hidden>管理后台</a>
         <a href="/tryon/logout">退出登录</a>
       </div>
@@ -403,7 +406,7 @@ details.adv[open]>summary{margin-bottom:8px}
       </div>
     </div>
     <div class="card" id="keyCard" hidden>
-      <div class="r col"><p class="cap">第一次使用：粘贴你的 API Key（只保存在这台电脑上）</p><div class="keyrow"><input class="tx" id="quickKey" type="password" autocomplete="off" placeholder="粘贴 Key"><button class="btn pri" id="quickKeyOk">确认</button></div><p class="cap api-msg" id="quickKeyMsg" hidden></p><p class="cap">国内网络如需中转地址，在右上角“设置”里填写。</p></div>
+      <div class="r col"><p class="cap">第一次使用：粘贴你的 API Key（只保存在这台电脑上）</p><div class="keyrow"><input class="tx" id="quickKey" type="password" autocomplete="off" placeholder="粘贴 Key"><button class="btn pri" id="quickKeyOk">确认</button></div><p class="cap api-msg" id="quickKeyMsg" hidden></p><p class="cap">国内网络如需中转地址，在右上角“设置”里填写。<a class="glink" data-guide href="guide.html" target="_blank" rel="noopener">还没有 Key？看上手教程 ›</a></p></div>
     </div>
     <div class="card"><div class="r col"><p class="cap">一次出几张</p><div class="segc" data-seg="gcount"><button data-v="1">1 张</button><button data-v="2" class="on">2 张</button><button data-v="4">4 张</button></div><p class="cap" id="genCost"></p></div></div>
     <ol class="stages" id="stages" hidden><li data-k="infer"><i></i><span>分析衣服、写提示词</span></li><li data-k="gen"><i></i><span>生成试穿图</span></li><li data-k="paste"><i></i>贴回照片并校色</li></ol>
@@ -557,6 +560,7 @@ details.adv[open]>summary{margin-bottom:8px}
       <div class="r"><span>鉴权方式</span><div class="x"><select id="apiAuth"><option value="google">x-goog-api-key（谷歌官方）</option><option value="bearer">Bearer（多数中转）</option></select></div></div>
       <div class="r"><span class="cap api-msg" id="apiMsg" style="flex:1;min-width:0">填好后点「确认」：保存并检测 Key 能不能用（不会生成图片）</span><button class="btn sm pri" id="apiOk">确认</button></div>
     </details></div>
+    <p class="cap" style="margin:8px 4px 0" data-guide><a class="glink" href="guide.html" target="_blank" rel="noopener">还没有 Key？看上手教程：怎么申请、怎么开通、怎么填 ›</a></p>
     <p class="cap" style="margin:6px 4px 0">国内无法直连谷歌时，填支持 Gemini 原生格式（/v1beta/models/…:generateContent）的中转地址。<span id="modelTag" hidden></span></p>
     <h4>截取</h4>
     <div class="card">
@@ -616,6 +620,44 @@ const ACCT = ON_SITE ? await (async () => {
   throw new Error('取不到当前登录的账号，页面停止加载');
 })() : null;
 const NS = ACCT ? '@' + ACCT.user : '';
+// 上手教程（guide.html）和页面一起放在本站；双击打开本地文件时旁边没有它，入口就不显示
+if (!ON_SITE) document.querySelectorAll('[data-guide]').forEach(el => { el.hidden = true; });
+
+// ---------- 使用统计：出了几张图、用了哪个 Skill，报给本站后台（管理员在后台看） ----------
+// 学员用自己的 Key 直连 AI，服务器看不到生图请求，所以由页面在“一张图生成成功”“打开 / 下载 Skill、复制口令”“Key 检测通过”时记一笔。
+// 只报“哪类事、几次”，不带图片、提示词和 Key。先记在本机浏览器（按账号分开），攒一两秒一起发；
+// 没发出去（断网、登录过期、后台还没更新）就留着下次再发，最多留 200 笔；每笔带一个随机编号，重发也不会被记两次。
+// 不在本站（双击打开本地文件）时没有账号，不记。
+const TALLY_KEY = 'ccp-tally' + NS;
+let tallyTimer = 0, tallySending = false;
+const tallyRead = () => { try { const a = JSON.parse(localStorage.getItem(TALLY_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+const tallyWrite = a => { try { if (a.length) localStorage.setItem(TALLY_KEY, JSON.stringify(a.slice(-200))); else localStorage.removeItem(TALLY_KEY); } catch {} };
+function tally(type, kind, item = '', n = 1) {
+  if (!ACCT) return;
+  const q = tallyRead();
+  q.push({ id: Math.random().toString(36).slice(2, 12) + Date.now().toString(36), t: Date.now(), type, kind, item: String(item || ''), n });
+  tallyWrite(q);
+  clearTimeout(tallyTimer); tallyTimer = setTimeout(tallyFlush, 1500);
+}
+async function tallyFlush() {
+  if (!ACCT || tallySending) return;
+  const batch = tallyRead().slice(0, 50), now = Date.now();
+  if (!batch.length) return;
+  tallySending = true;
+  try {
+    // ago：这件事发生在多少秒以前。用“相差多久”而不是钟点，学员电脑的时间不准也不影响
+    const events = batch.map(e => ({ id: e.id, type: e.type, kind: e.kind, item: e.item, n: e.n, ago: Math.max(0, Math.round((now - e.t) / 1000)) }));
+    const r = await fetch('/tryon/gapi/tally', { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'tryon-page' }, body: JSON.stringify({ events }) });
+    // 收下了，或者后台明确说这批内容不合格（再发也没用）：从本机划掉。其余情况（没登录、后台没更新、太频繁、出错）留着下次发
+    if (r.ok || r.status === 400 || r.status === 413) {
+      const sent = new Set(batch.map(e => e.id)), rest = tallyRead().filter(e => !sent.has(e.id));
+      tallyWrite(rest);
+      if (rest.length) { clearTimeout(tallyTimer); tallyTimer = setTimeout(tallyFlush, 400); }
+    }
+  } catch (e) { console.warn('使用统计没发出去，留到下次再发', e); }
+  finally { tallySending = false; }
+}
+if (ACCT) { setTimeout(tallyFlush, 4000); addEventListener('pagehide', () => { clearTimeout(tallyTimer); tallyFlush(); }); }
 // 自动识别用的识别程序、运算组件和模型：本站服务器 /tryon/vendor/ 上放了一份（deploy/tryon-page/fetch-vendor.mjs 下载并核对），
 // 页面放在本站时才用；双击打开本地文件时照原样从国外网站下载。
 const VENDOR = ON_SITE ? location.origin + '/tryon/vendor/' : '';
@@ -1293,7 +1335,8 @@ function sendXHR(url, headers, body, what, on = () => {}) {
   });
 }
 const cancelAll = () => inflight.forEach(c => c.abort('cancel'));
-async function callModel(parts, cfg, ratio, size, on) {
+// kind：这张图是哪个功能出的（cloth 换衣服 / head 换模特头 / batch 批量换装 / calib 换头第 1 步的校准头），只用于使用统计
+async function callModel(parts, cfg, ratio, size, on, kind = 'cloth') {
   const url = `${cfg.base.replace(/\/+$/, '')}/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`;
   const body = { contents: [{ role: 'user', parts }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: { aspectRatio: ratio, imageSize: size } } };
   const j = await sendXHR(url, authHeaders(cfg), body, '生成试穿图', on);
@@ -1301,7 +1344,7 @@ async function callModel(parts, cfg, ratio, size, on) {
   const cand = (j.candidates || [])[0] || {}, ps = (cand.content && cand.content.parts) || [];
   for (const p of ps) {
     const d = p.inlineData || p.inline_data;
-    if (d && d.data) { const bin = atob(d.data), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: d.mimeType || d.mime_type || 'image/png' }); }
+    if (d && d.data) { const bin = atob(d.data), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); tally('image', kind, size); return new Blob([a], { type: d.mimeType || d.mime_type || 'image/png' }); }
   }
   const t = ps.map(p => p.text).filter(Boolean).join(' ');
   throw new Error('模型没有返回图片' + (cand.finishReason ? `（${cand.finishReason}）` : '') + (t ? '：' + t.slice(0, 160) : ''));
@@ -1617,7 +1660,7 @@ async function runGo() {
       if (ev === 'slow') log(`${tag}已经 ${d.sec} 秒了，卡在“${s0.phase}”。还会继续等到 ${timeoutSec()} 秒，也可以点“取消生成”`, 'warn');
       if (ev === 'done') { s0.phase = '完成'; log(`${tag}收到结果（${mb(d.bytes)}），总用时 ${d.sec.toFixed(1)} 秒`, 'ok'); }
       label();
-    }).catch(e => { if (!e.cancel) log(`${n > 1 ? `第 ${i + 1} 张：` : ''}${e.timeout ? `超时，最后停在“${st[i].phase}”` : e.message}`, 'warn'); st[i].phase = '完成'; throw e; });
+    }, head ? 'head' : 'cloth').catch(e => { if (!e.cancel) log(`${n > 1 ? `第 ${i + 1} 张：` : ''}${e.timeout ? `超时，最后停在“${st[i].phase}”` : e.message}`, 'warn'); st[i].phase = '完成'; throw e; });
     const out = await Promise.allSettled(Array.from({ length: n }, (_, i) => one(i)));
     clearInterval(tick);
     const ok = out.filter(o => o.status === 'fulfilled').map(o => o.value), bad = out.filter(o => o.status === 'rejected');
@@ -2075,7 +2118,7 @@ async function runOne(q, cfg) {
   try {
     const out = await Promise.allSettled(Array.from({ length: B.count }, () => callModel(parts, cfg, g.ratio, B.size, ev => {
       if (ev === 'sent') phase = 'AI 正在生成'; if (ev === 'headers') phase = '接收图片';
-    })));
+    }, 'batch')));
     const ok = out.filter(o => o.status === 'fulfilled').map(o => o.value);
     if (!ok.length) throw out[0].reason;
     clearInterval(tick); q.stage = 'paste'; q.msg = '贴回并校色…'; renderQueue();
@@ -2659,7 +2702,7 @@ $('#apiOk').onclick = async () => {
   saveApi();
   const cfg = apiCfg();
   if (!cfg.key) { apiMsg($('#apiMsg'), 'bad', '还没填 Key。'); return; }
-  if (await runCheck(cfg, $('#apiMsg'), $('#apiOk')) === 'ok') { keyHold = false; apiHint(); }
+  if (await runCheck(cfg, $('#apiMsg'), $('#apiOk')) === 'ok') { keyHold = false; apiHint(); tally('key', 'ok'); }
 };
 $('#apiKey').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#apiOk').click(); } });
 ['#apiKey', '#apiBase', '#apiModel', '#apiText', '#apiAuth'].forEach(s => $(s).addEventListener('input', () => { if (!$('#apiOk').disabled) apiMsg($('#apiMsg'), '', API_TIP); }));
@@ -2674,7 +2717,7 @@ async function quickConfirm() {
   $('#apiKey').value = v; $('#quickKey').value = '';
   keyHold = st !== 'ok';                 // 连不上、检测不了：Key 已保存，提示先留在卡片上
   saveApi();                             // 里面会调 apiHint()：检测通过就收起卡片
-  if (st === 'ok') status('Key 已保存，可以开始生成了');
+  if (st === 'ok') { status('Key 已保存，可以开始生成了'); tally('key', 'ok'); }
 }
 $('#btnGo').addEventListener('click', () => { if (keyHold) { keyHold = false; apiHint(); } });
 

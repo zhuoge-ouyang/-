@@ -737,7 +737,7 @@ async function runHeadCalib() {
       if (ev === 'down') s0.phase = `接收 ${mb(d.loaded)}`;
       if (ev === 'done') { s0.phase = '完成'; log(`${tag}收到校准头（${mb(d.bytes)}），用时 ${d.sec.toFixed(1)} 秒`, 'ok'); }
       label();
-    }).catch(e => { if (!e.cancel) log(`校准头失败：${e.message}`, 'warn'); st[i].phase = '完成'; throw e; });
+    }, 'calib').catch(e => { if (!e.cancel) log(`校准头失败：${e.message}`, 'warn'); st[i].phase = '完成'; throw e; });
 
     const out = await Promise.allSettled(Array.from({ length: n }, (_, i) => one(i)));
     clearInterval(tick);
