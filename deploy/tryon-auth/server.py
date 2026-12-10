@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """AI 试衣工作台的服务器后台（只用 Python 标准库，不装任何依赖）。
 
-只监听本机 127.0.0.1:8790，外面访问不到，全部经 nginx 转发（见 deploy/nginx.conf）。一个进程干四件事：
+只监听本机 127.0.0.1:8790，外面访问不到，全部经 nginx 转发（见 deploy/nginx.conf）。一个进程干五件事：
 
 1. 登录      /login /logout /check /me
    nginx 把 /tryon/ 下的页面请求先交给 /check 核对 cookie，通过才放行。
@@ -12,8 +12,12 @@
 3. 后台      /admin（页面）和 /admin/api/*（只有管理员能用）
    看每人用量和费用；开关登录、开关生图、每日上限；加账号、重置密码；改接口、价格、汇率。
 4. 命令行    部署时以服务用户运行，见文件末尾 main()。
+5. 使用统计  /gapi/tally（页面报）和 /admin/api/activity*（管理员看）
+   现在学员用自己的 Key 从浏览器直连 AI，不经过上面的转发，这台服务器看不到生图请求。
+   所以由页面在“一张图生成成功”“打开 / 下载 Skill、复制口令”“Key 检测通过”时报一条，后台按账号记下来。
+   这是页面自报的次数（有人关掉上报或改页面就不准），用来看大家用得怎么样，不是账单，也不用来限额。
 
-数据都在 SQLite：/var/lib/tryon-auth/tryon.db（账号、用量明细、设置）。
+数据都在 SQLite：/var/lib/tryon-auth/tryon.db（账号、用量明细、页面自报的使用记录、设置）。
 设计要点：
 - 密码只存加盐 PBKDF2-SHA256。cookie 内容 = 账号|到期时间|密码指纹，用服务器密钥做 HMAC 签名；
   改密码或关掉登录，他手上的旧 cookie 立刻失效。
@@ -70,6 +74,18 @@ GEN_RE = re.compile(r'^/gapi/v1beta/models/([A-Za-z0-9._-]{1,80}):generateConten
 SIZE_RE = re.compile(rb'"imageSize"\s*:\s*"([0-9A-Za-z]{1,8})"')
 FOREVER = 2 ** 62
 
+# 使用统计（页面自报）。只认下面列出的几类事，别的一律不记。
+TALLY_KINDS = {
+    'image': ('cloth', 'head', 'batch', 'calib'),   # 出图：换衣服 / 换模特头 / 批量换装 / 换头第 1 步的校准头
+    'skill': ('view', 'download', 'copy'),          # Skill：打开详情 / 下载 / 复制口令
+    'key': ('ok',),                                 # 自己的 Key 检测通过
+}
+MAX_TALLY_EVENTS = 50              # 页面一次最多报 50 件事
+TALLY_PER_MIN = 240                # 每个账号每分钟最多记 240 件事：正常使用远到不了，防止有人刷数把库撑大
+TALLY_MAX_AGO = 30 * 86400         # 页面攒着没报上来的事（断网、后台当时没更新），最多往前补记 30 天
+ITEM_RE = re.compile(r'^[A-Za-z0-9._-]{0,48}$')   # 出图时是清晰度（如 2K），Skill 时是 Skill 的编号
+EID_RE = re.compile(r'^[A-Za-z0-9_-]{8,40}$')
+
 # 单价：美元 / 每百万 token；from = 生效日期（含当天，按服务器本地日期）。
 # 来源：谷歌 Gemini API 价格页（2026-12-04 查）；实际以谷歌账单为准，后台“设置”里可以改。
 # gemini-3.8-flash 2026 年内是推广价，2027-01-01 起翻倍，这里提前写好，到日子自动切换。
@@ -116,6 +132,19 @@ CREATE TABLE IF NOT EXISTS usage(
 CREATE INDEX IF NOT EXISTS usage_user_ts ON usage(user, ts);
 CREATE INDEX IF NOT EXISTS usage_ts ON usage(ts);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+-- 页面自报的使用记录（学员用自己的 Key 直连 AI 时，上面的 usage 表记不到）。不存图片、提示词和 Key。
+CREATE TABLE IF NOT EXISTS events(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts INTEGER NOT NULL, user TEXT NOT NULL,
+  type TEXT NOT NULL,                         -- image 出图 / skill 用 Skill / key 自己的 Key 检测通过
+  kind TEXT NOT NULL,                         -- 见 TALLY_KINDS
+  item TEXT NOT NULL DEFAULT '',              -- Skill 的编号；出图时是清晰度（1K / 2K / 4K）
+  n INTEGER NOT NULL DEFAULT 1,               -- 张数或次数
+  eid TEXT NOT NULL,                          -- 页面给每件事起的随机编号：网络不好重发时不会记两次
+  UNIQUE(user, eid)
+);
+CREATE INDEX IF NOT EXISTS events_ts ON events(ts);
+CREATE INDEX IF NOT EXISTS events_user_ts ON events(user, ts);
 """
 
 # 账号不存在时也算一遍同样强度的哈希，让“账号不存在”和“密码错”耗时一样，猜不出哪些账号存在。
@@ -124,6 +153,8 @@ SECRET = b''
 INFLIGHT = {}                      # 账号 -> [进行中的调用数, 其中生图数]
 INFLIGHT_LOCK = threading.Lock()
 GLOBAL_SEM = threading.BoundedSemaphore(GLOBAL_INFLIGHT)
+TALLY_RATE = {}                    # 账号 -> [这一分钟从什么时候算起, 已记几件]
+TALLY_LOCK = threading.Lock()
 
 
 def log(event, user='-', ip='-'):
@@ -497,6 +528,8 @@ class Handler(BaseHTTPRequestHandler):
             m = GEN_RE.match(path)
             if m:
                 self.gen(m.group(1))
+            elif path == '/gapi/tally':                # 借用 nginx 里已有的 /tryon/gapi/ 转发，不用改 nginx
+                self.tally()
             elif path == '/login':
                 self.login()
             elif path == '/logout':
@@ -673,6 +706,62 @@ class Handler(BaseHTTPRequestHandler):
         log(f'gen-ok {kind} {model} images={u["images"]} cost={cost} ms={ms}', name, self.ip())
         self.send(200, raw=data)
 
+    # ---------- 使用统计（页面自己报上来的） ----------
+    def tally(self):
+        """记下页面报来的几件事：谁、什么时候、哪类事、几次。不收图片、提示词和 Key。
+        不合规矩的条目直接跳过、照样回成功：页面收到成功才会把这批从本机划掉，否则一条坏数据会卡住后面所有的。"""
+        data = self.json_body()                        # 先把请求读完再判断登录
+        if data is None:
+            self.close_connection = True               # 太大或不是 JSON：可能还有没读完的内容，回完话就断开
+            return self.send(400, {'ok': False, 'error': '请求格式不对'})
+        user = self.session_user()
+        if not user:
+            return self.send(401, {'ok': False, 'error': '登录已过期'})
+        # 要求自定义请求头：别的网站没法让浏览器带着这个头跨站发请求（防止借别人的登录状态刷数）
+        if self.headers.get('X-Requested-With') != 'tryon-page':
+            return self.send(403, {'ok': False, 'error': '请求来源不对'})
+        events = data.get('events')
+        if not isinstance(events, list) or not 0 < len(events) <= MAX_TALLY_EVENTS:
+            return self.send(400, {'ok': False, 'error': '请求格式不对'})
+        name, t, rows = user['name'], now(), []
+        for e in events:
+            if not isinstance(e, dict):
+                continue
+            typ, kind, item, eid = e.get('type'), e.get('kind'), e.get('item', ''), e.get('id')
+            if not isinstance(typ, str) or not isinstance(kind, str) or kind not in TALLY_KINDS.get(typ, ()):
+                continue
+            # 用 fullmatch：match 配 $ 会放过末尾多一个换行符的字符串
+            if not isinstance(item, str) or not ITEM_RE.fullmatch(item) or not isinstance(eid, str) or not EID_RE.fullmatch(eid):
+                continue
+            n = e.get('n', 1) if typ == 'image' else 1   # 张数只有出图才看；Skill、Key 一件事就是 1 次
+            ago = e.get('ago', 0)                        # 这件事发生在多少秒以前（页面攒着后来才报的，按发生的时间记）
+            if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= 16:
+                continue
+            if isinstance(ago, bool) or not isinstance(ago, (int, float)) or ago != ago:   # 最后一项是排除 NaN
+                continue
+            rows.append((t - int(min(max(ago, 0), TALLY_MAX_AGO)), name, typ, kind, item, n, eid))
+        with TALLY_LOCK:
+            win = TALLY_RATE.get(name)
+            if not win or t - win[0] >= 60:
+                win = TALLY_RATE[name] = [t, 0]
+            over = win[1] + len(rows) > TALLY_PER_MIN
+            if not over:
+                win[1] += len(rows)
+        if over:                                        # 页面会留着这批，下次再报
+            log(f'tally-busy rows={len(rows)}', name, self.ip())
+            return self.send(429, {'ok': False, 'error': '报得太频繁，稍后再报'})
+        saved = 0
+        try:
+            with closing(db()) as c:
+                c.execute('BEGIN')
+                for r in rows:                          # 同一账号同一编号已经记过的，直接忽略
+                    saved += c.execute('INSERT OR IGNORE INTO events(ts, user, type, kind, item, n, eid) VALUES(?, ?, ?, ?, ?, ?, ?)', r).rowcount
+                c.execute('COMMIT')
+        except sqlite3.Error as e:                      # 没记上：告诉页面失败，它会留着下次再报
+            log(f'tally-fail {type(e).__name__}: {e}', name, self.ip())
+            return self.send(503, {'ok': False, 'error': '暂时记不上，稍后再报'})
+        self.send(200, {'ok': True, 'saved': saved, 'skipped': len(events) - len(rows)})
+
     # ---------- 后台 ----------
     def require_admin(self, write=False):
         user = self.session_user()
@@ -710,6 +799,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.export(q)
         if what == 'settings':
             return self.send(200, self.settings_view())
+        if what == 'activity':
+            return self.send(200, self.activity(q))
+        if what == 'activity-records':
+            return self.send(200, self.activity_records(q))
+        if what == 'activity.csv':
+            return self.activity_export(q)
         self.send(404, {'ok': False})
 
     def admin_post(self, what, data, admin):
@@ -814,6 +909,82 @@ class Handler(BaseHTTPRequestHandler):
                         '' if r['ms'] is None else f"{r['ms'] / 1000:.1f}", r['err'] or ''])
         data = ('﻿' + buf.getvalue()).encode('utf-8')   # 带 BOM，Excel 直接打开不乱码
         fname = f'tryon-usage-{rng}-{day_str()}.csv'
+        self.send(200, raw=data, ctype='text/csv; charset=utf-8', headers=[('Content-Disposition', f'attachment; filename="{fname}"')])
+
+    # ---------- 使用统计（数据是页面自报的，见 tally） ----------
+    def activity(self, q):
+        """每个账号在这段时间出了几张图（分功能）、每个 Skill 被打开 / 下载 / 复制口令几次。"""
+        try:
+            rng, (lo, hi) = self.bounds(q)
+        except ValueError as e:
+            return {'ok': False, 'error': str(e)}
+        with closing(db()) as c:
+            users = [dict(r) for r in c.execute('SELECT name, role, login_ok, note FROM users ORDER BY name')]
+            agg = c.execute('SELECT user, type, kind, item, SUM(n) AS n FROM events WHERE ts>=? AND ts<?'
+                            ' GROUP BY user, type, kind, item', (lo, hi)).fetchall()
+            # 下面两项不分时间段：Key 只要检测通过过就算接好了；“最近使用”是最后一次出图或用 Skill 的时间
+            key_ts = {r['user']: r['t'] for r in c.execute("SELECT user, MAX(ts) AS t FROM events WHERE type='key' GROUP BY user")}
+            last = {r['user']: r['t'] for r in c.execute(
+                "SELECT user, MAX(ts) AS t FROM events WHERE type IN ('image', 'skill') GROUP BY user")}
+        kinds, acts = TALLY_KINDS['image'], TALLY_KINDS['skill']
+
+        def blank():
+            return {'images': 0, **{k: 0 for k in kinds}, **{'skill_' + a: 0 for a in acts}, 'skills': {}}
+        per, skills = {}, {}
+        for r in agg:
+            u = per.setdefault(r['user'], blank())
+            if r['type'] == 'image' and r['kind'] in kinds:
+                u['images'] += r['n']
+                u[r['kind']] += r['n']
+            elif r['type'] == 'skill' and r['kind'] in acts:
+                u['skill_' + r['kind']] += r['n']
+                u['skills'].setdefault(r['item'], {a: 0 for a in acts})[r['kind']] += r['n']
+                s = skills.setdefault(r['item'], {**{a: 0 for a in acts}, 'users': set()})
+                s[r['kind']] += r['n']
+                s['users'].add(r['user'])
+        known = {u['name'] for u in users}
+        users += [{'name': n, 'role': 'gone', 'login_ok': 0, 'note': '（账号已不存在）'} for n in sorted(per) if n not in known]
+        rows = [{**u, **(per.get(u['name']) or blank()), 'key_ts': key_ts.get(u['name']), 'last_ts': last.get(u['name'])} for u in users]
+        totals = {k: sum(r[k] for r in rows) for k in ('images',) + kinds + tuple('skill_' + a for a in acts)}
+        totals['active'] = sum(1 for r in rows if r['images'] or any(r['skill_' + a] for a in acts))
+        totals['key_users'] = sum(1 for r in rows if r['key_ts'] and r['role'] != 'gone')
+        return {'ok': True, 'range': rng, 'from': day_str(lo) if lo else None, 'to': day_str(hi - 1) if hi < FOREVER else None,
+                'users': rows, 'totals': totals,
+                'skills': {k: {**{a: v[a] for a in acts}, 'users': len(v['users'])} for k, v in skills.items()}}
+
+    def activity_records(self, q):
+        try:
+            _, (lo, hi) = self.bounds(q)
+            limit = min(2000, max(1, int(q.get('limit') or 200)))
+        except ValueError as e:
+            return {'ok': False, 'error': str(e)}
+        sql, args = 'SELECT ts, user, type, kind, item, n FROM events WHERE ts>=? AND ts<?', [lo, hi]
+        if q.get('user'):
+            sql += ' AND user=?'
+            args.append(q['user'])
+        sql += ' ORDER BY ts DESC, id DESC LIMIT ?'
+        args.append(limit)
+        with closing(db()) as c:
+            return {'ok': True, 'records': [dict(r) for r in c.execute(sql, args)]}
+
+    def activity_export(self, q):
+        try:
+            rng, (lo, hi) = self.bounds(q)
+        except ValueError as e:
+            return self.send(400, {'ok': False, 'error': str(e)})
+        with closing(db()) as c:
+            rows = c.execute('SELECT ts, user, type, kind, item, n FROM events WHERE ts>=? AND ts<? ORDER BY ts, id', (lo, hi)).fetchall()
+        types = {'image': '出图', 'skill': 'Skill', 'key': '自己的 Key'}
+        kinds = {'cloth': '换衣服', 'head': '换模特头', 'batch': '批量换装', 'calib': '换头校准', 'view': '打开详情',
+                 'download': '下载', 'copy': '复制口令', 'ok': '检测通过'}
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(['时间', '账号', '类别', '具体', '清晰度或 Skill 编号', '张数或次数'])
+        for r in rows:
+            w.writerow([time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(r['ts'])), r['user'], types.get(r['type'], r['type']),
+                        kinds.get(r['kind'], r['kind']), r['item'], r['n']])
+        data = ('﻿' + buf.getvalue()).encode('utf-8')   # 带 BOM，Excel 直接打开不乱码
+        fname = f'tryon-activity-{rng}-{day_str()}.csv'
         self.send(200, raw=data, ctype='text/csv; charset=utf-8', headers=[('Content-Disposition', f'attachment; filename="{fname}"')])
 
     def user_update(self, data, admin):
@@ -1008,7 +1179,7 @@ def main(argv):
       server.py set-setting <键>       从标准输入读值写进设置（钥匙走这里，不出现在命令行和日志里）
                                        键：upstream_key / upstream_base / upstream_auth / upstream_proxy
       server.py reset-password <账号>  从标准输入读 {"salt","iter","hash"}（本机算好的哈希）
-      server.py stats                  打印账号数和用量条数（部署自检用）
+      server.py stats                  打印账号数、用量条数和页面自报的使用记录条数（部署自检用）
     """
     cmd = argv[1] if len(argv) > 1 else 'serve'
     if cmd == 'serve':
@@ -1031,6 +1202,7 @@ def main(argv):
             print(json.dumps({'users': c.execute('SELECT COUNT(*) FROM users').fetchone()[0],
                               'admins': c.execute("SELECT COUNT(*) FROM users WHERE role='admin'").fetchone()[0],
                               'usage_rows': c.execute('SELECT COUNT(*) FROM usage').fetchone()[0],
+                              'event_rows': c.execute('SELECT COUNT(*) FROM events').fetchone()[0],
                               'key_set': bool(get_settings(c)['upstream_key'])}))
     else:
         print(main.__doc__)

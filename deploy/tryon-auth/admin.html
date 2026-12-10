@@ -6,7 +6,10 @@
 <meta name="robots" content="noindex">
 <title>试衣间后台</title>
 <style>
-/* 试衣间后台：看每个账号的用量和费用，开关登录 / 生图，设上限，加人，改设置。数据全部来自 /tryon/admin/api/。 */
+/* 试衣间后台。两个页面，右上角切换：
+   使用统计：每个账号出了几张图、用了哪些 Skill、各几次（学员用自己的 Key 直连 AI，数字是网页自己报上来的）。
+   账号管理：开关登录、加人、重置密码；以及“由服务器代为转发”那种用法的用量、费用、生图开关和每日上限。
+   数据全部来自 /tryon/admin/api/。 */
 :root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--ink2:#6e6e73;--ink3:#a1a1a6;--sep:rgba(60,60,67,.13);--fill:rgba(118,118,128,.12);
   --blue:#0071e3;--green:#248a3d;--red:#d70015;--orange:#c93400;--shadow:0 8px 30px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.08)}
 *{box-sizing:border-box}
@@ -51,7 +54,7 @@ main{padding:20px 24px 60px;max-width:1440px;margin:0 auto}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--sep);white-space:nowrap;vertical-align:middle}
 th{font-size:12px;color:var(--ink2);font-weight:600;background:#fafafc;position:sticky;top:0}
-th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--ink)}
+th.sortable,th.asort{cursor:pointer;user-select:none}th.sortable:hover,th.asort:hover{color:var(--ink)}
 th .arr{font-size:10px;margin-left:2px}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 tr.off td{color:var(--ink3)}
@@ -64,6 +67,12 @@ tr:hover td{background:#fafafd}
 .sub{display:block;color:var(--ink3);font-size:11px}
 .cost b{font-weight:600}
 .empty{padding:40px;text-align:center;color:var(--ink2)}
+/* 使用统计 */
+.sk{display:block;font-size:12px;color:var(--ink2);line-height:1.7}
+.sk b{color:var(--ink);font-weight:600;margin-right:6px}
+.dim{color:var(--ink3)}
+.hint{color:var(--ink2);font-size:12px;margin:0 4px 14px;line-height:1.7}
+.panel h2{margin:0;font-size:14px;font-weight:600}
 /* 抽屉：单个账号明细 */
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(860px,100%);background:var(--bg);box-shadow:var(--shadow);z-index:20;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s}
 .drawer.open{transform:none}
@@ -100,6 +109,7 @@ select.tx{appearance:auto}
 <body>
 <header>
   <div class="brand">试衣间后台 <small id="models"></small></div>
+  <div class="seg" id="view"><button data-v="stats" class="on">使用统计</button><button data-v="accounts">账号管理</button></div>
   <div class="seg" id="range">
     <button data-v="today" class="on">今天</button><button data-v="7d">近 7 天</button><button data-v="month">本月</button><button data-v="lastmonth">上月</button><button data-v="all">全部</button>
   </div>
@@ -114,6 +124,39 @@ select.tx{appearance:auto}
 </header>
 
 <main>
+  <!-- 使用统计：网页自己报上来的出图张数和 Skill 使用次数 -->
+  <div id="vStats">
+    <section class="cards">
+      <div class="c"><span>出图</span><b id="aImages">–</b><small id="aImagesSub"></small></div>
+      <div class="c"><span>用过的账号</span><b id="aActive">–</b><small id="aUsers"></small></div>
+      <div class="c"><span>已接好 Key 的账号</span><b id="aKey">–</b><small>自己的 Key 检测通过过（不分时间段）</small></div>
+      <div class="c"><span>Skill 下载</span><b id="aDl">–</b><small id="aView"></small></div>
+      <div class="c"><span>Skill 复制口令</span><b id="aCopy">–</b><small>次</small></div>
+    </section>
+    <section class="panel" style="margin-bottom:18px">
+      <div class="tools"><h2>每个 Skill 用了多少次</h2><span class="range-note" id="aRangeNote"></span></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Skill</th><th class="num">打开详情</th><th class="num">下载</th><th class="num">复制口令</th><th class="num">用过的人数</th></tr></thead>
+        <tbody id="aSkills"><tr><td colspan="5" class="empty">加载中…</td></tr></tbody>
+      </table></div>
+    </section>
+    <section class="panel">
+      <div class="tools"><h2>每个账号</h2><input class="tx search" id="aq" placeholder="搜索账号或备注" type="search"></div>
+      <div class="scroll"><table>
+        <thead><tr>
+          <th class="asort" data-k="name">账号</th><th>备注</th><th class="asort" data-k="key_ts">自己的 Key</th>
+          <th class="num asort" data-k="images">出图</th><th class="num asort" data-k="cloth">换衣服</th><th class="num asort" data-k="headAll">换模特头</th><th class="num asort" data-k="batch">批量换装</th>
+          <th class="asort" data-k="skillAll">用了哪些 Skill</th><th class="asort" data-k="last_ts">最近使用</th><th>操作</th>
+        </tr></thead>
+        <tbody id="aRows"><tr><td colspan="10" class="empty">加载中…</td></tr></tbody>
+      </table></div>
+    </section>
+    <p class="hint" style="margin-top:12px">学员用自己的 Key 直接连谷歌出图，不经过这台服务器，所以这里的张数和次数是学员的网页自己报上来的：用来看大家用得怎么样，不是账单；学员断网时会晚一点补报。“出图”算的是 AI 成功返回的每一张，包括换头第 1 步的校准头。Skill 是装进学员自己的 AI 助手里用的，这里能看到在网站上“打开详情、下载、复制口令”的次数，看不到在外面实际运行了几次。</p>
+  </div>
+
+  <!-- 账号管理（以及“由服务器代为转发”的用量和费用） -->
+  <div id="vAccounts" hidden>
+  <p class="hint">这一页管账号：加人、重置密码、停用登录。页面上的出图、费用、生图开关和每日上限，只对“由服务器代为转发”的生成起作用；现在学员都用自己的 Key，这几项会是 0，每人出了多少图请看「使用统计」。</p>
   <div id="banners"></div>
   <section class="cards">
     <div class="c"><span>出图</span><b id="kImages">–</b><small id="kImageCalls"></small></div>
@@ -143,12 +186,13 @@ select.tx{appearance:auto}
     </div>
   </section>
   <p style="color:var(--ink3);font-size:12px;margin:12px 4px">费用按谷歌官方单价 × 每次返回的实际用量估算，实际以谷歌账单为准；人民币按“设置”里的汇率折算。关掉“登录”会立刻把他踢下线；关掉“生图”他还能登录、用本地功能，但不能调 AI。</p>
+  </div>
 </main>
 
 <aside class="drawer" id="drawer" aria-label="账号明细">
   <div class="dh"><h3 id="dTitle">明细</h3><button class="btn" id="dClose">关闭</button></div>
   <div class="db"><div class="panel"><div class="scroll"><table>
-    <thead><tr><th>时间</th><th>类型</th><th>结果</th><th class="num">张数</th><th>清晰度</th><th class="num">费用</th><th class="num">耗时</th><th>说明</th></tr></thead>
+    <thead><tr id="dHead"></tr></thead>
     <tbody id="dRows"></tbody></table></div></div>
     <p class="cap" id="dNote" style="color:var(--ink2);font-size:12px"></p></div>
 </aside>
@@ -214,6 +258,8 @@ select.tx{appearance:auto}
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const API = '/tryon/admin/api/';
   let RANGE = 'today', DATA = null, ME = '', SORT = { k: 'cost', dir: -1 }, timer = 0;
+  // VIEW：现在看的是哪一页（stats 使用统计 / accounts 账号管理）；ACT：使用统计的数据；SKILLS：Skill 编号 -> 名称（从网站的 Skill 清单里读）
+  let VIEW = location.hash === '#accounts' ? 'accounts' : 'stats', ACT = null, ASORT = { k: 'images', dir: -1 }, SKILLS = {};
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad = n => String(n).padStart(2, '0');
   const rate = () => (DATA ? DATA.usd_cny : 6.71);
@@ -261,7 +307,7 @@ select.tx{appearance:auto}
     const gen = $('#genSw'); gen.setAttribute('aria-checked', d.gen_enabled); $('#genText').textContent = d.gen_enabled ? 'AI 生成：开' : 'AI 生成：已暂停';
     $('#genWrap').classList.toggle('off', !d.gen_enabled);
     const b = [];
-    if (!d.key_set) b.push('<div class="banner">还没设置 AI 钥匙，大家现在生不了图。<button class="btn" data-open-settings>去设置</button></div>');
+    if (!d.key_set) b.push('<div class="banner">服务器上还没设置 AI 钥匙：“由服务器代为转发”的生成用不了。学员用自己的 Key 出图不受影响。<button class="btn" data-open-settings>去设置</button></div>');
     if (!d.gen_enabled) b.push('<div class="banner">已暂停所有人的 AI 生成（登录和本地功能不受影响）。<button class="btn" id="bResume">恢复</button></div>');
     if (t.unpriced) b.push(`<div class="banner">有 ${t.unpriced} 次调用的模型没设价格，费用没算进去。<button class="btn" data-open-settings>去设价格</button></div>`);
     $('#banners').innerHTML = b.join('');
@@ -303,8 +349,97 @@ select.tx{appearance:auto}
   }));
   $('#range').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    RANGE = b.dataset.v; $$('#range button').forEach(x => x.classList.toggle('on', x === b)); load();
+    RANGE = b.dataset.v; $$('#range button').forEach(x => x.classList.toggle('on', x === b)); refresh();
   });
+
+  // ---------- 使用统计 ----------
+  const dim = s => `<span class="dim">${s}</span>`;
+  const skillName = id => SKILLS[id] || id;
+  async function loadAct(quiet) {
+    try { ACT = await api('activity?range=' + RANGE); }
+    catch (e) { if (!quiet) toast(e.message, true); return; }
+    renderAct();
+  }
+  function renderAct() {
+    const d = ACT, t = d.totals;
+    $('#aImages').textContent = t.images;
+    $('#aImagesSub').textContent = `张 · 换衣服 ${t.cloth} · 换模特头 ${t.head + t.calib} · 批量 ${t.batch}`;
+    $('#aActive').textContent = t.active; $('#aUsers').textContent = `共 ${d.users.filter(u => u.role !== 'gone').length} 个账号`;
+    $('#aKey').textContent = t.key_users;
+    $('#aDl').textContent = t.skill_download; $('#aView').textContent = `次 · 打开详情 ${t.skill_view} 次`;
+    $('#aCopy').textContent = t.skill_copy;
+    $('#aRangeNote').textContent = d.from ? (d.from === d.to ? d.from : `${d.from} 至 ${d.to}`) : '全部时间';
+    // 清单里有的 Skill 都列出来（没人用也显示 0），再加上记录里出现过、但清单里已经没有的
+    const zero = { view: 0, download: 0, copy: 0, users: 0 }, score = id => { const s = d.skills[id] || zero; return s.download * 100 + s.copy * 100 + s.view; };
+    const ids = [...new Set([...Object.keys(SKILLS), ...Object.keys(d.skills)])].sort((a, b) => score(b) - score(a) || a.localeCompare(b));
+    $('#aSkills').innerHTML = ids.length ? ids.map(id => {
+      const s = d.skills[id] || zero, n = v => v ? v : dim('0');
+      return `<tr><td class="name"><b>${esc(skillName(id))}</b>${SKILLS[id] ? `<span class="sub">${esc(id)}</span>` : ''}</td><td class="num">${n(s.view)}</td><td class="num">${n(s.download)}</td><td class="num">${n(s.copy)}</td><td class="num">${n(s.users)}</td></tr>`;
+    }).join('') : '<tr><td colspan="5" class="empty">这段时间还没有人用过 Skill</td></tr>';
+    renderActRows();
+  }
+  function renderActRows() {
+    if (!ACT) return;
+    const q = $('#aq').value.trim().toLowerCase(), k = ASORT.k;
+    // 换模特头一列把第 1 步的校准头也算进去，这样 换衣服 + 换模特头 + 批量换装 = 出图
+    const val = (u, key) => key === 'headAll' ? u.head + u.calib : key === 'skillAll' ? u.skill_view + u.skill_download + u.skill_copy : (u[key] ?? -1);
+    const rows = ACT.users.filter(u => !q || u.name.includes(q) || (u.note || '').toLowerCase().includes(q));
+    rows.sort((a, b) => { const av = val(a, k), bv = val(b, k); if (av < bv) return -ASORT.dir; if (av > bv) return ASORT.dir; return a.name.localeCompare(b.name); });
+    $$('th.asort').forEach(th => { const on = th.dataset.k === k; th.innerHTML = th.textContent.replace(/[▲▼]$/, '') + (on ? `<span class="arr">${ASORT.dir > 0 ? '▲' : '▼'}</span>` : ''); });
+    if (!rows.length) { $('#aRows').innerHTML = `<tr><td colspan="10" class="empty">${q ? '没有符合的账号' : '还没有账号'}</td></tr>`; return; }
+    const n = v => v ? `<b>${v}</b>` : dim('0');
+    $('#aRows').innerHTML = rows.map(u => {
+      const sk = Object.keys(u.skills).sort((a, b) => skillName(a).localeCompare(skillName(b)));
+      return `<tr class="${!u.login_ok ? 'off' : ''}" data-name="${esc(u.name)}">
+        <td class="name"><b>${esc(u.name)}</b>${u.role === 'admin' ? '<span class="tag admin">管理员</span>' : ''}${!u.login_ok && u.role !== 'gone' ? '<span class="tag">已停用</span>' : ''}</td>
+        <td>${esc(u.note)}</td>
+        <td>${u.key_ts ? `<span class="st-ok">已接好</span><span class="sub">${ago(u.key_ts)} 检测通过</span>` : dim('还没接')}</td>
+        <td class="num">${n(u.images)}</td>
+        <td class="num">${u.cloth || dim('0')}</td>
+        <td class="num">${u.head + u.calib || dim('0')}${u.calib ? `<span class="sub">含校准头 ${u.calib} 张</span>` : ''}</td>
+        <td class="num">${u.batch || dim('0')}</td>
+        <td>${sk.length ? sk.map(id => { const s = u.skills[id]; return `<span class="sk"><b>${esc(skillName(id))}</b>打开 ${s.view} · 下载 ${s.download} · 复制口令 ${s.copy}</span>`; }).join('') : dim('—')}</td>
+        <td>${ago(u.last_ts)}</td>
+        <td><button class="link" data-act="adetail">明细</button></td>
+      </tr>`;
+    }).join('');
+  }
+  $('#aq').addEventListener('input', renderActRows);
+  $$('th.asort').forEach(th => th.addEventListener('click', () => {
+    const k = th.dataset.k; ASORT = ASORT.k === k ? { k, dir: -ASORT.dir } : { k, dir: k === 'name' ? 1 : -1 }; renderActRows();
+  }));
+  $('#aRows').addEventListener('click', e => {
+    const el = e.target.closest('[data-act=adetail]'); if (!el) return;
+    const u = ACT.users.find(x => x.name === el.closest('tr').dataset.name); if (u) openActDrawer(u);
+  });
+  async function openActDrawer(u) {
+    $('#dTitle').textContent = `${u.name} · ${$('#range .on').textContent}的使用记录`;
+    $('#dHead').innerHTML = '<th>时间</th><th>做了什么</th><th>清晰度 / Skill</th><th class="num">张数 / 次数</th>';
+    $('#dRows').innerHTML = '<tr><td colspan="8" class="empty">加载中…</td></tr>'; $('#dNote').textContent = ''; $('#drawer').classList.add('open');
+    const T = { image: { cloth: '换衣服，出图', head: '换模特头，出图', batch: '批量换装，出图', calib: '换模特头第 1 步，出校准头' },
+      skill: { view: '打开 Skill 详情', download: '下载 Skill', copy: '复制 Skill 口令' }, key: { ok: '自己的 Key 检测通过' } };
+    try {
+      const j = await api(`activity-records?range=${RANGE}&user=${encodeURIComponent(u.name)}&limit=500`);
+      $('#dRows').innerHTML = j.records.length ? j.records.map(r => `<tr>
+        <td>${fullTime(r.ts)}</td><td>${(T[r.type] && T[r.type][r.kind]) || esc(r.type + ' ' + r.kind)}</td>
+        <td>${esc(r.type === 'skill' ? skillName(r.item) : r.item)}</td><td class="num">${r.n}</td></tr>`).join('') : '<tr><td colspan="8" class="empty">这段时间没有记录</td></tr>';
+      $('#dNote').textContent = j.records.length >= 500 ? '只显示最近 500 条，完整记录请用“导出使用记录”。' : '';
+    } catch (e) { $('#dRows').innerHTML = `<tr><td colspan="8" class="empty">${esc(e.message)}</td></tr>`; }
+  }
+
+  // ---------- 两个页面之间切换 ----------
+  const refresh = quiet => (VIEW === 'stats' ? loadAct(quiet) : load(quiet));
+  function setView(v) {
+    VIEW = v === 'accounts' ? 'accounts' : 'stats';
+    $('#vStats').hidden = VIEW !== 'stats'; $('#vAccounts').hidden = VIEW !== 'accounts';
+    $$('#view button').forEach(b => b.classList.toggle('on', b.dataset.v === VIEW));
+    // 全员生成开关和“设置”都是“由服务器代为转发”用的，只在账号管理页显示
+    $('#genWrap').hidden = $('#btnSettings').hidden = VIEW !== 'accounts';
+    $('#btnExport').textContent = VIEW === 'stats' ? '导出使用记录' : '导出明细';
+    history.replaceState(null, '', VIEW === 'accounts' ? '#accounts' : location.pathname + location.search);
+    refresh();
+  }
+  $('#view').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v !== VIEW) setView(b.dataset.v); });
 
   // ---------- 表格里的操作 ----------
   async function updateUser(name, patch, okMsg) {
@@ -356,6 +491,7 @@ select.tx{appearance:auto}
   // ---------- 明细抽屉 ----------
   async function openDrawer(u) {
     $('#dTitle').textContent = `${u.name} · ${$('#range .on').textContent}的明细`;
+    $('#dHead').innerHTML = '<th>时间</th><th>类型</th><th>结果</th><th class="num">张数</th><th>清晰度</th><th class="num">费用</th><th class="num">耗时</th><th>说明</th>';
     $('#dRows').innerHTML = '<tr><td colspan="8" class="empty">加载中…</td></tr>'; $('#drawer').classList.add('open');
     try {
       const j = await api(`records?range=${RANGE}&user=${encodeURIComponent(u.name)}&limit=500`);
@@ -426,13 +562,18 @@ select.tx{appearance:auto}
     catch (e) { out.style.color = 'var(--red)'; out.textContent = e.message; }
     $('#sTest').disabled = false;
   };
-  $('#btnExport').onclick = () => { location.href = API + 'export.csv?range=' + RANGE; };
+  $('#btnExport').onclick = () => { location.href = API + (VIEW === 'stats' ? 'activity.csv' : 'export.csv') + '?range=' + RANGE; };
 
   // ---------- 启动 ----------
   fetch('/tryon/api/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(j => { if (j) { ME = j.user; $('#me').textContent = j.user; if (DATA) renderRows(); } }).catch(() => {});
-  load();
+  // Skill 的名称：网站上那份 Skill 清单（首页两排 Skill 用的同一份）。读不到就显示编号
+  fetch('/tryon/skills/index.json', { credentials: 'same-origin', cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
+    for (const s of (j && j.skills) || []) if (s && s.id) SKILLS[s.id] = s.name || s.id;
+    if (ACT) renderAct();
+  }).catch(() => {});
+  setView(VIEW);
   // 每分钟自动刷新一次（页面在前台、没开弹窗时）
-  timer = setInterval(() => { if (!document.hidden && $$('.modal').every(m => m.hidden) && !document.activeElement.matches('input')) load(true); }, 60000);
+  timer = setInterval(() => { if (!document.hidden && $$('.modal').every(m => m.hidden) && !document.activeElement.matches('input')) refresh(true); }, 60000);
 })();
 </script>
 </body>
