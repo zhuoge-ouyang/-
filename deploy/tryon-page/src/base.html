@@ -454,17 +454,8 @@ details.adv[open]>summary{margin-bottom:8px}
   <section class="pane" data-pane="5" hidden>
     <button class="btn link back" data-back>‹ 上一步</button>
     <h2>回擦精修与下载</h2>
-    <p class="lead">已自动回擦保护未改部位；领口、发丝有小瑕疵，直接用画布下方画笔轻抹即净。</p>
+    <p class="lead">领口、发丝有小瑕疵，直接用画布下方画笔轻抹即净。</p>
     <div class="gens" id="gens"></div>
-    <div class="card retouch-card" id="retouchCard">
-      <div class="r"><span>自动回擦原图</span><div class="x"><span class="cap" id="protectInfo"></span><button class="sw" id="swProtect" role="switch" aria-checked="true" aria-label="自动回擦原图"></button></div></div>
-      <div id="protectBody">
-        <div class="r col"><p class="cap">受保护部位（自动擦回原图，点击开关）</p><div class="chips" id="protectChips"></div><p class="cap" id="protectTip" style="margin-top:4px"></p></div>
-        <div class="r"><span>保护收放</span><div class="x"><input type="range" id="rProtGrow" min="-20" max="20" value="-2"><span class="v" id="vProtGrow"></span></div></div>
-        <div class="r"><span>回擦柔化</span><div class="x"><input type="range" id="rProtFeather" min="0" max="40" value="8"><span class="v" id="vProtFeather"></span></div></div>
-      </div>
-      <div class="r"><div class="rt-actions" style="width:100%"><button class="btn sm rt-btn-mask" id="btnShowProt" title="在画面上以淡红色标出正在保护回原图的区域">显示保护区</button><button class="btn sm rt-btn-guide" id="btnShowGuide" hidden title="叠加原图裸脸轮廓虚线，一眼核对新头有没有变大或偏移">原脸轮廓</button><button class="btn sm" id="btnResetRt" disabled>重置手修</button></div></div>
-    </div>
     <div class="card">
       <div class="r"><span>自动校色</span><div class="x"><span class="cap" id="cmInfo"></span><button class="sw" id="swColor" role="switch" aria-checked="true" aria-label="自动校色"></button></div></div>
       <div class="r" id="rowColor"><span>校色强度</span><div class="x"><input type="range" id="rColor" min="0" max="100" value="100"><span class="v" id="vColor"></span></div></div>
@@ -472,7 +463,7 @@ details.adv[open]>summary{margin-bottom:8px}
     </div>
     <div class="foot">
       <button class="btn pri big" id="btnPng" disabled>下载成品</button>
-      <div style="display:flex;gap:8px"><button class="btn" style="flex:1" id="btnSaveHist" disabled title="把包含当前自动回擦和手动修边后的最终成品存入「我的作品」">存精修到作品</button><button class="btn" style="flex:1" id="btnPatch" disabled title="AI 生成的那块局部图，已按当前“自动校色”设置追色，保持 AI 原始清晰度">下载局部图</button></div>
+      <div style="display:flex;gap:8px"><button class="btn" style="flex:1" id="btnSaveHist" disabled title="把包含当前手动修边后的最终成品存入「我的作品」">存精修到作品</button><button class="btn" style="flex:1" id="btnPatch" disabled title="AI 生成的那块局部图，已按当前“自动校色”设置追色，保持 AI 原始清晰度">下载局部图</button></div>
       <button class="btn sm shrink-btn" id="btnShrinkRetry" hidden title="觉得新头还是略大？一键追加“缩小头型”强约束并立刻重抽">头偏大？收小头型重抽</button>
       <div style="display:flex;gap:8px"><button class="btn" style="flex:1" id="btnAgain">再生成几张</button><button class="btn" style="flex:1" id="btnOther">换件衣服</button></div>
       <button class="btn link" id="btnNewPhoto">换一张照片</button>
@@ -519,13 +510,13 @@ details.adv[open]>summary{margin-bottom:8px}
     </div>
     <div class="hud hud5" id="hud5" hidden>
       <button class="ibtn rt-orig on" data-rt="orig" title="擦回原图：涂抹处还原为原图（B）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h13M16.5 3.5l4 4a1.5 1.5 0 010 2L10 20H6l-3-3a1.5 1.5 0 010-2L14.5 3.5a1.5 1.5 0 012 0z"/></svg>擦回原图</button>
-      <button class="ibtn rt-ai" data-rt="ai" title="恢复 AI：涂抹处显示 AI 生成效果，可突破自动保护（E）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 2.6a2 2 0 012.9 2.9L10 16.8 7.2 14z"/><path d="M7 14c-2 0-3.5 1.5-3.5 3.5 0 1.5-.8 2.5-1.5 3 3 .5 7-1 7-4"/></svg>恢复 AI</button>
+      <button class="ibtn rt-ai" data-rt="ai" title="恢复 AI：涂抹处显示 AI 生成效果（E）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 2.6a2 2 0 012.9 2.9L10 16.8 7.2 14z"/><path d="M7 14c-2 0-3.5 1.5-3.5 3.5 0 1.5-.8 2.5-1.5 3 3 .5 7-1 7-4"/></svg>恢复 AI</button>
       <button class="ibtn" data-rt="hand" title="抓手平移（H 或按住空格）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 00-4 0v4M14 10V4a2 2 0 00-4 0v6M10 10V5a2 2 0 00-4 0v9l-1.8-1.8a2 2 0 00-2.8 2.8l4.7 4.7A5 5 0 009.6 21H14a6 6 0 006-6v-4a2 2 0 00-4 0"/></svg></button>
       <span class="sep"></span>
       <div class="size" title="修边笔刷大小（[ ]）"><input type="range" id="rRtBrush" min="6" max="200" value="44"><span class="v" id="vRtBrush"></span></div>
       <div class="soft" title="笔刷边缘柔化程度"><span class="lab">柔边</span><input type="range" id="rRtSoft" min="0" max="100" value="55"><span class="v" id="vRtSoft"></span></div>
       <span class="sep"></span>
-      <button class="ibtn rt-mask" id="btnRtMask" title="叠加红色遮罩，看清哪里正在被保护回原图">红遮罩</button>
+      <button class="ibtn rt-mask" id="btnRtMask" title="叠加红色遮罩，看清哪里被手修擦回了原图">红遮罩</button>
       <button class="ibtn rt-guide" id="btnRtGuide" hidden title="叠加原图裸脸轮廓线，一眼对比头有没有变大">原脸线</button>
       <button class="ibtn" id="btnRtUndo" title="撤销修边（⌘Z）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
       <button class="ibtn" id="btnRtRedo" title="重做修边（⇧⌘Z）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
@@ -1626,7 +1617,7 @@ async function runGo() {
   $('#stages').hidden = false; ['infer', 'gen', 'paste'].forEach(k => stage(k, ''));
   stage('infer', '', head ? '分析头部与模特、写提示词' : '分析衣服、写提示词');
   stage('gen', '', head ? '生成换头图' : '生成试穿图');
-  stage('paste', '', head ? '贴回并自动回擦保原衣' : '贴回校色并自动保原头');
+  stage('paste', '', head ? '贴回并自动对齐肩衣' : '贴回原图并自动校色');
   $('#liveBox').hidden = false; $('#log').innerHTML = '';
   let tick = 0;
   try {
@@ -1672,8 +1663,8 @@ async function runGo() {
     S.genSel = first; renderGens(); await openAI(ok[0], first);
     const histMode = head ? (HS.scope === 'face' ? (activeCalib() ? '仅换脸·精修' : '仅换脸') : (activeCalib() ? '换头·精修' : '换头')) : '单件';
     for (const b of ok) { const ai = await blobToCanvas(b), res = composite(S.mask, S.rect, ai); histAdd({ res: await toBlob(res, 'image/jpeg', 0.95), patch: await toBlob(patchOf(ai, composite.cm), 'image/png'), clothId: curId(), clothName: curName(), mode: histMode }); }
-    stage('paste', 'done'); log(head ? (HS.scope === 'face' ? '已贴回照片并自动锁死原发型与实拍衣服' : '已贴回照片并自动对齐肩衣、保护实拍衣服') : '已贴回照片并自动回擦保护原图头部', 'ok'); goStep(5);
-    status(`完成！生成了 ${ok.length} 张，已自动回擦保护，可用下方画笔微调`);
+    stage('paste', 'done'); log(head ? '已贴回照片并自动对齐肩衣' : '已贴回照片并完成校色', 'ok'); goStep(5);
+    status(`完成！生成了 ${ok.length} 张，可用下方画笔微调`);
   } catch (e) {
     console.error(e); clearInterval(tick);
     $$('#stages li.doing').forEach(li => { li.className = e.cancel ? '' : 'fail'; const sp = li.querySelector('span'); if (sp) sp.textContent = e.cancel ? '已取消' : e.timeout ? '超时了' : '没成功'; });

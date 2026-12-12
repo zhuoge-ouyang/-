@@ -31,7 +31,7 @@ const PROT_GROUPS = {
 };
 
 const RT = {
-  on: true,
+  on: false,
   sel: {
     cloth: new Set(['Face', 'Sunglasses', 'Hair', 'Hat']),
     head: new Set(['Upper-clothes', 'Dress', 'Scarf', 'Belt', 'Pants', 'Skirt', 'Left-leg', 'Right-leg', 'Left-arm', 'Right-arm', 'Bag', 'Left-shoe', 'Right-shoe']),
@@ -564,49 +564,23 @@ function rtRenderOverlay() {
 }
 
 // 第 5 步修边 UI 渲染与事件绑定
-function rtRenderChips() {
-  const mode = rtMode(), groups = PROT_GROUPS[mode], sel = RT.sel[mode];
-  $('#protectChips').innerHTML = groups.map((g, i) => {
-    const on = g[1].every(l => sel.has(l));
-    return `<button class="chip${on ? ' prot' : ''}" data-pi="${i}">${g[0]}</button>`;
-  }).join('');
-}
-
 function rtSyncSliders() {
-  const mode = rtMode();
-  $('#rProtGrow').value = RT.grow[mode];
-  $('#rProtFeather').value = RT.feather[mode];
-  $('#vProtGrow').textContent = (RT.grow[mode] > 0 ? '+' : '') + RT.grow[mode];
-  $('#vProtFeather').textContent = RT.feather[mode];
-  $('#vRtBrush').textContent = $('#rRtBrush').value;
-  $('#vRtSoft').textContent = $('#rRtSoft').value + '%';
-  ['#rProtGrow', '#rProtFeather', '#rRtBrush', '#rRtSoft'].forEach(sel => {
+  const brush = $('#rRtBrush'), soft = $('#rRtSoft');
+  if (brush && $('#vRtBrush')) $('#vRtBrush').textContent = brush.value;
+  if (soft && $('#vRtSoft')) $('#vRtSoft').textContent = soft.value + '%';
+  ['#rRtBrush', '#rRtSoft'].forEach(sel => {
     const r = $(sel); if (r) r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
   });
 }
 
 function rtRefreshUI() {
-  const mode = rtMode(), groups = PROT_GROUPS[mode], sel = RT.sel[mode];
-  $('#swProtect').setAttribute('aria-checked', String(RT.on));
-  $('#protectBody').hidden = !RT.on;
-  const activeNames = groups.filter(g => g[1].every(l => sel.has(l))).map(g => g[0]);
-  if (!RT.on) $('#protectInfo').textContent = '已关闭';
-  else if (!S.seg) $('#protectInfo').textContent = '未识别部位，可用下方画笔手擦';
-  else $('#protectInfo').textContent = activeNames.length ? `已保：${activeNames.join('、')}` : '未选保护部位';
-  $('#protectTip').textContent = mode === 'head'
-    ? '换整个头默认锁死实拍衣服、手臂与胸口皮肤，不锁背景，既防旧飘发残影也不切新发型；复杂背景可按需点亮“背景”。'
-    : mode === 'head_face'
-      ? '仅换脸默认锁死原图头发、帽子、衣服与背景；若新额头/刘海交界处略硬，可调大“回擦柔化”或用「恢复 AI」轻扫发际线。'
-      : '试衣时默认保护原图脸、头发与帽子防崩脸；若长发压胸有重影，可取消“头发”或用下方画笔轻修发梢。';
-  rtRenderChips();
   rtSyncSliders();
-  $('#btnShowProt').classList.toggle('on', RT.showOverlay);
-  $('#btnRtMask').classList.toggle('on', RT.showOverlay);
-  const g1 = $('#btnShowGuide'), g2 = $('#btnRtGuide');
-  if (g1) { g1.hidden = S.workMode !== 'head'; g1.classList.toggle('on', RT.showGuide); }
+  const maskBtn = $('#btnRtMask');
+  if (maskBtn) maskBtn.classList.toggle('on', RT.showOverlay);
+  const g2 = $('#btnRtGuide');
   if (g2) { g2.hidden = S.workMode !== 'head'; g2.classList.toggle('on', RT.showGuide); }
-  $('#btnResetRt').disabled = !RT.dirty;
-  $('#btnSaveHist').disabled = !S.result;
+  const saveBtn = $('#btnSaveHist');
+  if (saveBtn) saveBtn.disabled = !S.result;
   $$('#hud5 [data-rt]').forEach(b => b.classList.toggle('on', b.dataset.rt === RT.tool));
 }
 
@@ -631,36 +605,10 @@ function rtToggleGuide() {
   if (RT.showGuide) status('青色虚线 = 原图裸脸轮廓，可直观核对新头是否变大或下移');
 }
 
-$('#swProtect').onclick = () => {
-  RT.on = !RT.on;
-  if (RT.on && !S.seg) status('当前照片未自动识别部位，建议回第 3 步识别，或直接用下方画笔手动回擦', true);
-  rtReapplyProtect();
-};
-
-$('#protectChips').addEventListener('click', e => {
-  const b = e.target.closest('[data-pi]'); if (!b) return;
-  const mode = rtMode(), labels = PROT_GROUPS[mode][+b.dataset.pi][1], sel = RT.sel[mode];
-  const on = !labels.every(l => sel.has(l));
-  labels.forEach(l => on ? sel.add(l) : sel.delete(l));
-  rtReapplyProtect();
-});
-
-$('#rProtGrow').addEventListener('input', () => {
-  RT.grow[rtMode()] = +$('#rProtGrow').value;
-  rtSyncSliders();
-  scheduleRtProt();
-});
-$('#rProtFeather').addEventListener('input', () => {
-  RT.feather[rtMode()] = +$('#rProtFeather').value;
-  rtSyncSliders();
-  scheduleRtProt();
-});
 $('#rRtBrush').addEventListener('input', () => { rtSyncSliders(); render(); });
 $('#rRtSoft').addEventListener('input', rtSyncSliders);
 
-$('#btnShowProt').onclick = rtToggleOverlay;
 $('#btnRtMask').onclick = rtToggleOverlay;
-if ($('#btnShowGuide')) $('#btnShowGuide').onclick = rtToggleGuide;
 if ($('#btnRtGuide')) $('#btnRtGuide').onclick = rtToggleGuide;
 $('#hud5').addEventListener('click', e => {
   const b = e.target.closest('[data-rt]');
@@ -668,18 +616,6 @@ $('#hud5').addEventListener('click', e => {
 });
 $('#btnRtUndo').onclick = () => rtRestoreStack(RT.undo, RT.redo);
 $('#btnRtRedo').onclick = () => rtRestoreStack(RT.redo, RT.undo);
-$('#btnResetRt').onclick = () => {
-  if (!S.rect || !RT.dirty) return;
-  rtPushUndo();
-  RT.origX.clearRect(0, 0, RT.origC.width, RT.origC.height);
-  RT.aiX.clearRect(0, 0, RT.aiC.width, RT.aiC.height);
-  RT.dirty = false;
-  rtComposeRect(0, 0, S.rect.w, S.rect.h);
-  rtSaveToCurrentGen();
-  rtRefreshUI();
-  render();
-  status('已重置手动修边，恢复为自动回擦效果');
-};
 $('#btnSaveHist').onclick = async () => {
   if (!S.result) return;
   const resBlob = await toBlob(S.result, 'image/jpeg', 0.95);

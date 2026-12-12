@@ -19,14 +19,7 @@
 .calib-actions{display:flex;gap:6px;flex-wrap:wrap}
 .calib-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--green);font-weight:600}
 
-/* 第 5 步自动回擦保护卡片 */
-.retouch-card .chips{margin-top:2px}
-.retouch-card .chip{height:28px;padding:0 11px;font-size:12px}
-.retouch-card .chip.prot{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);font-weight:600}
-.rt-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.rt-actions .btn{flex:1;min-width:0}
-.rt-btn-mask.on{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red);font-weight:600}
-.rt-btn-guide.on{background:color-mix(in srgb,#00b4d8 18%,transparent);color:light-dark(#007799,#48cae4);font-weight:600}
+/* 第 5 步头型重抽按钮 */
 .shrink-btn{width:100%;height:36px;background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue);font-weight:600}
 .shrink-btn:hover{background:color-mix(in srgb,var(--blue) 18%,transparent)}
 

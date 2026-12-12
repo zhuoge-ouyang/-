@@ -229,7 +229,6 @@ def main():
     # 关键锚点完整性自检
     checks = [
         'data-seg="workmode"',
-        'id="retouchCard"',
         'id="hud5"',
         'id="headOptsCard"',
         'id="swHeadCalib"',

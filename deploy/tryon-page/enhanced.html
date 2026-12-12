@@ -330,14 +330,7 @@ details.adv[open]>summary{margin-bottom:8px}
 .calib-actions{display:flex;gap:6px;flex-wrap:wrap}
 .calib-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--green);font-weight:600}
 
-/* 第 5 步自动回擦保护卡片 */
-.retouch-card .chips{margin-top:2px}
-.retouch-card .chip{height:28px;padding:0 11px;font-size:12px}
-.retouch-card .chip.prot{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);font-weight:600}
-.rt-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.rt-actions .btn{flex:1;min-width:0}
-.rt-btn-mask.on{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red);font-weight:600}
-.rt-btn-guide.on{background:color-mix(in srgb,#00b4d8 18%,transparent);color:light-dark(#007799,#48cae4);font-weight:600}
+/* 第 5 步头型重抽按钮 */
 .shrink-btn{width:100%;height:36px;background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue);font-weight:600}
 .shrink-btn:hover{background:color-mix(in srgb,var(--blue) 18%,transparent)}
 
@@ -1173,17 +1166,8 @@ html.hjs .hrow:not(.in) .hrow-h,html.hjs .hrow:not(.in) .htrack>*{opacity:0}
   <section class="pane" data-pane="5" hidden>
     <button class="btn link back" data-back>‹ 上一步</button>
     <h2>回擦精修与下载</h2>
-    <p class="lead">已自动回擦保护未改部位；领口、发丝有小瑕疵，直接用画布下方画笔轻抹即净。</p>
+    <p class="lead">领口、发丝有小瑕疵，直接用画布下方画笔轻抹即净。</p>
     <div class="gens" id="gens"></div>
-    <div class="card retouch-card" id="retouchCard">
-      <div class="r"><span>自动回擦原图</span><div class="x"><span class="cap" id="protectInfo"></span><button class="sw" id="swProtect" role="switch" aria-checked="true" aria-label="自动回擦原图"></button></div></div>
-      <div id="protectBody">
-        <div class="r col"><p class="cap">受保护部位（自动擦回原图，点击开关）</p><div class="chips" id="protectChips"></div><p class="cap" id="protectTip" style="margin-top:4px"></p></div>
-        <div class="r"><span>保护收放</span><div class="x"><input type="range" id="rProtGrow" min="-20" max="20" value="-2"><span class="v" id="vProtGrow"></span></div></div>
-        <div class="r"><span>回擦柔化</span><div class="x"><input type="range" id="rProtFeather" min="0" max="40" value="8"><span class="v" id="vProtFeather"></span></div></div>
-      </div>
-      <div class="r"><div class="rt-actions" style="width:100%"><button class="btn sm rt-btn-mask" id="btnShowProt" title="在画面上以淡红色标出正在保护回原图的区域">显示保护区</button><button class="btn sm rt-btn-guide" id="btnShowGuide" hidden title="叠加原图裸脸轮廓虚线，一眼核对新头有没有变大或偏移">原脸轮廓</button><button class="btn sm" id="btnResetRt" disabled>重置手修</button></div></div>
-    </div>
     <div class="card">
       <div class="r"><span>自动校色</span><div class="x"><span class="cap" id="cmInfo"></span><button class="sw" id="swColor" role="switch" aria-checked="true" aria-label="自动校色"></button></div></div>
       <div class="r" id="rowColor"><span>校色强度</span><div class="x"><input type="range" id="rColor" min="0" max="100" value="100"><span class="v" id="vColor"></span></div></div>
@@ -1191,7 +1175,7 @@ html.hjs .hrow:not(.in) .hrow-h,html.hjs .hrow:not(.in) .htrack>*{opacity:0}
     </div>
     <div class="foot">
       <button class="btn pri big" id="btnPng" disabled>下载成品</button>
-      <div style="display:flex;gap:8px"><button class="btn" style="flex:1" id="btnSaveHist" disabled title="把包含当前自动回擦和手动修边后的最终成品存入「我的作品」">存精修到作品</button><button class="btn" style="flex:1" id="btnPatch" disabled title="AI 生成的那块局部图，已按当前“自动校色”设置追色，保持 AI 原始清晰度">下载局部图</button></div>
+      <div style="display:flex;gap:8px"><button class="btn" style="flex:1" id="btnSaveHist" disabled title="把包含当前手动修边后的最终成品存入「我的作品」">存精修到作品</button><button class="btn" style="flex:1" id="btnPatch" disabled title="AI 生成的那块局部图，已按当前“自动校色”设置追色，保持 AI 原始清晰度">下载局部图</button></div>
       <button class="btn sm shrink-btn" id="btnShrinkRetry" hidden title="觉得新头还是略大？一键追加“缩小头型”强约束并立刻重抽">头偏大？收小头型重抽</button>
       <div style="display:flex;gap:8px"><button class="btn" style="flex:1" id="btnAgain">再生成几张</button><button class="btn" style="flex:1" id="btnOther">换件衣服</button></div>
       <button class="btn link" id="btnNewPhoto">换一张照片</button>
@@ -1238,13 +1222,13 @@ html.hjs .hrow:not(.in) .hrow-h,html.hjs .hrow:not(.in) .htrack>*{opacity:0}
     </div>
     <div class="hud hud5" id="hud5" hidden>
       <button class="ibtn rt-orig on" data-rt="orig" title="擦回原图：涂抹处还原为原图（B）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h13M16.5 3.5l4 4a1.5 1.5 0 010 2L10 20H6l-3-3a1.5 1.5 0 010-2L14.5 3.5a1.5 1.5 0 012 0z"/></svg>擦回原图</button>
-      <button class="ibtn rt-ai" data-rt="ai" title="恢复 AI：涂抹处显示 AI 生成效果，可突破自动保护（E）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 2.6a2 2 0 012.9 2.9L10 16.8 7.2 14z"/><path d="M7 14c-2 0-3.5 1.5-3.5 3.5 0 1.5-.8 2.5-1.5 3 3 .5 7-1 7-4"/></svg>恢复 AI</button>
+      <button class="ibtn rt-ai" data-rt="ai" title="恢复 AI：涂抹处显示 AI 生成效果（E）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 2.6a2 2 0 012.9 2.9L10 16.8 7.2 14z"/><path d="M7 14c-2 0-3.5 1.5-3.5 3.5 0 1.5-.8 2.5-1.5 3 3 .5 7-1 7-4"/></svg>恢复 AI</button>
       <button class="ibtn" data-rt="hand" title="抓手平移（H 或按住空格）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 00-4 0v4M14 10V4a2 2 0 00-4 0v6M10 10V5a2 2 0 00-4 0v9l-1.8-1.8a2 2 0 00-2.8 2.8l4.7 4.7A5 5 0 009.6 21H14a6 6 0 006-6v-4a2 2 0 00-4 0"/></svg></button>
       <span class="sep"></span>
       <div class="size" title="修边笔刷大小（[ ]）"><input type="range" id="rRtBrush" min="6" max="200" value="44"><span class="v" id="vRtBrush"></span></div>
       <div class="soft" title="笔刷边缘柔化程度"><span class="lab">柔边</span><input type="range" id="rRtSoft" min="0" max="100" value="55"><span class="v" id="vRtSoft"></span></div>
       <span class="sep"></span>
-      <button class="ibtn rt-mask" id="btnRtMask" title="叠加红色遮罩，看清哪里正在被保护回原图">红遮罩</button>
+      <button class="ibtn rt-mask" id="btnRtMask" title="叠加红色遮罩，看清哪里被手修擦回了原图">红遮罩</button>
       <button class="ibtn rt-guide" id="btnRtGuide" hidden title="叠加原图裸脸轮廓线，一眼对比头有没有变大">原脸线</button>
       <button class="ibtn" id="btnRtUndo" title="撤销修边（⌘Z）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
       <button class="ibtn" id="btnRtRedo" title="重做修边（⇧⌘Z）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
@@ -2345,7 +2329,7 @@ async function runGo() {
   $('#stages').hidden = false; ['infer', 'gen', 'paste'].forEach(k => stage(k, ''));
   stage('infer', '', head ? '分析头部与模特、写提示词' : '分析衣服、写提示词');
   stage('gen', '', head ? '生成换头图' : '生成试穿图');
-  stage('paste', '', head ? '贴回并自动回擦保原衣' : '贴回校色并自动保原头');
+  stage('paste', '', head ? '贴回并自动对齐肩衣' : '贴回原图并自动校色');
   $('#liveBox').hidden = false; $('#log').innerHTML = '';
   let tick = 0;
   try {
@@ -2391,8 +2375,8 @@ async function runGo() {
     S.genSel = first; renderGens(); await openAI(ok[0], first);
     const histMode = head ? (HS.scope === 'face' ? (activeCalib() ? '仅换脸·精修' : '仅换脸') : (activeCalib() ? '换头·精修' : '换头')) : '单件';
     for (const b of ok) { const ai = await blobToCanvas(b), res = composite(S.mask, S.rect, ai); histAdd({ res: await toBlob(res, 'image/jpeg', 0.95), patch: await toBlob(patchOf(ai, composite.cm), 'image/png'), clothId: curId(), clothName: curName(), mode: histMode }); }
-    stage('paste', 'done'); log(head ? (HS.scope === 'face' ? '已贴回照片并自动锁死原发型与实拍衣服' : '已贴回照片并自动对齐肩衣、保护实拍衣服') : '已贴回照片并自动回擦保护原图头部', 'ok'); goStep(5);
-    status(`完成！生成了 ${ok.length} 张，已自动回擦保护，可用下方画笔微调`);
+    stage('paste', 'done'); log(head ? '已贴回照片并自动对齐肩衣' : '已贴回照片并完成校色', 'ok'); goStep(5);
+    status(`完成！生成了 ${ok.length} 张，可用下方画笔微调`);
   } catch (e) {
     console.error(e); clearInterval(tick);
     $$('#stages li.doing').forEach(li => { li.className = e.cancel ? '' : 'fail'; const sp = li.querySelector('span'); if (sp) sp.textContent = e.cancel ? '已取消' : e.timeout ? '超时了' : '没成功'; });
@@ -3550,7 +3534,7 @@ const PROT_GROUPS = {
 };
 
 const RT = {
-  on: true,
+  on: false,
   sel: {
     cloth: new Set(['Face', 'Sunglasses', 'Hair', 'Hat']),
     head: new Set(['Upper-clothes', 'Dress', 'Scarf', 'Belt', 'Pants', 'Skirt', 'Left-leg', 'Right-leg', 'Left-arm', 'Right-arm', 'Bag', 'Left-shoe', 'Right-shoe']),
@@ -4083,49 +4067,23 @@ function rtRenderOverlay() {
 }
 
 // 第 5 步修边 UI 渲染与事件绑定
-function rtRenderChips() {
-  const mode = rtMode(), groups = PROT_GROUPS[mode], sel = RT.sel[mode];
-  $('#protectChips').innerHTML = groups.map((g, i) => {
-    const on = g[1].every(l => sel.has(l));
-    return `<button class="chip${on ? ' prot' : ''}" data-pi="${i}">${g[0]}</button>`;
-  }).join('');
-}
-
 function rtSyncSliders() {
-  const mode = rtMode();
-  $('#rProtGrow').value = RT.grow[mode];
-  $('#rProtFeather').value = RT.feather[mode];
-  $('#vProtGrow').textContent = (RT.grow[mode] > 0 ? '+' : '') + RT.grow[mode];
-  $('#vProtFeather').textContent = RT.feather[mode];
-  $('#vRtBrush').textContent = $('#rRtBrush').value;
-  $('#vRtSoft').textContent = $('#rRtSoft').value + '%';
-  ['#rProtGrow', '#rProtFeather', '#rRtBrush', '#rRtSoft'].forEach(sel => {
+  const brush = $('#rRtBrush'), soft = $('#rRtSoft');
+  if (brush && $('#vRtBrush')) $('#vRtBrush').textContent = brush.value;
+  if (soft && $('#vRtSoft')) $('#vRtSoft').textContent = soft.value + '%';
+  ['#rRtBrush', '#rRtSoft'].forEach(sel => {
     const r = $(sel); if (r) r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
   });
 }
 
 function rtRefreshUI() {
-  const mode = rtMode(), groups = PROT_GROUPS[mode], sel = RT.sel[mode];
-  $('#swProtect').setAttribute('aria-checked', String(RT.on));
-  $('#protectBody').hidden = !RT.on;
-  const activeNames = groups.filter(g => g[1].every(l => sel.has(l))).map(g => g[0]);
-  if (!RT.on) $('#protectInfo').textContent = '已关闭';
-  else if (!S.seg) $('#protectInfo').textContent = '未识别部位，可用下方画笔手擦';
-  else $('#protectInfo').textContent = activeNames.length ? `已保：${activeNames.join('、')}` : '未选保护部位';
-  $('#protectTip').textContent = mode === 'head'
-    ? '换整个头默认锁死实拍衣服、手臂与胸口皮肤，不锁背景，既防旧飘发残影也不切新发型；复杂背景可按需点亮“背景”。'
-    : mode === 'head_face'
-      ? '仅换脸默认锁死原图头发、帽子、衣服与背景；若新额头/刘海交界处略硬，可调大“回擦柔化”或用「恢复 AI」轻扫发际线。'
-      : '试衣时默认保护原图脸、头发与帽子防崩脸；若长发压胸有重影，可取消“头发”或用下方画笔轻修发梢。';
-  rtRenderChips();
   rtSyncSliders();
-  $('#btnShowProt').classList.toggle('on', RT.showOverlay);
-  $('#btnRtMask').classList.toggle('on', RT.showOverlay);
-  const g1 = $('#btnShowGuide'), g2 = $('#btnRtGuide');
-  if (g1) { g1.hidden = S.workMode !== 'head'; g1.classList.toggle('on', RT.showGuide); }
+  const maskBtn = $('#btnRtMask');
+  if (maskBtn) maskBtn.classList.toggle('on', RT.showOverlay);
+  const g2 = $('#btnRtGuide');
   if (g2) { g2.hidden = S.workMode !== 'head'; g2.classList.toggle('on', RT.showGuide); }
-  $('#btnResetRt').disabled = !RT.dirty;
-  $('#btnSaveHist').disabled = !S.result;
+  const saveBtn = $('#btnSaveHist');
+  if (saveBtn) saveBtn.disabled = !S.result;
   $$('#hud5 [data-rt]').forEach(b => b.classList.toggle('on', b.dataset.rt === RT.tool));
 }
 
@@ -4150,36 +4108,10 @@ function rtToggleGuide() {
   if (RT.showGuide) status('青色虚线 = 原图裸脸轮廓，可直观核对新头是否变大或下移');
 }
 
-$('#swProtect').onclick = () => {
-  RT.on = !RT.on;
-  if (RT.on && !S.seg) status('当前照片未自动识别部位，建议回第 3 步识别，或直接用下方画笔手动回擦', true);
-  rtReapplyProtect();
-};
-
-$('#protectChips').addEventListener('click', e => {
-  const b = e.target.closest('[data-pi]'); if (!b) return;
-  const mode = rtMode(), labels = PROT_GROUPS[mode][+b.dataset.pi][1], sel = RT.sel[mode];
-  const on = !labels.every(l => sel.has(l));
-  labels.forEach(l => on ? sel.add(l) : sel.delete(l));
-  rtReapplyProtect();
-});
-
-$('#rProtGrow').addEventListener('input', () => {
-  RT.grow[rtMode()] = +$('#rProtGrow').value;
-  rtSyncSliders();
-  scheduleRtProt();
-});
-$('#rProtFeather').addEventListener('input', () => {
-  RT.feather[rtMode()] = +$('#rProtFeather').value;
-  rtSyncSliders();
-  scheduleRtProt();
-});
 $('#rRtBrush').addEventListener('input', () => { rtSyncSliders(); render(); });
 $('#rRtSoft').addEventListener('input', rtSyncSliders);
 
-$('#btnShowProt').onclick = rtToggleOverlay;
 $('#btnRtMask').onclick = rtToggleOverlay;
-if ($('#btnShowGuide')) $('#btnShowGuide').onclick = rtToggleGuide;
 if ($('#btnRtGuide')) $('#btnRtGuide').onclick = rtToggleGuide;
 $('#hud5').addEventListener('click', e => {
   const b = e.target.closest('[data-rt]');
@@ -4187,18 +4119,6 @@ $('#hud5').addEventListener('click', e => {
 });
 $('#btnRtUndo').onclick = () => rtRestoreStack(RT.undo, RT.redo);
 $('#btnRtRedo').onclick = () => rtRestoreStack(RT.redo, RT.undo);
-$('#btnResetRt').onclick = () => {
-  if (!S.rect || !RT.dirty) return;
-  rtPushUndo();
-  RT.origX.clearRect(0, 0, RT.origC.width, RT.origC.height);
-  RT.aiX.clearRect(0, 0, RT.aiC.width, RT.aiC.height);
-  RT.dirty = false;
-  rtComposeRect(0, 0, S.rect.w, S.rect.h);
-  rtSaveToCurrentGen();
-  rtRefreshUI();
-  render();
-  status('已重置手动修边，恢复为自动回擦效果');
-};
 $('#btnSaveHist').onclick = async () => {
   if (!S.result) return;
   const resBlob = await toBlob(S.result, 'image/jpeg', 0.95);
@@ -5004,8 +4924,6 @@ function updateHeadStep4UI() {
 
   const shrinkBtn = $('#btnShrinkRetry');
   if (shrinkBtn) shrinkBtn.hidden = !head;
-  const guideBtn = $('#btnShowGuide');
-  if (guideBtn) guideBtn.hidden = !head;
   const hudGuideBtn = $('#btnRtGuide');
   if (hudGuideBtn) hudGuideBtn.hidden = !head;
 

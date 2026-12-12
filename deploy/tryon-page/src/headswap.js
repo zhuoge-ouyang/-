@@ -791,8 +791,6 @@ function updateHeadStep4UI() {
 
   const shrinkBtn = $('#btnShrinkRetry');
   if (shrinkBtn) shrinkBtn.hidden = !head;
-  const guideBtn = $('#btnShowGuide');
-  if (guideBtn) guideBtn.hidden = !head;
   const hudGuideBtn = $('#btnRtGuide');
   if (hudGuideBtn) hudGuideBtn.hidden = !head;
 
