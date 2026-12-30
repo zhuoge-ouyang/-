@@ -9,9 +9,9 @@
 ├── AI试衣工作台.html            # 甲方 2026-12-05 原件（当前增强基线）
 ├── 使用说明.txt                 # 工作台用户说明
 ├── zaowu-wanxiang-site/        # 造物万象官网源码（部署到 /srv/zaowu/current）
-│   ├── index.html              # 课程首页
-│   ├── cases.html              # 案例画廊
-│   └── assets/                 # 图片与视频素材
+│   ├── index.html              # 单页官网，案例入口为 /#cases
+│   ├── app.js、hero.js         # 页面交互与首屏效果
+│   └── d/、g/、i/、s/、v/       # 图片、动效素材与视频
 └── deploy/                     # 部署配置、后台服务与发布脚本
     ├── nginx.conf              # 线上 Nginx 完整配置（/ 公开，/tryon/ 鉴权）
     ├── first-setup.sh          # 首次启站留档脚本
