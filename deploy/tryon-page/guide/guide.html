@@ -311,6 +311,7 @@ footer a{white-space:nowrap}
     </ol>
     <h6>用得上的</h6>
     <ol>
+      <li><a href="#white" class="plain"><span class="dot">◦</span>在白棚里拍一组照片</a></li>
       <li><a href="#fix" class="plain"><span class="dot">◦</span>遇到提示怎么办</a></li>
       <li><a href="#cost" class="plain"><span class="dot">◦</span>大概花多少钱</a></li>
       <li><a href="#safe" class="plain"><span class="dot">◦</span>保管好你的 Key</a></li>
@@ -349,8 +350,8 @@ footer a{white-space:nowrap}
       <div class="cks" id="cks">
         <label class="ck"><input type="checkbox" data-pre="pc"><span class="box">✓</span><span><b>一台电脑，装了 Chrome 或 Edge 浏览器</b><span class="d">网站目前只支持电脑，手机和平板暂时用不了。</span></span></label>
         <label class="ck"><input type="checkbox" data-pre="acct"><span class="box">✓</span><span><b>老师发给你的账号和密码</b><span class="d">每人一个，不要和别人共用。</span></span></label>
-        <label class="ck"><input type="checkbox" data-pre="google"><span class="box">✓</span><span><b>一个谷歌账号（就是 Gmail 邮箱）</b><span class="d">申请 Key 要用它登录谷歌的网站。没有的话先注册一个。</span></span></label>
-        <label class="ck"><input type="checkbox" data-pre="card"><span class="box">✓</span><span><b>一张能付外币的信用卡或借记卡</b><span class="d">Visa、Mastercard 这一类。用来给谷歌预付出图的费用，第 3 步要用。</span></span></label>
+        <label class="ck"><input type="checkbox" data-pre="google"><span class="box">✓</span><span><b>一个自己的谷歌账号（就是 Gmail 邮箱）</b><span class="d">申请 Key 要用它登录谷歌的网站，没有的话先注册一个。谷歌规定要满 18 岁；请用个人的 Gmail，学校或公司发的邮箱可能被管理员关掉了这项服务。</span></span></label>
+        <label class="ck"><input type="checkbox" data-pre="card"><span class="box">✓</span><span><b>一张能付外币的信用卡或借记卡</b><span class="d">Visa、Mastercard 这一类。用来给谷歌预付出图的费用（通常 5 美元起），第 3 步要用。</span></span></label>
         <label class="ck"><input type="checkbox" data-pre="net"><span class="box">✓</span><span><b>能正常打开谷歌服务的网络</b><span class="d">谷歌的 AI 服务目前不对中国内地、香港、澳门开放，要在谷歌支持的地区和网络下才能申请和使用。这一点请按老师的安排来。</span></span></label>
       </div>
       <div class="pre-note"><span id="preT">还差 5 样</span><a class="btn dark" href="#s1" id="preGo" hidden>都备齐了，开始第 1 步 ↓</a></div>
@@ -362,7 +363,7 @@ footer a{white-space:nowrap}
       <ol class="how">
         <li><p>用 Chrome 或 Edge 打开工作台的网址：</p>
           <div class="url"><code id="siteUrl">http://115.29.229.53/tryon/</code><button class="btn" data-copy="#siteUrl">复制</button><a class="btn pri" data-site href="http://115.29.229.53/tryon/" target="_blank" rel="noopener">打开</a></div></li>
-        <li><p>输入老师发的<b>账号</b>和<b>密码</b>，点「登录」。登录一次能保持 7 天。</p></li>
+        <li><p>输入老师发的<b>账号</b>和<b>密码</b>，点「登录」。以后每次打开网站都要登录一次；勾着「记住密码」，账号和密码会自动填好，点「登录」就进去了。用的是公用电脑，请把勾去掉。</p></li>
       </ol>
       <figure class="fig"><button class="shot"><img src="img/login.jpg" alt="登录页：右边输入账号和密码" width="1440" height="900"></button><figcaption>登录页。账号、密码都在右边这张卡片里填。</figcaption></figure>
       <div class="note"><p><b>浏览器先弹出一整页提醒？</b>新版 Chrome 第一次打开没有加密的网址时会提醒一下，点页面上的「继续访问网站」就可以。原因是网站暂时用的是数字地址，正式的域名还在办手续。</p></div>
@@ -377,7 +378,7 @@ footer a{white-space:nowrap}
       <ol class="how">
         <li><p>新开一个标签页，打开谷歌 AI Studio 的 Key 页面：</p>
           <div class="url"><code id="keyUrl">https://aistudio.google.com/apikey</code><button class="btn" data-copy="#keyUrl">复制</button><a class="btn pri" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">打开</a></div></li>
-        <li><p>用你的谷歌账号登录。第一次进来会让你同意服务条款，勾选后继续。</p></li>
+        <li><p>用你的谷歌账号登录。第一次进来会让你同意服务条款，勾选后继续。浏览器里登着好几个谷歌账号的，请开一个无痕窗口（<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd>，苹果电脑把 Ctrl 换成 <kbd>⌘</kbd>）再打开，只登这一个，免得串号。</p></li>
         <li><p>先看一眼列表。新注册的账号同意条款后，谷歌一般会自动建好一个默认项目和一把 Key：列表里已经有一行的话，直接用这一把，跳到最后一小步去复制。列表是空的，就点右上角的 <span class="en">Create API key</span>（创建 API 密钥）。</p></li>
         <li><p>弹出的小窗口里：给这把 Key 起个名字（比如 <span class="en">tryon</span>），项目用默认的那个；没有项目就点 <span class="en">Create project</span> 新建一个。然后点 <span class="en">Create key</span>。</p></li>
         <li><p>列表里会多出一行。点这一行，再点 <span class="en">Copy key</span>，把整串 Key 复制下来，先粘到电脑的记事本里放着。</p></li>
@@ -397,7 +398,7 @@ footer a{white-space:nowrap}
         </div>
         <figcaption><i>1</i>点 Create API key　<i>2</i>起名、选项目，点 Create key　<i>3</i>点新出现的这一行，复制 Key。<br>这是按谷歌页面画的示意图，不是截图；谷歌会不定期改版，按钮的位置可能略有不同。</figcaption>
       </figure>
-      <div class="note"><p><b>Key 长什么样？</b>一长串没有规律的字符，有几十位长。用 <span class="en">Copy key</span> 按钮复制最稳妥，不要用鼠标一点点拖着选；粘贴时前后不要带空格。</p></div>
+      <div class="note"><p><b>Key 长什么样？</b>一长串没有规律的字符，有几十位长。用 <span class="en">Copy key</span> 按钮复制最稳妥，不要用鼠标一点点拖着选；粘贴时前后不要带空格。</p><p><b>刚建好的 Key 要等一会儿才生效，</b>最多一分钟左右。马上拿去用可能会提示 Key 不对，等一分钟再试就好。</p><p>项目那里写着 <span class="en">Verification needed</span>（需要验证）也不用管，做完下一步开通付费就不需要了。</p></div>
       <div class="note warn"><p><b>Key 等于你的钱包钥匙。</b>别人拿到它就能花你账户里的钱。不要发到群里，不要截图给别人，也不要写在公开的文档里。老师和我们的网站都不会向你要 Key。</p></div>
       <div class="done-row"><button class="done-btn" data-done="s2">这一步做完了</button><small>记事本里有一整串 Key，就算完成。</small></div>
     </section>
@@ -409,8 +410,8 @@ footer a{white-space:nowrap}
       <ol class="how">
         <li><p>还是在谷歌 AI Studio，点左边菜单的 <span class="en">API keys</span> 或 <span class="en">Projects</span>，找到你刚才用的那个项目。</p></li>
         <li><p>这一行的 <span class="en">Billing Tier</span>（结算层级）如果写着 <span class="en">Free tier</span>，点旁边的 <span class="en">Set up billing</span>（设置结算）。</p></li>
-        <li><p>按弹出的步骤一步步填：选国家或地区、填付款资料 → 添加银行卡 → 预付一笔余额。最低预付多少以页面显示的为准，我们查资料时是 5 美元起。个别账号看到的步骤会略有不同：让你在 <span class="en">Prepay</span>（预付）和 <span class="en">Postpay</span>（后付）之间选的，选 <span class="en">Prepay</span>，存多少花多少、花完就停；没让预付就直接完成的，也算开通成功。</p></li>
-        <li><p>付完回到 AI Studio，这个项目的层级变成 <span class="en">Tier 1</span>，就可以出图了。</p></li>
+        <li><p>按弹出的步骤一步步填：选国家或地区、同意条款 → 填联系资料、添加银行卡 → 预付一笔余额。个别账号看到的步骤会略有不同：让你在 <span class="en">Prepay</span>（预付）和 <span class="en">Postpay</span>（后付）之间选的，选 <span class="en">Prepay</span>，存多少花多少、花完就停；没让预付就直接完成的，也算开通成功。</p></li>
+        <li><p>付完回到 AI Studio，等几分钟（一般不超过 10 分钟），这个项目的层级变成 <span class="en">Tier 1</span>，就可以出图了。等的时候可以先去做第 4 步。如果写的是 <span class="en">Set up Prepay</span> 或 <span class="en">No credits</span>，说明预付还没完成，点它补上。</p></li>
       </ol>
       <figure class="fig">
         <div class="mock" aria-hidden="true">
@@ -427,6 +428,7 @@ footer a{white-space:nowrap}
         <div class="stages"><div>填付款资料<br>（国家或地区、姓名、地址）</div><div>添加银行卡</div><div>预付一笔余额</div><div class="fin">层级变成 Tier 1<br>可以出图了</div></div>
         <figcaption><i>1</i>点 Set up billing，然后按上面四格的顺序走完。示意图，实际界面以谷歌为准。</figcaption>
       </figure>
+      <div class="note"><p><b>要预付多少？</b>通常 5 美元起，以页面上显示的为准。有些新账号第一次会被要求多付一些（有人遇到过 30 美元），这是谷歌的安全规定，减免不了；付的钱都进你自己的余额，以后再充值就恢复成通常的最低额。谷歌云送给新用户的 300 美元赠金不能用来出图，不用等它。</p></div>
       <div class="note ok"><p><b>强烈建议顺手设一个每月花费上限。</b>在 AI Studio 左边菜单点 <span class="en">Spend</span>，找到 <span class="en">Monthly spend cap</span>，点 <span class="en">Edit spend cap</span>，填一个你能接受的数（比如 10 美元）。这样就算 Key 不小心泄露，损失也有个封顶。</p></div>
       <div class="note"><p>预付的余额用完后，Key 会暂停、出不了图；在 <span class="en">Billing</span> 页面点 <span class="en">Buy credits</span> 充值后就恢复。充进去的钱从充值那天起 12 个月内有效，过期作废，也不能退款，所以按需充值，不要一次充太多。想先算算要充多少，看下面的<a href="#cost">「大概花多少钱」</a>。</p></div>
       <div class="done-row"><button class="done-btn" data-done="s3">这一步做完了</button><small>项目的层级显示 Tier 1，就算完成。</small></div>
@@ -437,13 +439,14 @@ footer a{white-space:nowrap}
       <div class="step-h"><span class="num">4</span><h2>把 Key 填进网站</h2><span class="chip">约 1 分钟</span></div>
       <ol class="how">
         <li><p>回到试衣工作台的首页，点右上角的<b>齿轮</b>（设置）。</p>
-          <figure class="fig"><button class="shot"><img src="img/home-gear.jpg" alt="首页右上角的齿轮按钮" width="1728" height="564"></button><figcaption>首页右上角，账号名左边的齿轮。</figcaption></figure></li>
+          <figure class="fig"><button class="shot"><img src="img/home-gear.jpg" alt="首页右上角的齿轮按钮" width="1728" height="556"></button><figcaption>首页右上角，账号名左边的齿轮。</figcaption></figure></li>
         <li><p>在第一格 <b>API Key</b> 里粘贴你的 Key，下面几格保持默认、不用改，然后点右下角的「<b>确认</b>」。</p>
           <figure class="fig narrow"><button class="shot"><img src="img/settings-key.jpg" alt="设置窗口：粘贴 Key 后点确认" width="1112" height="1024"></button><figcaption><i>1</i>粘贴 Key　<i>2</i>点「确认」。确认只是检测 Key 能不能用，不会生成图片，也不花钱。</figcaption></figure></li>
         <li><p>看到绿色的「<b>✓ 已保存，Key 可以用。</b>」就成功了，点右上角「完成」关掉窗口。</p>
           <figure class="fig narrow"><button class="shot"><img src="img/settings-ok.jpg" alt="设置窗口：提示已保存，Key 可以用" width="1112" height="1024"></button><figcaption>出现这句绿色的话就对了。<i>3</i>点「完成」。</figcaption></figure></li>
       </ol>
       <div class="note warn"><p><b>没出现绿色那句话？</b>把你看到的提示对照下面的<a href="#fix">「遇到提示怎么办」</a>，点一下就有对应的做法。</p></div>
+      <div class="note"><p><b>绿字只说明 Key 没填错。</b>没开通付费的 Key 也会显示绿字，但出不了图；能不能出图，看第 3 步的层级是不是 <span class="en">Tier 1</span>。</p></div>
       <details class="more"><summary>没提前填也没关系：第一次生成时也能填</summary>
         <p>如果没有在设置里填过 Key，走到工作台第 4 步「AI 试穿」时，左边会多出一张小卡片，在里面粘贴 Key、点「确认」，效果和上面一样。</p>
         <figure class="fig small"><button class="shot"><img src="img/step4-key.jpg" alt="第 4 步里第一次使用时粘贴 Key 的卡片" width="728" height="382"></button><figcaption><i>1</i>粘贴 Key　<i>2</i>点「确认」。</figcaption></figure>
@@ -462,16 +465,34 @@ footer a{white-space:nowrap}
       <p class="sub">先用网站自带的示例走一遍，确认整条路是通的，再换成你自己的照片和衣服。</p>
       <ol class="how">
         <li><p>在首页点「<b>用示例试一下</b>」。网站会自动放进一张示例人物照和一件米白开衫。</p>
-          <figure class="fig"><button class="shot"><img src="img/home-sample.jpg" alt="首页的「用示例试一下」" width="1728" height="564"></button><figcaption>首页大按钮旁边的「用示例试一下」。</figcaption></figure></li>
+          <figure class="fig"><button class="shot"><img src="img/home-sample.jpg" alt="首页的「用示例试一下」" width="1728" height="486"></button><figcaption>首页大按钮旁边的「用示例试一下」。</figcaption></figure></li>
         <li><p>等照片上出现<b>蓝色的区域</b>（网站在自动找要换的那件衣服；第一次用要先下载识别程序，可能要等几十秒），然后点「<b>区域没问题，下一步</b>」。</p>
           <figure class="fig"><button class="shot"><img src="img/step3-next.jpg" alt="第 3 步：蓝色区域识别好后点下一步" width="1728" height="1200"></button><figcaption>蓝色盖住的就是待会儿要换掉的部分。</figcaption></figure></li>
         <li><p>点「<b>开始生成</b>」，一般一两分钟出图。按钮上方会写着这一次预计花多少钱；默认出 2 张、2K 清晰度，大约 0.12 美元（8 毛钱左右）。想省一点，可以先把「一次出几张」改成 1 张、「清晰度」改成 1K。</p>
           <figure class="fig"><button class="shot"><img src="img/step4-go.jpg" alt="第 4 步：点开始生成" width="1728" height="1200"></button><figcaption>左下角的「开始生成」。上面的「预计费用」会跟着张数和清晰度变。</figcaption></figure></li>
         <li><p>图出来后会自动贴回原照片，并跳到第 5 步。不满意的边角可以用画笔擦一擦，满意了点「<b>下载成品</b>」。每一张也会自动存进「我的作品」。</p></li>
       </ol>
-      <div class="note ok"><p><b>接下来换成自己的：</b>回首页点「上传人物照片」放自己的照片；进工作台后把衣服图拖进右边的「我的衣服」。想一次试很多件，用「批量换装」。</p></div>
+      <div class="note ok"><p><b>接下来换成自己的：</b>回首页点「上传人物照片」放自己的照片；进工作台后把衣服图拖进右边的「我的衣服」。想一次试很多件，用「批量换装」。想给同一个模特多拍几个姿势，看下面的<a href="#white">「在白棚里拍一组照片」</a>。</p></div>
       <div class="done-row"><button class="done-btn" data-done="s5">这一步做完了</button><small>中间出现了换好衣服的图，就算完成。</small></div>
       <div class="all-done" id="allDone" hidden><b>全部完成，可以正式开工了。</b><p>以后打开网站直接用就行，不用再重复这些步骤。把这页留着，遇到提示时回来查。</p><a class="btn pri big" data-site href="http://115.29.229.53/tryon/" target="_blank" rel="noopener">去工作台</a></div>
+    </section>
+
+    <!-- ================= 白棚摄影室 ================= -->
+    <section id="white">
+      <div class="step-h"><h2>在白棚里拍一组照片</h2><span class="chip">约 3 分钟</span><span class="chip">一张约 3 毛</span></div>
+      <p class="sub">放一张模特照，在三维白棚里挑动作、摆相机，按一次快门出一张。人和衣服照底图来，姿势和角度照你摆的来，背景固定是干净的白棚。</p>
+      <ol class="how">
+        <li><p>在首页顶上点「<b>白棚摄影室</b>」，再点左上角的「<b>上传底图</b>」，放一张脸和衣服都拍得清楚的模特照。刚换好衣服的成品也能接着拍：在「我的作品」里点开它，点「<b>去白棚拍一组</b>」。</p></li>
+        <li><p>先在上面挑一个动作，再在右边挑一个机位，画面会跟着变。想微调就直接拖画面：左右拖是绕着人转，上下拖是相机升降，滚轮是推近拉远。右上角的俯视图里，红点是相机，白点是主灯，也能拖。</p>
+          <figure class="fig"><button class="shot"><img src="img/white-view.jpg" alt="白棚摄影室：上面挑动作，中间取景，右边挑机位" width="1728" height="1200"></button><figcaption><i>1</i>底图　<i>2</i>挑动作　<i>3</i>挑机位　<i>4</i>快门。</figcaption></figure></li>
+        <li><p>点红色的「<b>拍摄</b>」，一般不到一分钟就出图，成片会自动存进「我的作品」。然后换个动作、挪挪相机，接着拍下一张。</p>
+          <figure class="fig"><button class="shot"><img src="img/white-result.jpg" alt="拍好的成片，下面有下载按钮" width="1728" height="1200"></button><figcaption>上面那个取景，拍出来就是这样。<i>1</i>存到电脑　<i>2</i>看这一张用的构图和提示词。</figcaption></figure></li>
+        <li><p>现成的动作不合适，就点画面左上角的「<b>摆姿</b>」自己摆：橙点管手和脚，白点管头、手肘、膝盖这些关节，按住拖就行。</p>
+          <figure class="fig"><button class="shot"><img src="img/white-pose.jpg" alt="摆姿：拖动白模身上的圆点" width="1728" height="1200"></button><figcaption><i>1</i>拖橙点移动手　<i>2</i>摆坏了就撤销　<i>3</i>摆好了收藏，下次从「姿势库」里直接用。</figcaption></figure></li>
+      </ol>
+      <div class="note ok"><p><b>先免费把角度挑好。</b>取消勾选快门右边的「直接生成成片」，按快门只存构图和提示词，不花钱；挑好了再勾上正式拍。</p></div>
+      <div class="note"><p><b>别急着刷新网页。</b>点「返回」去做别的没关系，底图和样片都还在，没拍完的那张也会接着拍。但刷新或者关掉网页，底图和样片列表就清空了，正在拍的那张也白花钱。已经存进「我的作品」的不受影响。</p></div>
+      <div class="note warn"><p><b>拿去卖货之前，先对照实物。</b>底图里看不到的地方是 AI 猜的。比如底图只有正面，拍出来的后背就要对着实物检查一遍。底图里是真人的，先确认对方同意你这样用。</p></div>
     </section>
 
     <!-- ================= 排查 ================= -->
@@ -509,6 +530,7 @@ footer a{white-space:nowrap}
         </tbody>
       </table>
       <p class="sub" style="font-size:13.5px">按谷歌官方单价估算（出图费 1K 0.0336、2K 0.0504、4K 0.113 美元一张，另加每张约 0.006 美元的传图费；自动分析衣服每次约 0.004 美元），和网站里「预计费用」的算法一样。汇率按 1 美元约 7.2 元粗算。价格核对于 2026 年 12 月，谷歌可能调整，实际以你的谷歌账单为准。</p>
+      <p><b>白棚摄影室：</b>按一次快门出一张 1K 的图，约 3 毛。只看构图、不勾「直接生成成片」，不花钱。</p>
       <h3>三个省钱的习惯</h3>
       <ul class="plain">
         <li><b>先 1K 看效果，满意了再出 2K 或 4K。</b>同一张图 4K 的价钱差不多是 1K 的三倍。</li>
@@ -537,7 +559,9 @@ footer a{white-space:nowrap}
         <details><summary>Key 要每次都填吗？</summary><div class="a"><p>不用。填一次就存在这台电脑的浏览器里了。只有这几种情况要重新填：换了电脑、换了浏览器、清理过浏览器数据，或者在同一台电脑上换了一个账号登录。</p></div></details>
         <details><summary>我的照片会传到哪里？网站会记录什么？</summary><div class="a"><p>照片和衣服图只在生成的时候，从你的浏览器直接发给谷歌的 AI，不经过、也不保存在我们的服务器上。作品存在你自己电脑的浏览器里。</p><p>网站只会记一些次数，比如你出了几张图、下载了哪个 Skill，用来了解大家的使用情况；照片、提示词和 Key 都不会上传。</p></div></details>
         <details><summary>换了电脑，以前的作品还在吗？</summary><div class="a"><p>不在。作品只存在原来那台电脑的浏览器里，清理浏览器数据也会一起清掉。重要的图请及时点「下载成品」存到电脑里。</p></div></details>
-        <details><summary>免费额度能出图吗？</summary><div class="a"><p>不能。Nano Banana 出图没有免费额度，必须先开通付费（第 3 步）。没开通时一生成就会提示额度用完。</p></div></details>
+        <details><summary>免费额度能出图吗？</summary><div class="a"><p>不能。Nano Banana 出图没有免费额度，必须先开通付费（第 3 步）。没开通时一生成就会提示额度用完。谷歌云送给新用户的 300 美元赠金也不能用在这里。</p></div></details>
+        <details><summary>没出图，会扣钱吗？</summary><div class="a"><p>谷歌报错、没有出图的，不收费。个别被内容安全规则拦下的，最多只收传图那几分钱。</p></div></details>
+        <details><summary>白棚拍出来的脸或者姿势不像，怎么办？</summary><div class="a"><p>脸不像：换一张脸拍得更大、更清楚的底图，或者挑「七分身」「胸像」这样的机位，脸在画面里大一些，会更准。</p><p>姿势不对、手画坏了：原样再按一次快门。每次拍出来都不一样，多拍一次往往就好了。手挡在身前、腿交叉这类复杂动作，换个角度会更容易。</p></div></details>
         <details><summary>生成很慢，或者一直在转圈？</summary><div class="a"><p>一般一两分钟。左边的「过程记录」会写卡在哪一步：卡在「上传」是你这边网络慢；卡在「AI 正在生成」是谷歌那边忙。可以把清晰度改成 1K 再试，或者在「设置」里把「最长等待」调大一些。</p></div></details>
         <details><summary>一把 Key 能几个人一起用吗？</summary><div class="a"><p>技术上可以，但钱都从这把 Key 的主人账户里扣，而且多一个人知道就多一分泄露的风险，不建议外借。</p></div></details>
         <details><summary>谷歌的页面全是英文，看不懂怎么办？</summary><div class="a"><p>在页面空白处点右键，选「翻译成中文」。教程里出现的那几个英文词都是按钮上的原文，照着找就行：<span class="en">Create API key</span>、<span class="en">Set up billing</span>、<span class="en">Spend</span>。</p></div></details>
@@ -630,23 +654,34 @@ footer a{white-space:nowrap}
   // ---------- 遇到提示怎么办 ----------
   // q：页面上的原话（省略号后面是谷歌返回的英文原因）；t：ok 成功 / mid 已保存但还不能用 / bad 没成功
   const FIX = [
+    { g: '在谷歌网站上操作的时候' },
+    { t: 'bad', q: '403 Access Restricted', why: '谷歌没让你进 AI Studio。常见的原因有三个：浏览器里登着好几个谷歌账号、串了号；账号没满 18 岁，或者是学校、公司发的；现在的网络所在地不在谷歌的支持范围里。', a: '<ol><li>开一个无痕窗口，只登录一个谷歌账号，再打开一次。</li><li>换成满 18 岁的个人 Gmail 账号。</li><li>还是不行，就是网络所在的地区不支持，这一点请按老师的安排来。</li></ol>' },
+    { t: 'mid', q: 'Verification needed ／ Account verification required……', why: '谷歌想确认你不是机器人。只有用免费层才需要验证，开通付费就不用了。', a: '<ol><li>直接做第 3 步，点 <span class="en">Set up billing</span> 开通付费。</li><li>不想现在付款，也可以点 <span class="en">Verify device</span>，用手机扫页面上的码：苹果手机要 iOS 16.4 以上，安卓手机要带谷歌服务。但免费层只能申请 Key，出不了图。</li></ol>' },
+    { t: 'mid', q: 'Set up Prepay ／ No credits', why: '银行卡绑好了，但预付没完成，或者余额用完了。', a: '<p>点一下这几个字，按提示预付一笔。付完等几分钟，层级变成 <span class="en">Tier 1</span> 就好了。</p>' },
     { g: '填 Key、点「确认」的时候' },
     { t: 'ok', q: '✓ 已保存，Key 可以用。', why: '成功了，这把 Key 能正常使用。', a: '<p>点右上角「完成」关掉窗口，去出第一张图吧。</p>' },
-    { t: 'bad', q: 'Key 不对或没有权限：……', why: '谷歌不认这把 Key。十有八九是复制的时候少了几位，或者前后多带了空格。', a: '<ol><li>回到谷歌 AI Studio 的 API keys 页面，点那一行，用 <span class="en">Copy key</span> 重新复制一次。</li><li>把设置里 API Key 那一格清空，重新粘贴，再点「确认」。</li><li>还是不行：这把 Key 可能已经被删掉，或者是很早以前申请的旧 Key（谷歌已经不认没加限制的旧 Key，列表里会标着 <span class="en">Unrestricted</span> 或 <span class="en">Blocked</span>）。新建一把最省事。</li></ol>' },
+    { t: 'bad', q: 'Key 不对或没有权限：……', why: '谷歌不认这把 Key。十有八九是复制的时候少了几位，或者前后多带了空格；刚建好的 Key 还没生效，也会这样。', a: '<ol><li>Key 是刚刚才建的：等一分钟，再点一次「确认」。</li><li>回到谷歌 AI Studio 的 API keys 页面，点那一行，用 <span class="en">Copy key</span> 重新复制一次。</li><li>把设置里 API Key 那一格清空，重新粘贴，再点「确认」。</li><li>还是不行：这把 Key 可能已经被删掉，或者是很早以前申请的旧 Key（谷歌已经不认没加限制的旧 Key，列表里会标着 <span class="en">Unrestricted</span> 或 <span class="en">Blocked</span>）。新建一把最省事。</li></ol>' },
     { t: 'mid', q: '已保存，但连不上谷歌接口。……', why: 'Key 已经存好了，不用重填。问题出在网络：你现在的网络到不了谷歌。', a: '<ol><li>谷歌的 AI 服务不对中国内地、香港、澳门开放，要换到谷歌支持的地区和网络下再用，这一点请按老师的安排来。</li><li>网络换好后回到「设置」，再点一次「确认」。</li><li>如果老师给过你「接口地址」，把它填进「接口地址」那一格（见第 4 步最后）。</li></ol>' },
     { t: 'mid', q: '已保存，但谷歌不支持现在网络所在的地区，……', why: '能连上谷歌，但谷歌认出你当前的网络所在地不在它的服务范围里。', a: '<p>做法和上一条一样：换到谷歌支持的地区和网络，回「设置」再点一次「确认」。</p>' },
-    { t: 'mid', q: '已保存。Key 是对的，但现在额度用完了或请求太频繁：……', why: 'Key 没问题，是账户这边不让出图。最常见的原因是还没开通付费，或者预付的余额用完了。', a: '<ol><li>回到第 3 步，看项目的 <span class="en">Billing Tier</span> 是不是 <span class="en">Tier 1</span>；还是 <span class="en">Free tier</span> 就说明没开通成功。</li><li>已经是 Tier 1：到 <span class="en">Billing</span> 页面看余额，用完了就点 <span class="en">Buy credits</span> 充一点。</li><li>如果是刚才连着点了很多次，等一分钟再试。</li></ol>' },
+    { t: 'mid', q: '已保存。Key 是对的，但现在额度用完了或请求太频繁：……', why: 'Key 没问题，是账户这边不让出图。最常见的原因是还没开通付费，或者预付的余额用完了。', a: '<ol><li>回到第 3 步，看项目的 <span class="en">Billing Tier</span> 是不是 <span class="en">Tier 1</span>；还是 <span class="en">Free tier</span> 就说明没开通成功。刚付完款的，等 10 分钟再看。</li><li>已经是 Tier 1：到 <span class="en">Billing</span> 页面看余额，用完了就点 <span class="en">Buy credits</span> 充一点。</li><li>如果是刚才连着点了很多次，等一分钟再试。</li></ol>' },
     { t: 'mid', q: '已保存，但检测超时（15 秒没有回应），……', why: 'Key 已经存好了。网络太慢或者不稳定，15 秒内没等到谷歌回话。', a: '<p>等一会儿、或者换个稳定些的网络，回「设置」再点一次「确认」。</p>' },
     { t: 'mid', q: '已保存。这个接口地址不支持检测，……', why: '只有填了老师给的「接口地址」才会出现。有的接口不提供检测功能，不代表 Key 有问题。', a: '<p>直接去生成一张试试，能出图就说明没问题。</p>' },
     { t: 'mid', q: '已保存，但检测时接口返回 ……', why: 'Key 已经存好了。检测的时候对面回了一个不常见的状态，要看那个数字是多少。', a: '<ul><li>数字是 402：预付的余额用完了。到谷歌 AI Studio 的 <span class="en">Billing</span> 页面点 <span class="en">Buy credits</span> 充值，过几分钟回「设置」再点一次「确认」。</li><li>其他数字（比如 500、503）：多半是谷歌那边临时繁忙。等几分钟，回「设置」再点一次「确认」；也可以直接去生成一张试试，能出图就说明没问题。</li></ul>' },
     { g: '点「开始生成」之后' },
     { t: 'bad', q: '没成功：接口返回 429：……', why: '账户的额度或余额不够，或者短时间内请求太多。', a: '<ol><li>先看有没有开通付费、余额还有没有（第 3 步）。</li><li>都正常的话，等一两分钟再点「开始生成」。一次出 4 张比较容易碰到，可以先改成 1～2 张。</li></ol>' },
-    { t: 'bad', q: '没成功：接口返回 402：……', why: '预付的余额用完了。余额一到 0，谷歌会把这个付款账户下所有的 Key 一起停掉，充值后才恢复。', a: '<ol><li>到谷歌 AI Studio 的 <span class="en">Billing</span> 页面点 <span class="en">Buy credits</span> 充值，最低 5 美元。</li><li>充好后等几分钟再点「开始生成」，谷歌那边更新余额有时会慢一点。</li></ol>' },
+    { t: 'bad', q: '没成功：接口返回 402：……', why: '预付的余额用完了。余额一到 0，谷歌会把这个付款账户下所有的 Key 一起停掉，充值后才恢复。', a: '<ol><li>到谷歌 AI Studio 的 <span class="en">Billing</span> 页面点 <span class="en">Buy credits</span> 充值，通常 5 美元起。</li><li>充好后等几分钟再点「开始生成」，谷歌那边更新余额有时会慢一点。</li></ol>' },
     { t: 'bad', q: '没成功：接口返回 400 / 403：……', why: '要看冒号后面那句英文写的是什么。', a: '<ul><li>有 <span class="en">API key not valid</span> 或 <span class="en">PERMISSION_DENIED</span>：Key 不对或者被停用了。到「设置」里重新粘贴 Key 并点「确认」；还提示 Key 不对，就按上面「Key 不对或没有权限」那一条处理。</li><li>有 <span class="en">User location is not supported</span>：谷歌不支持你现在网络所在的地区，按上面「谷歌不支持现在网络所在的地区」那一条处理。</li></ul>' },
     { t: 'bad', q: '没成功：接口返回 500 / 503：……', why: '谷歌那边临时繁忙或者出了点状况（英文里常见 <span class="en">overloaded</span>、<span class="en">try again later</span>），不是你这边的问题。', a: '<p>等一两分钟再点「开始生成」。连着几次都这样，就换个时间段再试，或者先把清晰度改成 1K。</p>' },
     { t: 'bad', q: '没成功：连不上接口地址。……', why: '生成的时候网络到不了谷歌。', a: '<p>和「连不上谷歌接口」是同一个原因：换到谷歌支持的地区和网络后再试。之前能用、突然不行，多半是网络断了一下，重新点「开始生成」。</p>' },
     { t: 'bad', q: '超时了：……还没有返回。', why: '等了很久谷歌还没把图发回来，网站先停下了。下面的「过程记录」会写卡在哪一步。', a: '<ol><li>卡在「上传」：你这边的网络慢，换个网络或者等会儿再试。</li><li>卡在「AI 正在生成」：谷歌那边忙。把清晰度改成 1K，或者在「设置」里把「最长等待」调大。</li></ol>' },
     { t: 'bad', q: '没成功：请求被拦截：…… ／ 模型没有返回图片（……）', why: '谷歌的内容安全规则拦下了这次生成，常见于穿着过于暴露、看起来像未成年人，或者是公众人物的照片。', a: '<p>换一张人物照或者换一张衣服图再试。同一张图反复点一般还是会被拦。</p>' },
+    { g: '在白棚里拍的时候' },
+    { t: 'bad', q: '接口返回 429。额度不足或请求频繁，稍后再试。', why: '短时间里拍得太密，碰到了谷歌的次数限制；也可能是没开通付费，或者余额用完了。', a: '<ol><li>等一两分钟再按快门。构图已经留着，不用重新摆。</li><li>还不行，就去看付费和余额（第 3 步）。</li></ol>' },
+    { t: 'bad', q: '接口返回 400。API Key 不对，请到「设置」里检查。 ／ 接口返回 403。这把 Key 没有生图权限，请到「设置」里检查。', why: '谷歌不认这把 Key，或者它没有开通出图。', a: '<p>点白棚右上角写着「已连接」的那行字，就能打开设置。重新粘贴 Key、点「确认」，看到绿字再回来拍；还是不对，就按最上面「Key 不对或没有权限」那一条处理。</p>' },
+    { t: 'bad', q: '接口返回 503。模型繁忙，请稍后再试。', why: '谷歌那边临时繁忙，不是你这边的问题。', a: '<p>等一两分钟再按快门。连着几次都这样，就换个时间段再拍。</p>' },
+    { t: 'bad', q: '模型没有返回图片（……）。请检查底图与姿势，或稍后再试。', why: '多半是谷歌的内容安全规则拦下了这一张，偶尔也会是 AI 这次没画出来。', a: '<p>先原样再按一次快门。还不行就换一张底图，或者换个动作。</p>' },
+    { t: 'bad', q: '这个浏览器打不开三维画面。……', why: '白棚里的人是三维的，要用到电脑的图形加速。浏览器太旧，或者这个开关被关掉了，就打不开。', a: '<ol><li>换成最新版的 Chrome 或 Edge。</li><li>在浏览器「设置」的「系统」里打开图形加速，再重启浏览器。</li></ol>' },
+    { t: 'bad', q: '白棚没下载下来，请检查网络再试。', why: '第一次打开白棚要先下载，网络断了一下就会这样。', a: '<p>点「再试一次」。还不行就刷新网页。</p>' },
     { g: '登录和打开页面的时候' },
     { t: 'bad', q: '账号或密码不对，再试一次', why: '账号或密码打错了。', a: '<p>账号和密码都是小写字母加数字，里面没有 0、o、1、l、i。注意前后不要带空格。确认没打错还是不行，请老师帮你重置密码。</p>' },
     { t: 'bad', q: '这个账号已被停用，有需要请联系管理员', why: '老师在后台关掉了这个账号的登录。', a: '<p>联系老师确认情况。</p>' },

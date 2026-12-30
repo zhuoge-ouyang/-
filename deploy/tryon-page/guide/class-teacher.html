@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>接 API 教程 · 老师备课页 · AI 试衣工作台</title>
+<!--
+老师备课页：A4 一页，配 class.html（学员讲义）用，不发给学员。时间安排是建议，不是规定。
+「」里的字用 <q> 写，是网站和后台上的原话，出 PDF 时会自动核对。出 PDF 的办法见 make_pdf.py。
+-->
+<link rel="stylesheet" href="class.css">
+<style>
+.in{left:16mm}
+.hd{margin-bottom:5mm}
+.hd h1,.hd h1 small{font-size:28pt}
+.cols{display:grid;grid-template-columns:1fr 1.12fr;gap:9mm}
+section{padding:4mm 0;border-top:.25mm solid var(--line)}
+h2{font-size:14pt;margin-bottom:1mm}
+section p{font-size:10pt;line-height:1.7;color:#3a3a3d}
+.chk{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:1.4mm 4mm;margin-top:2.4mm;font-size:10pt;line-height:1.5}
+.chk li{display:flex;align-items:center;gap:2mm}
+.chk i{flex:none;width:4.6mm;height:4.6mm;border-radius:1mm;border:.4mm solid var(--ink)}
+/* 45 分钟排成一把横着的钥匙：每个齿的宽度就是要花的时间 */
+.plan{display:grid;grid-template-columns:15mm 1fr;align-items:start;margin:5.4mm 0 2.6mm}
+.plan .bow{width:15mm;height:15mm;margin-top:-4mm}
+.plan ol{list-style:none;display:grid;grid-template-columns:5fr 5fr 8fr 12fr 5fr 10fr;margin-left:-1mm;border-top:7mm solid var(--ink)}
+.plan li{padding:0 1.4mm 0 0;font-size:9pt;line-height:1.5;color:var(--ink2)}
+.plan li em{display:block;width:100%;margin:0 0 1.6mm;padding:.5mm 0 1mm 2mm;border-radius:0 0 1mm 1mm;background:var(--ink);color:#fff;font-size:12pt;font-weight:800;line-height:1.35}
+.plan li em small{font-size:7.6pt;font-weight:500;margin-left:.6mm}
+.plan li b{display:block;color:var(--ink);font-size:10pt}
+.plan li.long em{background:var(--blue)}
+.jam{width:100%;border-collapse:collapse;font-size:10pt;line-height:1.65;margin-top:1.4mm}
+.jam td{padding:2mm 0;border-top:.25mm solid var(--line);vertical-align:top}
+.jam tr:first-child td{border-top:0}
+.jam td:first-child{width:14mm;font-weight:800}
+.jam td:nth-child(2){width:50mm;padding-right:5mm;color:var(--ink2)}
+.line{list-style:none;counter-reset:r;display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:auto;padding:4.4mm 5mm;border-radius:2.4mm;background:var(--orange2)}
+.line li{counter-increment:r;font-size:9.6pt;line-height:1.65}
+.line b{display:block;font-size:11.5pt;font-weight:800;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="page"><div class="in">
+  <header class="hd solo"><div><p class="kick">接 API 教程 · 老师备课页 · 不发给学员</p><h1><small>上课之前，</small>先看这一页</h1></div></header>
+
+  <section class="cols">
+    <div><h2>提前 3 到 7 天，让学员备齐东西</h2>
+      <p>最花时间的是谷歌账号和能付外币的卡，要给学员留够时间。通知的原文在《账号通知模板.txt》里，复制就能发。</p></div>
+    <div><h2>前一天，在教室里自己走一遍</h2>
+      <p>用教室的网络，拿一个学员账号，从第 1 步走到第 5 步。四样都对上才算准备好：</p>
+      <ul class="chk"><li><i></i>试衣工作台打得开</li><li><i></i>谷歌 AI Studio 打得开</li><li><i></i>填完 Key 出现绿字</li><li><i></i>示例能出图，约 3 毛钱</li></ul></div>
+  </section>
+
+  <section>
+    <h2>一节课怎么排<small>建议 45 分钟，按班级情况调</small></h2>
+    <div class="plan"><svg class="bow" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#1d1d1f"/><path d="M8 3L5 5 3 9l3 2v10h12V11l3-2-2-4-3-2c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z" fill="#fff" transform="translate(5.6 5.2) scale(.95)"/></svg>
+      <ol>
+        <li><em>5<small>分</small></em><b>先讲</b>Key 是什么<br>讲义第 2 页</li>
+        <li><em>5<small>分</small></em><b>第 1 步</b>登录网站</li>
+        <li><em>8<small>分</small></em><b>第 2 步</b>申请 API Key</li>
+        <li class="long"><em>12<small>分</small></em><b>第 3 步</b>开通付费，全场最慢，<br>留足时间</li>
+        <li><em>5<small>分</small></em><b>第 4 步</b>填 Key</li>
+        <li><em>10<small>分</small></em><b>第 5 步</b>出第一张图，<br>一起看效果</li>
+      </ol></div>
+    <p><b>付完款别干等。</b>谷歌一般要几分钟才生效，这段时间让学员先翻到第 4 步填 Key，不影响。投屏就用网站顶上的<q>上手教程</q>，图片点一下能放大。</p>
+  </section>
+
+  <section>
+    <h2>最容易卡住的三处</h2>
+    <table class="jam">
+      <tr><td>网络</td><td>打不开谷歌，或者提示所在的地区不支持</td><td>谷歌的 AI 服务目前不对中国内地、香港、澳门开放。上课在哪里、用什么网络，要提前定好、试通。</td></tr>
+      <tr><td>付款</td><td>第一次要预付的比 5 美元多，或者卡付不了</td><td>提前跟学员说清楚：通常 5 美元起，有人第一次被要求付 30 美元，钱都在自己的余额里。付不了的，先做完第 1、2、4 步，回去换张卡再开通；课上和同桌合用一台电脑看出图。</td></tr>
+      <tr><td>Key</td><td>提示<q>Key 不对或没有权限：</q></td><td>刚建好的，等一分钟再点<q>确认</q>。不是刚建的，多半是复制时少了几位，用 Copy key 重新复制。</td></tr>
+    </table>
+  </section>
+
+  <section class="cols">
+    <div><h2>你们有统一的接口地址？</h2>
+      <p>有的话连同配套的 Key 发给学员，按讲义第 6 页的说明填，第 2、3 步就能跳过。出图的钱由提供接口的人付。</p></div>
+    <div><h2>怎么看谁接好了</h2>
+      <p>用管理员账号打开 <b>115.29.229.53/tryon/admin</b>，看<q>使用统计</q>。<q>自己的 Key</q>写着<q>已接好</q>，说明 Key 填对了；<q>出图</q>变成 1，才是整条路都通了。</p></div>
+  </section>
+
+  <ul class="line">
+    <li><b>别投自己的 Key</b>演示时专门建一把，下课就到谷歌的网站上删掉。</li>
+    <li><b>别收学员的 Key</b>也提醒学员别发到群里。谁拿到，谁就能花他的钱。</li>
+    <li><b>别发账号总表</b>账号和密码一对一私聊发，不要贴在群里。</li>
+  </ul>
+  <footer class="ft"><span>谷歌的步骤和价格核对于 2026 年 12 月 30 日，上课前请再看一眼谷歌的页面有没有变</span><span>AI 试衣工作台</span></footer>
+</div></div>
+</body>
+</html>

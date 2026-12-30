@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>接 API 教程 · 线下课讲义 · AI 试衣工作台</title>
+<!--
+线下课讲义：教学员申请自己的谷歌 API Key、开通付费、填进试衣工作台、出第一张图。A4 竖版 8 页，一步一页，可以双面打印。
+· 五个步骤的编号、说法和网站上的《上手教程》（guide.html）一致，改了一边，另一边跟着改；截图共用旁边的 img/。
+· 谷歌那两步是照官方说明画的示意图，不是截图。谷歌改版后要核对，并更新封面上的日期。
+· 「」里的字用 <q> 写，是网站上的原话，出 PDF 时会自动核对；不是网站上的（比如浏览器的提示）加 data-other。
+· 出 PDF：python -I -X utf8 make_pdf.py <输出文件夹>。双击这个文件也能直接看。
+-->
+<link rel="stylesheet" href="class.css">
+</head>
+<body>
+
+<!-- ================= 1 封面 ================= -->
+<div class="page cover">
+  <div class="strip"><span>线下课讲义</span><span class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3L5 5 3 9l3 2v10h12V11l3-2-2-4-3-2c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/></svg>AI 试衣工作台</span></div>
+  <h1>接上你的<b>API Key</b></h1>
+  <ol class="teeth">
+    <li><div><b>登录网站</b><span>用老师发的账号和密码</span></div><em>第 3 页</em></li>
+    <li><div><b>申请 API Key</b><span>在谷歌的网站上，申请不花钱</span></div><em>第 4 页</em></li>
+    <li><div><b>开通付费</b><span>绑一张卡，先存一点钱</span></div><em>第 5 页</em></li>
+    <li><div><b>把 Key 填进网站</b><span>看到一行绿字就对了</span></div><em>第 6 页</em></li>
+    <li><div><b>出第一张图</b><span>大约花 3 毛钱</span></div><em>第 7 页</em></li>
+  </ol>
+  <div class="foot"><div class="fill"><span>姓名</span><span>我的账号</span></div>谷歌的步骤和价格核对于 2026 年 12 月 30 日</div>
+</div>
+
+<!-- ================= 2 开始之前 ================= -->
+<div class="page" data-step="0"><div class="in">
+  <header class="hd solo"><div><p class="kick">开始之前</p><h1><small>Key 就是</small>一把钥匙</h1></div></header>
+  <p class="lead">出图的 AI 叫 Nano Banana，是谷歌的，谁用谁付钱。API Key 是谷歌发给你的钥匙：网站拿着它，替你去叫 AI 出图，费用从你自己的谷歌账户里扣，网站不收费。</p>
+  <div class="flow">
+    <div class="nd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="10.5" rx="1.5"/><path d="M2 19h20"/></svg><b>你的电脑</b>打开试衣工作台</div>
+    <div class="ar">带着 Key<br>把照片发过去<svg viewBox="0 0 38 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5h35M32 1.5L36 5l-4 3.5"/></svg></div>
+    <div class="nd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 6.3L20.5 12l-6.3 2.7L12 21l-2.2-6.3L3.5 12l6.3-2.7z"/></svg><b>谷歌的 AI</b>出图，按张扣费</div>
+    <div class="ar">把做好的图<br>发回来<svg viewBox="0 0 38 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5h35M32 1.5L36 5l-4 3.5"/></svg></div>
+    <div class="nd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2"/><circle cx="9.5" cy="9" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg><b>你的作品</b>存在这台电脑里</div>
+  </div>
+  <div class="price"><div><b>约 3 毛一张</b><span>1K 清晰度，练手用</span></div><div><b>约 4 毛一张</b><span>2K 清晰度，日常出图</span></div><div><b>约 9 毛一张</b><span>4K 清晰度，放大看细节</span></div></div>
+  <div class="tip warn" style="margin-top:3.5mm"><b>谁拿到你的 Key，谁就能花你的钱。</b>把它当成银行卡密码：不发群，不截图，不给别人看。老师和网站都不会向你要 Key。</div>
+  <h2 style="margin:8mm 0 3mm">先备齐 5 样东西<small>齐一样，勾一样</small></h2>
+  <ul class="ready">
+    <li><i class="box"></i><div><b>一台电脑，装了 Chrome 或 Edge 浏览器</b><span>手机和平板暂时用不了。</span></div></li>
+    <li><i class="box"></i><div><b>老师发给你的账号和密码</b><span>每人一个，不要和别人共用。</span></div></li>
+    <li><i class="box"></i><div><b>一个自己的谷歌账号，就是 Gmail 邮箱</b><span>要满 18 岁。用个人的，学校或公司发的邮箱可能用不了。</span></div></li>
+    <li><i class="box"></i><div><b>一张能付外币的信用卡或借记卡</b><span>Visa、Mastercard 这一类。第 3 步要用它给谷歌预付出图的费用，通常 5 美元起。</span></div></li>
+    <li><i class="box"></i><div><b>能正常打开谷歌服务的网络</b><span>谷歌的 AI 服务目前不对中国内地、香港、澳门开放，要在它支持的地区和网络下才能申请和使用。这一点请按老师的安排来。</span></div></li>
+  </ul>
+  <footer class="ft" style="margin-top:auto"><span>价钱按谷歌单价估算，以你的谷歌账单为准。都备齐了，翻到下一页开始</span><b>2</b></footer>
+</div></div>
+
+<!-- ================= 3 第 1 步 ================= -->
+<div class="page" data-step="1"><div class="in">
+  <header class="hd"><b class="no">1</b><div><p class="kick">第 1 步 · 约 1 分钟</p><h1>登录网站</h1></div></header>
+  <ol class="do">
+    <li class="full"><div class="t"><b class="h">用 Chrome 或 Edge 打开工作台的网址</b>
+      <p><a class="url" href="http://115.29.229.53/tryon/">http://115.29.229.53/tryon/</a></p>
+      <p>浏览器先弹出一整页提醒的，点页面上的<q data-other>继续访问网站</q>。</p></div></li>
+    <li class="full"><div class="t"><b class="h">填老师发的账号和密码，点<q>登录</q></b>
+      <p>账号和密码都是小写字母加数字，没有容易看错的 0、o、1、l、i，注意别多带空格。用的是公用电脑，把<q>记住密码</q>的勾去掉。</p></div>
+      <div class="shot"><img src="img/login.jpg" alt="登录页"><i class="ring" style="left:67.7%;top:44.4%;width:27.6%;height:50.8%"></i><i class="dot" style="left:68.1%;top:45.2%">2</i></div></li>
+    <li class="full"><div class="t"><b class="h">进来以后，先认两个地方</b></div>
+      <div class="shot"><img src="img/class-nav.jpg" alt="首页顶上的菜单"></div>
+      <div class="tips" style="margin-top:0"><div class="tip plain"><b><q>上手教程</q></b><br>这份讲义的网页版，内容更全，能点着查。</div><div class="tip plain"><b>旁边的齿轮，就是设置</b><br>第 4 步要在这里填 Key。</div></div></li>
+  </ol>
+  <div class="see"><i class="box"></i><div><span>做完你会看到</span><b>写着<q>今天想换点什么？</q>的首页</b></div></div>
+  <footer class="ft"><span>登不上？请老师帮你重置密码。别的问题看第 8 页</span><b>3</b></footer>
+</div></div>
+
+<!-- ================= 4 第 2 步 ================= -->
+<div class="page" data-step="2"><div class="in">
+  <header class="hd"><b class="no">2</b><div><p class="kick">第 2 步 · 约 3 分钟 · 在谷歌的网站上操作</p><h1>申请 API Key</h1></div></header>
+  <ol class="do">
+    <li class="full"><div class="t"><b class="h">新开一个标签页，用你的谷歌账号登录</b>
+      <p><a class="url" href="https://aistudio.google.com/apikey">https://aistudio.google.com/apikey</a></p>
+      <p>第一次进来，要勾选同意服务条款。页面是英文的，认准下面几个词就行，也可以点右键选<q data-other>翻译成中文</q>。登着好几个谷歌账号的，先开一个无痕窗口（<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd>），只登这一个。</p></div></li>
+    <li><div class="t"><b class="h">看一眼列表</b>
+      <p><b>已经有一行：</b>谷歌帮你建好了一把，直接用，跳到第 4 小步。</p>
+      <p><b>是空的：</b>点右上角的 <span class="en">Create API key</span>。</p></div>
+      <div class="win"><div class="bar"><i></i><i></i><i></i><span>aistudio.google.com/apikey</span><em>示意图</em></div><div class="bd">
+        <div class="top"><b>API Keys</b><span class="gbtn hot">Create API key<i class="dot" style="left:0;top:0">2</i></span></div>
+        <div class="row th"><span>Key</span><span>Project</span><span>Billing Tier</span></div>
+        <div class="row"><i class="ghost"></i><i class="ghost"></i><i class="ghost" style="width:60%"></i></div></div></div></li>
+    <li><div class="t"><b class="h">起个名字，建一把</b>
+      <p>名字随便，比如 <span class="en">tryon</span>。项目用默认的那个，没有就点 <span class="en">Create project</span> 新建一个。然后点 <span class="en">Create key</span>。</p></div>
+      <div class="dlg"><b>Create a new key</b><div class="f"><span>Name your key</span><b>tryon</b></div><div class="f"><span>Choose a project</span><b>▾</b></div><div class="act"><span class="gbtn off">Cancel</span><span class="gbtn hot">Create key<i class="dot" style="left:0;top:0">3</i></span></div></div></li>
+    <li><div class="t"><b class="h">复制整串 Key</b>
+      <p>点列表里这一行，再点 <span class="en">Copy key</span>，粘到电脑的记事本里放着。别用鼠标拖着选，容易漏几位。</p></div>
+      <div class="win"><div class="bd" style="padding-top:1.4mm">
+        <div class="row th"><span>Key</span><span>Project</span><span>Billing Tier</span></div>
+        <div class="row hot" style="border-radius:1.2mm;border-top:0"><b>...x7Qk</b><span>tryon</span><span>Free tier</span><i class="dot" style="left:0;top:0">4</i></div>
+        <div style="text-align:right;margin-top:2.6mm"><span class="gbtn line">Copy key</span></div></div></div></li>
+  </ol>
+  <div class="tips" style="margin-bottom:4mm"><div class="tip"><b>刚建好的 Key，最多等一分钟才生效。</b>马上用会提示不对，等一下再试就好。</div><div class="tip"><b>看到 Verification needed 不用管，</b>做完下一步开通付费就不需要验证了。</div></div>
+  <div class="see"><i class="box"></i><div><span>做完你会看到</span><b>记事本里有一整串 Key，几十位长</b></div></div>
+  <footer class="ft"><span>谷歌会不定期改版，按钮的位置可能略有不同</span><b>4</b></footer>
+</div></div>
+
+<!-- ================= 5 第 3 步 ================= -->
+<div class="page" data-step="3"><div class="in">
+  <header class="hd"><b class="no">3</b><div><p class="kick">第 3 步 · 约 5 分钟 · 在谷歌的网站上操作</p><h1>开通付费</h1></div></header>
+  <p class="lead"><b>这一步不能跳过。</b>Nano Banana 出图没有免费额度：不开通付费，Key 能拿到，但出不了图。开通就是绑一张卡，先存一点钱，出一张扣一张。</p>
+  <ol class="do">
+    <li><div class="t"><b class="h">找到你的项目</b>
+      <p>点左边菜单的 <span class="en">Projects</span>，在你的项目那一行，点 <span class="en">Set up billing</span>。</p></div>
+      <div class="win"><div class="bar"><i></i><i></i><i></i><span>aistudio.google.com/projects</span><em>示意图</em></div><div class="bd" style="padding-top:1.4mm">
+        <div class="row th" style="grid-template-columns:22mm 1fr"><span>Project</span><span>Billing Tier</span></div>
+        <div class="row" style="grid-template-columns:22mm 1fr"><b>tryon</b><span>Free tier　<span class="gbtn line hot">Set up billing<i class="dot" style="left:0;top:0">1</i></span></span></div></div></div></li>
+    <li><div class="t"><b class="h">跟着页面往下填</b>
+      <p>让你选 <span class="en">Prepay</span> 还是 <span class="en">Postpay</span>，选 <span class="en">Prepay</span>（预付），存多少花多少，花完就停。</p></div>
+      <div class="stages"><div>选国家或地区<br>同意条款</div><div>填联系资料<br>加一张银行卡</div><div>预付一笔<br>存进余额</div></div></li>
+    <li><div class="t"><b class="h">等它变成 Tier 1</b>
+      <p>一般不超过 10 分钟。<b>不用干等，先翻到下一页做第 4 步。</b></p></div>
+      <div class="win"><div class="bd" style="padding:1mm 3.8mm"><div class="row" style="grid-template-columns:22mm 1fr;border-top:0"><b>tryon</b><span style="color:var(--green);font-weight:800">Tier 1</span></div></div></div></li>
+    <li><div class="t"><b class="h">顺手设一个上限</b>
+      <p>左边菜单点 <span class="en">Spend</span>，再点 <span class="en">Edit spend cap</span>，填一个你能接受的数。万一 Key 泄露，损失有个封顶。</p></div>
+      <div class="win"><div class="bd"><div class="top"><div><span style="color:var(--ink2)">Monthly spend cap</span><br><b>$10</b></div><span class="gbtn line hot">Edit spend cap<i class="dot" style="left:0;top:0">4</i></span></div></div></div></li>
+  </ol>
+  <div class="tips" style="margin-bottom:4mm"><div class="tip warn"><b>要预付多少？</b>通常 5 美元起，以页面显示的为准。有些新账号第一次会被要求多付一些，有人遇到过 30 美元。这是谷歌的安全规定，钱都进你自己的余额。</div><div class="tip warn"><b>按最低的存就好。</b>存进去的钱 12 个月内有效，不能退。谷歌云送给新用户的 300 美元赠金，不能用来出图。</div></div>
+  <div class="see"><i class="box"></i><div><span>做完你会看到</span><b>你的项目那一行写着 Tier 1</b></div></div>
+  <footer class="ft"><span>写着 Set up Prepay 或 No credits？说明预付没完成，点它补上</span><b>5</b></footer>
+</div></div>
+
+<!-- ================= 6 第 4 步 ================= -->
+<div class="page" data-step="4"><div class="in">
+  <header class="hd"><b class="no">4</b><div><p class="kick">第 4 步 · 约 1 分钟</p><h1>把 Key 填进网站</h1></div></header>
+  <ol class="do">
+    <li><div class="t"><b class="h">点右上角的齿轮</b><p>回到试衣工作台的首页，齿轮在你的账号名左边。</p></div>
+      <div class="shot"><img src="img/class-gear.jpg" alt="首页右上角的齿轮"></div></li>
+    <li><div class="t"><b class="h">粘贴 Key，点<q>确认</q></b><p>粘在第一格<q>API Key</q>里，下面几格都不用动。</p><p><q>确认</q>只是检查 Key 能不能用，不会生成图片，也不花钱。</p></div>
+      <div class="shot"><img src="img/class-settings.jpg" alt="设置窗口：粘贴 Key，点确认"></div></li>
+    <li><div class="t"><b class="h">看到绿字，点<q>完成</q></b><p><q>完成</q>在窗口的右上角。</p></div>
+      <div class="shot"><img src="img/class-ok.jpg" alt="绿字：已保存，Key 可以用"></div></li>
+  </ol>
+  <div class="tips one" style="margin-bottom:4mm">
+    <div class="tip warn"><b>绿字只说明 Key 没填错。</b>没开通付费也会显示绿字，但出不了图。能不能出图，要看第 3 步的项目是不是写着 Tier 1。</div>
+    <div class="tip plain"><b>老师给了你「接口地址」？</b>那第 2、3 步都不用做。把老师给的网址填进<q>接口地址</q>，配套的 Key 填进<q>API Key</q>，再点<q>确认</q>。</div>
+    <div class="tip plain"><b>Key 只存在这台电脑的浏览器里。</b>换电脑、换浏览器，要重新填一次。用的是公用电脑，走之前把<q>API Key</q>那一格清空，再点<q>完成</q>。</div></div>
+  <div class="see"><i class="box"></i><div><span>做完你会看到</span><b style="color:var(--green)"><span data-ui style="all:unset">✓ 已保存，Key 可以用。</span></b></div></div>
+  <footer class="ft"><span>出来的是别的话？翻到第 8 页对照</span><b>6</b></footer>
+</div></div>
+
+<!-- ================= 7 第 5 步 ================= -->
+<div class="page" data-step="5"><div class="in">
+  <header class="hd"><b class="no">5</b><div><p class="kick">第 5 步 · 约 3 分钟 · 会真的扣一点钱</p><h1>出第一张图</h1></div></header>
+  <ol class="do">
+    <li><div class="t"><b class="h">点<q>用示例试一下</q></b><p>在首页大按钮旁边。网站会放进一张示例照片和一件开衫，先用它们把整条路走通。</p></div>
+      <div class="shot"><img src="img/class-sample.jpg" alt="首页的「用示例试一下」"></div></li>
+    <li><div class="t"><b class="h">等蓝色盖住衣服，点<q>区域没问题，下一步</q></b><p>蓝色就是要换掉的部分。第一次用要先下载识别程序，可能等几十秒。</p></div>
+      <div class="shot"><img src="img/class-area.jpg" alt="蓝色区域识别好了，点下一步"></div></li>
+    <li class="full"><div class="t"><b class="h">选 1 张、选 1K，再点<q>开始生成</q></b><p>练手先省着来，大约 3 毛钱。一两分钟出图，等的时候别关网页。</p></div>
+      <div class="duo"><div class="shot"><img src="img/class-count.jpg" alt="一次出几张：1 张"></div><div><div class="shot"><img src="img/class-size.jpg" alt="清晰度：1K"></div><div class="shot"><img src="img/class-go.jpg" alt="开始生成"></div></div></div></li>
+    <li class="full"><div class="t"><b class="h">满意了，点<q>下载成品</q></b><p>每一张也会自动存进<q>我的作品</q>。接下来就换成自己的照片和衣服。</p></div></li>
+  </ol>
+  <div class="tip" style="margin-bottom:4mm"><b>这把 Key 全站通用。</b><q>换衣服</q><q>换模特头</q><q>批量换装</q><q>白棚摄影室</q>都用它，不用再填。</div>
+  <div class="see"><i class="box"></i><div><span>做完你会看到</span><b>照片里的人，换上了那件开衫</b></div></div>
+  <footer class="ft"><span>没出图？翻到第 8 页对照。谷歌报错的，不收费</span><b>7</b></footer>
+</div></div>
+
+<!-- ================= 8 对照表 ================= -->
+<div class="page" data-step="6"><div class="in">
+  <header class="hd solo" style="margin-bottom:3mm"><div><p class="kick">找到你看到的那句话，照右边做</p><h1><small>卡住了，</small>看这里</h1></div></header>
+  <table class="fix">
+    <tr><th colspan="2">在谷歌的网站上</th></tr>
+    <tr><td>403 Access Restricted</td><td>开一个无痕窗口，只登一个账号再试。账号要满 18 岁，用个人的 Gmail。还不行，就是网络所在的地区不支持，找老师。</td></tr>
+    <tr><td>Verification needed</td><td>不用管。做完第 3 步开通付费，就不需要验证了。</td></tr>
+    <tr><td>Set up Prepay ／ No credits</td><td>预付没完成，或者余额用完了。点它，补一笔。</td></tr>
+    <tr><th colspan="2">填 Key 的时候</th></tr>
+    <tr><td><span data-ui>Key 不对或没有权限：</span>……</td><td>Key 刚建好的，等一分钟再点<q>确认</q>。还不行，就用 Copy key 重新复制一次，前后别带空格。</td></tr>
+    <tr><td><span data-ui>已保存，但连不上谷歌接口。</span>……<br><span data-ui>已保存，但谷歌不支持现在网络所在的地区，</span>……</td><td>Key 没填错，是现在的网络用不了谷歌的 AI。按老师的安排换好网络，回设置再点一次<q>确认</q>。</td></tr>
+    <tr><td><span data-ui>已保存。Key 是对的，但现在额度用完了或请求太频繁：</span>……</td><td>看第 3 步的项目是不是 Tier 1。刚付完款的，等 10 分钟再看。</td></tr>
+    <tr><th colspan="2">出图的时候</th></tr>
+    <tr><td><span data-ui>接口返回 </span>429：……</td><td>没开通付费、余额用完，或者点得太快。先查第 3 步，都正常就等一两分钟再点。</td></tr>
+    <tr><td><span data-ui>接口返回 </span>402：……</td><td>预付的余额用完了。到谷歌的 Billing 页面点 Buy credits 充值，过几分钟再试。</td></tr>
+    <tr><td><span data-ui>接口返回 </span>500 ／ 503：……</td><td>谷歌那边忙，不是你的问题。等一两分钟再点。</td></tr>
+    <tr><td><span data-ui>请求被拦截：</span>……<br><span data-ui>模型没有返回图片</span>……</td><td>谷歌的内容安全规则拦下了。换一张人物照或衣服图。</td></tr>
+  </table>
+  <div style="margin-top:auto;padding:4mm 5mm;border-radius:2.4mm;background:var(--soft)">
+    <h2 style="font-size:13.5pt">保管好你的 Key</h2>
+    <ul class="keep">
+      <li>不发群，不截图。老师和网站都不会向你要。</li>
+      <li>在谷歌的 Spend 页面，设好每月花费上限。</li>
+      <li>公用电脑用完，把设置里的 Key 清空。</li>
+      <li>怀疑泄露了，去谷歌删掉，重新建一把。</li>
+    </ul></div>
+  <div class="tip" style="margin-top:3mm"><b>还是不行？</b>把屏幕上的原话给老师看，别只说「用不了」。网站顶上的<q>上手教程</q>里说得更全。</div>
+  <footer class="ft"><span class="brand" style="font-weight:500;gap:1.2mm">AI 试衣工作台 · 接 API 教程</span><b>8</b></footer>
+</div></div>
+
+<script src="class.js"></script>
+</body>
+</html>
