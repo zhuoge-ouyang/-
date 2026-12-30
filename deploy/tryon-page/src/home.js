@@ -76,7 +76,7 @@ const HOT = [
     art: tile('a', 'm01.webp') + tile('b', 'c01.webp') + `<i class="fbadge">${HI.plus}</i>` },
   { act: 'head', cls: 'head', t: '换模特头', s: '衣服和姿势不动，只换成另一位模特',
     art: tile('a', 'h03.webp') + tile('b', 'h04.webp') + `<i class="fbadge">${HI.swap}</i>` },
-  { act: 'white', cls: 'white', demo: true, t: '白棚摄影室', s: '给白模摆姿势、架相机，按快门拍成真人照',
+  { act: 'white', cls: 'white', demo: true, t: '摄影棚', s: '放一张主图，AI 排好镜头，拍出一整套',
     art: ['pose', 'photo'].map((f, k) => `<span class="tl ${'ab'[k]}"><img src="samples/white-studio/card-${f}.webp" alt="" draggable="false"></span>`).join('') + '<i class="wshot"></i>' },
   { act: 'batch', cls: 'batch', t: '批量换装', s: '一张照片，一口气试完整个衣柜',
     art: tile('a', 'm07.webp') + tile('f f1', 'c03.webp') + tile('f f2', 'c04.webp') + tile('f f3', 'c07.webp') + tile('f f4', 'c08.webp') },

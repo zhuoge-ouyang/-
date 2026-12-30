@@ -1,4 +1,4 @@
-/* 白棚摄影室：整页盖在首页（40）和工作台上面，设置弹窗（60）还能盖住它。她的界面只有浅色 */
+/* 摄影棚：整页盖在首页（40）和工作台上面，设置弹窗（60）还能盖住它。她的界面只有浅色 */
 .ws{position:fixed;inset:0;z-index:50;background:#fff;color:#171718;color-scheme:light;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .28s var(--ease),transform .5s var(--ease),visibility 0s linear .28s}
 .ws.on{opacity:1;visibility:visible;transform:none;transition:opacity .28s var(--ease),transform .5s var(--ease)}
 .ws iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .4s var(--ease)}

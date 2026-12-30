@@ -515,7 +515,7 @@ details.adv[open]>summary{margin-bottom:8px}
     <div class="lb" id="lb" hidden>
       <div class="top"><button class="btn sm" id="lbPrev" title="上一件（←）">‹</button><b id="lbName"></b><span class="cap" id="lbIdx"></span><button class="btn sm" id="lbNext" title="下一件（→）">›</button><button class="btn sm" id="lbClose">关闭</button></div>
       <div class="cmpv" id="cmpv"><img id="lbRes" alt="结果"><img class="orig" id="lbOrig" alt="原图"><span class="lab" style="left:10px">原图</span><span class="lab" style="right:10px">试穿结果</span><i class="line"></i></div>
-      <div class="bot"><button class="btn pri" id="lbDl">下载这张</button><button class="btn" id="lbPatch">下载局部图（已追色）</button><button class="btn" id="lbRedo">再生成一张</button><button class="btn" id="lbWhite">去白棚拍一组</button><button class="btn" id="lbFilm">写视频分镜</button><button class="btn" id="lbRef">把衣服图放旁边对比</button></div>
+      <div class="bot"><button class="btn pri" id="lbDl">下载这张</button><button class="btn" id="lbPatch">下载局部图（已追色）</button><button class="btn" id="lbRedo">再生成一张</button><button class="btn" id="lbWhite">去摄影棚拍一组</button><button class="btn" id="lbFilm">写视频分镜</button><button class="btn" id="lbRef">把衣服图放旁边对比</button></div>
     </div>
     <div class="toast" id="toast"></div>
     <div class="hud" id="hud" hidden>
@@ -1642,7 +1642,7 @@ function sendXHR(url, headers, body, what, on = () => {}) {
   });
 }
 const cancelAll = () => inflight.forEach(c => c.abort('cancel'));
-// kind：这张图是哪个功能出的（cloth 换衣服 / head 换模特头 / batch 批量换装 / calib 换头第 1 步的校准头 / campaign 白棚摄影室，沿用上一版「套图裂变」的编号，后台只认这几个），只用于使用统计；what 写进超时提示
+// kind：这张图是哪个功能出的（cloth 换衣服 / head 换模特头 / batch 批量换装 / calib 换头第 1 步的校准头 / campaign 摄影棚，沿用早先「套图裂变」的编号，后台只认这几个），只用于使用统计；what 写进超时提示
 async function callModel(parts, cfg, ratio, size, on, kind = 'cloth', what = '生成试穿图') {
   const url = `${cfg.base.replace(/\/+$/, '')}/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`;
   const body = { contents: [{ role: 'user', parts }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: { aspectRatio: ratio, imageSize: size } } };
@@ -2292,7 +2292,7 @@ $('#lbRef').onclick = () => { const v = V.list[V.at], it = S.lib.find(x => x.id 
 // ---------- 我的作品：所有生成结果，存在本机浏览器里 ----------
 const workPhoto = () => ({ name: S.name, blob: S.srcBlob, W: S.W, H: S.H });
 const photoId = (p = workPhoto()) => `${p.name}_${p.blob ? p.blob.size : 0}_${p.W}x${p.H}`;
-// photo：对比用的原图，平时就是工作台里那张照片；白棚摄影室带自己的底图，画幅也跟底图不同，按成片记宽高。返回存没存下
+// photo：对比用的原图，平时就是工作台里那张照片；摄影棚带自己的主图，画幅也跟主图不同，按成片记宽高。返回存没存下
 async function histAdd({ res, patch, clothId, clothName, mode, ratio, photo }) {
   try {
     const own = photo || workPhoto(), db = await idb(), pid = photoId(own);

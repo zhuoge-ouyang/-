@@ -1217,7 +1217,7 @@ html:has(#lookbook[open]){overflow:hidden}
   #skuSite{font-size:16px}
 }
 
-/* 白棚摄影室：整页盖在首页（40）和工作台上面，设置弹窗（60）还能盖住它。她的界面只有浅色 */
+/* 摄影棚：整页盖在首页（40）和工作台上面，设置弹窗（60）还能盖住它。她的界面只有浅色 */
 .ws{position:fixed;inset:0;z-index:50;background:#fff;color:#171718;color-scheme:light;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .28s var(--ease),transform .5s var(--ease),visibility 0s linear .28s}
 .ws.on{opacity:1;visibility:visible;transform:none;transition:opacity .28s var(--ease),transform .5s var(--ease)}
 .ws iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .4s var(--ease)}
@@ -1256,7 +1256,7 @@ html:has(#lookbook[open]){overflow:hidden}
       <nav class="hlinks" aria-label="功能">
         <button data-act="cloth">换衣服</button>
         <button data-act="head">换模特头</button>
-        <button data-act="white" data-demo>白棚摄影室</button>
+        <button data-act="white" data-demo>摄影棚</button>
         <button data-act="batch" class="lo">批量换装</button>
         <button data-jump="clothes" data-demo class="lo">示例素材</button>
         <button data-act="gallery">我的作品</button>
@@ -1579,7 +1579,7 @@ html:has(#lookbook[open]){overflow:hidden}
     <div class="lb" id="lb" hidden>
       <div class="top"><button class="btn sm" id="lbPrev" title="上一件（←）">‹</button><b id="lbName"></b><span class="cap" id="lbIdx"></span><button class="btn sm" id="lbNext" title="下一件（→）">›</button><button class="btn sm" id="lbClose">关闭</button></div>
       <div class="cmpv" id="cmpv"><img id="lbRes" alt="结果"><img class="orig" id="lbOrig" alt="原图"><span class="lab" style="left:10px">原图</span><span class="lab" style="right:10px">试穿结果</span><i class="line"></i></div>
-      <div class="bot"><button class="btn pri" id="lbDl">下载这张</button><button class="btn" id="lbPatch">下载局部图（已追色）</button><button class="btn" id="lbRedo">再生成一张</button><button class="btn" id="lbWhite">去白棚拍一组</button><button class="btn" id="lbFilm">写视频分镜</button><button class="btn" id="lbRef">把衣服图放旁边对比</button></div>
+      <div class="bot"><button class="btn pri" id="lbDl">下载这张</button><button class="btn" id="lbPatch">下载局部图（已追色）</button><button class="btn" id="lbRedo">再生成一张</button><button class="btn" id="lbWhite">去摄影棚拍一组</button><button class="btn" id="lbFilm">写视频分镜</button><button class="btn" id="lbRef">把衣服图放旁边对比</button></div>
     </div>
     <div class="toast" id="toast"></div>
     <div class="hud" id="hud" hidden>
@@ -2706,7 +2706,7 @@ function sendXHR(url, headers, body, what, on = () => {}) {
   });
 }
 const cancelAll = () => inflight.forEach(c => c.abort('cancel'));
-// kind：这张图是哪个功能出的（cloth 换衣服 / head 换模特头 / batch 批量换装 / calib 换头第 1 步的校准头 / campaign 白棚摄影室，沿用上一版「套图裂变」的编号，后台只认这几个），只用于使用统计；what 写进超时提示
+// kind：这张图是哪个功能出的（cloth 换衣服 / head 换模特头 / batch 批量换装 / calib 换头第 1 步的校准头 / campaign 摄影棚，沿用早先「套图裂变」的编号，后台只认这几个），只用于使用统计；what 写进超时提示
 async function callModel(parts, cfg, ratio, size, on, kind = 'cloth', what = '生成试穿图') {
   const url = `${cfg.base.replace(/\/+$/, '')}/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`;
   const body = { contents: [{ role: 'user', parts }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: { aspectRatio: ratio, imageSize: size } } };
@@ -3356,7 +3356,7 @@ $('#lbRef').onclick = () => { const v = V.list[V.at], it = S.lib.find(x => x.id 
 // ---------- 我的作品：所有生成结果，存在本机浏览器里 ----------
 const workPhoto = () => ({ name: S.name, blob: S.srcBlob, W: S.W, H: S.H });
 const photoId = (p = workPhoto()) => `${p.name}_${p.blob ? p.blob.size : 0}_${p.W}x${p.H}`;
-// photo：对比用的原图，平时就是工作台里那张照片；白棚摄影室带自己的底图，画幅也跟底图不同，按成片记宽高。返回存没存下
+// photo：对比用的原图，平时就是工作台里那张照片；摄影棚带自己的主图，画幅也跟主图不同，按成片记宽高。返回存没存下
 async function histAdd({ res, patch, clothId, clothName, mode, ratio, photo }) {
   try {
     const own = photo || workPhoto(), db = await idb(), pid = photoId(own);
@@ -5927,7 +5927,7 @@ const HOT = [
     art: tile('a', 'm01.webp') + tile('b', 'c01.webp') + `<i class="fbadge">${HI.plus}</i>` },
   { act: 'head', cls: 'head', t: '换模特头', s: '衣服和姿势不动，只换成另一位模特',
     art: tile('a', 'h03.webp') + tile('b', 'h04.webp') + `<i class="fbadge">${HI.swap}</i>` },
-  { act: 'white', cls: 'white', demo: true, t: '白棚摄影室', s: '给白模摆姿势、架相机，按快门拍成真人照',
+  { act: 'white', cls: 'white', demo: true, t: '摄影棚', s: '放一张主图，AI 排好镜头，拍出一整套',
     art: ['pose', 'photo'].map((f, k) => `<span class="tl ${'ab'[k]}"><img src="samples/white-studio/card-${f}.webp" alt="" draggable="false"></span>`).join('') + '<i class="wshot"></i>' },
   { act: 'batch', cls: 'batch', t: '批量换装', s: '一张照片，一口气试完整个衣柜',
     art: tile('a', 'm07.webp') + tile('f f1', 'c03.webp') + tile('f f2', 'c04.webp') + tile('f f3', 'c07.webp') + tile('f f4', 'c08.webp') },
@@ -7707,12 +7707,12 @@ const skuImport = (() => {
   return { open };
 })();
 
-// ===== 以下由 src/white-studio.js 注入：白棚摄影室的外壳 =====
-// 三维取景、摆姿、提示词和界面都是甲方做的网页，源码在 white-studio/，打包成 samples/white-studio/index.html，点开才下载。
-// 她的样式是写给整页的，会和工作台打架，所以装在一个 iframe 里。这里管开关、用学员自己的 Key 拍摄、把成片存进「我的作品」。
-// 关掉只是收起来：底图、样片和正在拍的那张都还在，再打开接着用。刷新网页才会清空。
+// ===== 以下由 src/white-studio.js 注入：摄影棚的外壳 =====
+// 三维取景、摆姿和界面是甲方做的白棚，「主图场景」和「拍一套」是我们接上去的。源码在 white-studio/，打包成 samples/white-studio/index.html，点开才下载。
+// 她的样式是写给整页的，会和工作台打架，所以装在一个 iframe 里。这里管开关、用学员自己的 Key 发请求、存进度、把成片存进「我的作品」。
+// 关掉只是收起来：主图、镜头和正在拍的都还在，再打开接着用。
 const WS_PAGE = 'samples/white-studio/index.html';
-const WS = { on: false, api: null, loading: null, ready: null, live: 0, src: null, from: null };
+const WS = { on: false, api: null, loading: null, ready: null, live: 0, calls: new Set(), src: null, from: null };
 const wsEl = document.createElement('div');
 wsEl.className = 'ws'; wsEl.inert = true;
 wsEl.innerHTML = `<div class="ws-wait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 2.5-6 10.4m12.9-3.3H10m9.4 9.1-6-10.4m-4.5 13.2 6-10.4M2.2 14.5H14M4.5 5.3l6 10.4"/></svg>
@@ -7729,15 +7729,15 @@ function wsShow(on) {
     if (on) WS.from = document.activeElement;
     else {
       if (HM.scene === 'home') homeWorks();
-      if (WS.live) status('白棚还在拍，拍好会放进「我的作品」');
+      if (WS.live) status('摄影棚还在拍，拍好会放进「我的作品」');
     }
   }
-  // 白棚盖在最上面时，下面的首页和工作台不接收点击和键盘
+  // 摄影棚盖在最上面时，下面的首页和工作台不接收点击和键盘
   hEl.inert = on || HM.scene !== 'home'; appEl.inert = on || HM.scene === 'home';
   if (on) wsFocus(); else if (WS.from && WS.from.isConnected) { WS.from.focus({ preventScroll: true }); WS.from = null; }
 }
 const wsClose = () => { if (wsHere()) history.back(); else wsShow(false); };
-const wsFocus = () => { const f = ws$('iframe'); if (f && WS.api) f.contentWindow.focus(); };      // 粘贴图片、撤销姿势的按键要送进白棚里
+const wsFocus = () => { const f = ws$('iframe'); if (f && WS.api) f.contentWindow.focus(); };      // 粘贴图片、撤销姿势的按键要送进摄影棚里
 async function openWhiteStudio(photo = null, name = '') {
   if (!wsHere()) history.pushState({ ws: 1 }, '');
   wsShow(true);
@@ -7759,11 +7759,11 @@ const wsLoad = () => WS.loading ??= (async () => {
   gl.getExtension('WEBGL_lose_context')?.loseContext();
   let r, html;
   try { r = await fetch(WS_PAGE, { credentials: 'same-origin', cache: 'no-cache' }); html = await r.text(); }
-  catch (e) { console.warn(e); throw new Error('白棚没下载下来，请检查网络再试。'); }
-  // 登录过期时服务器会把请求转到登录页，拿回来的就不是白棚了
-  if (!html.includes('name="white-studio"')) throw Object.assign(new Error(r.ok ? '登录过期了，请重新登录。' : `白棚没下载下来（${r.status}），请稍后再试。`), { login: r.ok });
-  const frame = document.createElement('iframe'); frame.title = '白棚摄影室'; frame.srcdoc = html;
-  const ready = new Promise((ok, no) => { WS.ready = ok; frame.onload = () => no(new Error('白棚没能启动，请刷新网页再试。')); });   // 正常启动会先叫 ready，再触发 onload
+  catch (e) { console.warn(e); throw new Error('摄影棚没下载下来，请检查网络再试。'); }
+  // 登录过期时服务器会把请求转到登录页，拿回来的就不是摄影棚了
+  if (!html.includes('name="white-studio"')) throw Object.assign(new Error(r.ok ? '登录过期了，请重新登录。' : `摄影棚没下载下来（${r.status}），请稍后再试。`), { login: r.ok });
+  const frame = document.createElement('iframe'); frame.title = '摄影棚'; frame.srcdoc = html;
+  const ready = new Promise((ok, no) => { WS.ready = ok; frame.onload = () => no(new Error('摄影棚没能启动，请刷新网页再试。')); });   // 正常启动会先叫 ready，再触发 onload
   wsEl.prepend(frame);
   WS.api = await ready; wsEl.classList.add('ok');
   return WS.api;
@@ -7777,11 +7777,17 @@ wsEl.addEventListener('click', e => {
   if (b.dataset.ws === 'close') wsClose(); else if (b.dataset.login) location.reload(); else openWhiteStudio();
 });
 
-// ---------- 拍一张 ----------
+// ---------- 发请求 ----------
 function wsStatus() {
-  const cfg = apiCfg(), own = cfg.model === API_DEF.model;
-  let to = '接口地址'; try { to = new URL(cfg.base).hostname; } catch {}
-  return { key: !!cfg.key, model: own ? 'Nano Banana 2.1' : cfg.model, to: to.endsWith('googleapis.com') ? 'Gemini' : to, price: own ? `约 ${((PRICE['1K'] + .006) * 7.2).toFixed(1)} 元` : '可能计费' };
+  const cfg = apiCfg(); let to = '接口地址'; try { to = new URL(cfg.base).hostname; } catch {}
+  return { key: !!cfg.key, model: cfg.model === API_DEF.model ? 'Nano Banana 2.1' : cfg.model, to: to.endsWith('googleapis.com') ? 'Gemini' : to };
+}
+// 估价（元）：图片按官方价 PRICE，再加参考图和思考的部分，零头是 2026-12-30 真拍 20 张的平均。文字模型 2027 年起涨一倍，按涨完的算。
+// 主图场景要多送全景和家具清单，比白棚贵一点。换了别的模型不知道价钱，返回 null
+function wsQuote(size, room) {
+  if (apiCfg().model !== API_DEF.model) return null;
+  const pano = PRICE['2K'] + .012, usd = { shot: PRICE[size] + (room ? .02 : .018), text: room ? .052 : .03, pano, room: .03 + pano, fix: PRICE['1K'] + .02 };
+  return Object.fromEntries(Object.entries(usd).map(([k, v]) => [k, v * 7.2]));
 }
 // 报错照甲方那张对照表说大白话，原文留在控制台
 const WS_WHY = { 400: '请检查图片与模型参数。', 401: 'API Key 不对，请到「设置」里检查。', 403: '这把 Key 没有生图权限，请到「设置」里检查。', 404: '当前模型不可用，请到「设置」里检查生图模型。', 429: '额度不足或请求频繁，稍后再试。', 500: '模型繁忙，请稍后再试。', 503: '模型繁忙，请稍后再试。' };
@@ -7790,43 +7796,71 @@ function wsWhy(e) {
   if (/location is not supported/i.test(m)) return '谷歌不支持现在网络所在的地区，要换个网络，或者在「设置」里换中转地址。';
   if (code && (WS_WHY[code] || /api.?key/i.test(m))) return `接口返回 ${code}。${/api.?key/i.test(m) ? WS_WHY[401] : WS_WHY[code]}`;
   const none = m.match(/^模型没有返回图片(（[^）]*）)?/);
-  return none ? none[0] + '。请检查底图与姿势，或稍后再试。' : m.replace(/([^。！？])$/, '$1。');
+  return none ? none[0] + '。请检查主图与姿势，或稍后再试。' : m.replace(/([^。！？])$/, '$1。');
 }
-const wsData = url => ({ inline_data: { mime_type: url.slice(5, url.indexOf(';')), data: url.slice(url.indexOf(',') + 1) } });
-// 底图连着拍几张都是同一张，只转一次
-async function wsPhoto(source, name) {
+// 摄影棚的请求单独记着：工作台里点「停止」不会掐断它，它里面点「停止」也不影响工作台
+async function wsCall(run) {
+  const old = new Set(inflight), wait = run(), mine = [...inflight].filter(c => !old.has(c));
+  mine.forEach(c => { inflight.delete(c); WS.calls.add(c); }); WS.live++;
+  try { return await wait; }
+  catch (e) { console.warn(e); throw Object.assign(new Error(e.cancel ? '已停止' : wsWhy(e)), { cancel: !!e.cancel }); }
+  finally { mine.forEach(c => WS.calls.delete(c)); WS.live--; }
+}
+// 里面传来的一串东西：图片是 data 地址，其余是文字
+const wsParts = list => list.map(p => p.startsWith('data:image/') ? { inline_data: { mime_type: p.slice(5, p.indexOf(';')), data: p.slice(p.indexOf(',') + 1) } } : { text: p });
+async function wsAsk({ parts, what }) {
+  const cfg = apiCfg(), url = `${cfg.base.replace(/\/+$/, '')}/v1beta/models/${encodeURIComponent(cfg.text)}:generateContent`;
+  const j = await wsCall(() => sendXHR(url, authHeaders(cfg), { contents: [{ role: 'user', parts: wsParts(parts) }], generationConfig: { responseMimeType: 'application/json' } }, what));
+  if (j.promptFeedback && j.promptFeedback.blockReason) throw new Error('请求被拦截：' + j.promptFeedback.blockReason);
+  const text = (((((j.candidates || [])[0] || {}).content || {}).parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
+  try { return JSON.parse(text.replace(/^\s*```(?:json)?|```\s*$/g, '')); } catch { throw new Error(`${what}的结果不完整，没法用。可以再点一次。`); }
+}
+const wsPaint = ({ parts, ratio, size, what }) => wsCall(() => callModel(wsParts(parts), apiCfg(), ratio, size, undefined, 'campaign', what));
+
+// ---------- 成片存进「我的作品」 ----------
+// 主图连着拍几张都是同一张，只转一次
+async function wsPhoto({ source, name }) {
   if (!WS.src || WS.src.source !== source || WS.src.photo.name !== name) {
     const blob = await (await fetch(source)).blob(), c = await blobToCanvas(blob);
     WS.src = { source, photo: { name, blob, W: c.width, H: c.height } };
   }
   return WS.src.photo;
 }
-async function wsShoot({ source, guide, ratio, prompt, name, ref }) {
-  // 两张图的说明和最后那句要求都是甲方的原话
-  const parts = [{ text: '图一：主视觉真人底图，仅以此图确定人物身份和服装细节。' }, wsData(source), { text: '图二：白模构图，严格遵循此图姿势、透视、留白及取景范围。' }, wsData(guide), { text: prompt + '\n只输出一张满版真实时装摄影照片，不要拼图、三维白模、参考图边框、标题或水印。' }];
-  const old = new Set(inflight), wait = callModel(parts, apiCfg(), ratio, '1K', undefined, 'campaign', '白棚拍摄');
-  inflight.forEach(c => { if (!old.has(c)) inflight.delete(c); });      // 工作台里点「停止」，不该掐断白棚正在拍的这张
-  WS.live++;
-  try {
-    const res = await wait, d = new Date(), t = [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0'));
-    const saved = await histAdd({ res, patch: null, clothId: null, clothName: '白棚 ' + name, mode: '白棚', ratio, photo: await wsPhoto(source, ref) });
-    if (!WS.on) status(saved ? '白棚拍好一张，已放进「我的作品」' : '白棚拍好一张，但没能存进「我的作品」，请回白棚下载', !saved);
-    return { url: URL.createObjectURL(res), saved, file: `白棚_${t.slice(0, 3).join('')}_${t.slice(3).join('')}.${{ 'image/png': 'png', 'image/webp': 'webp' }[res.type] || 'jpg'}` };
-  } catch (e) {
-    console.warn(e); const why = wsWhy(e);
-    if (!WS.on) status('白棚这张没拍成：' + why, true);
-    throw new Error(why);
-  } finally { WS.live--; }
+const wsKeep = async ({ blob, name, tag, ratio, hero }) => histAdd({ res: blob, patch: null, clothId: null, clothName: `${tag} ${name}`, mode: tag, ratio, photo: await wsPhoto(hero) });
+// quiet 是成套拍的：一张张不提示，全拍完再说一声
+async function wsShoot({ parts, ratio, size, name, tag, hero, quiet }) {
+  const tell = (...a) => { if (!WS.on && !quiet) status(...a); };
+  let blob; try { blob = await wsPaint({ parts, ratio, size, what: '拍摄' }); } catch (e) { tell('摄影棚这张没拍成：' + e.message, true); throw e; }
+  const saved = await wsKeep({ blob, name, tag, ratio, hero }), t = new Date(), n = (v, l = 2) => String(v).padStart(l, '0');
+  tell(saved ? '摄影棚拍好一张，已放进「我的作品」' : '摄影棚拍好一张，但没能存进「我的作品」，请回摄影棚下载', !saved);
+  return { blob, saved, url: quiet ? '' : URL.createObjectURL(blob), file: `${tag}_${t.getFullYear()}${n(t.getMonth() + 1)}${n(t.getDate())}_${n(t.getHours())}${n(t.getMinutes())}${n(t.getSeconds())}.${{ 'image/png': 'png', 'image/webp': 'webp' }[blob.type] || 'jpg'}` };
 }
+
+// ---------- 存进度 ----------
+// 和工作台的进度放在同一个地方，每个账号各一份。钥匙名都以 studio 开头
+async function wsStore(mode, run) {
+  const db = await idb();
+  try { return await new Promise((ok, no) => { const tx = db.transaction('k', mode), q = run(tx.objectStore('k')); tx.oncomplete = () => ok(q && q.result); tx.onerror = tx.onabort = () => no(tx.error); }); }
+  finally { db.close(); }
+}
+const wsDB = {
+  get: key => wsStore('readonly', s => s.get(key)),
+  put: files => wsStore('readwrite', s => { for (const [k, v] of Object.entries(files)) if (v === null) s.delete(k); else s.put(v, k); }),
+  wipe: () => wsStore('readwrite', s => { const q = s.getAllKeys(); q.onsuccess = () => q.result.filter(k => /^studio(-|$)/.test(k)).forEach(k => s.delete(k)); })
+};
+
 // iframe 里的 white-studio/host.js 从这里取东西
 window.WhiteStudioHost = {
-  user: ACCT ? ACCT.user : '', ready: api => WS.ready && WS.ready(api), status: wsStatus, shoot: wsShoot, close: wsClose,
-  settings: () => { $('#setModal').hidden = false; $('#apiKey').focus(); },
+  user: ACCT ? ACCT.user : '', ready: api => WS.ready && WS.ready(api), status: wsStatus, close: wsClose, settings: () => { $('#setModal').hidden = false; $('#apiKey').focus(); },
+  quote: wsQuote, ask: wsAsk, paint: wsPaint, shoot: wsShoot, keep: wsKeep, stop: () => WS.calls.forEach(c => c.abort('cancel')), store: wsDB,
+  zip: async (files, name) => download(await makeZip(files), name), album: openLookbook, said: text => { if (!WS.on) status(text); },
+  // 「先看一套示例」：samples/white-studio/demo/ 里的一套，点了才下载
+  demo: async file => { const r = await fetch('samples/white-studio/demo/' + file, { credentials: 'same-origin', redirect: 'error' }); if (!r.ok) throw new Error(`示例 ${file} 没取到：${r.status}`); return r.blob(); },
 };
-// 设置弹窗能盖在白棚上面，关掉后白棚马上用新填的 Key
+// 设置弹窗能盖在摄影棚上面，关掉后马上用新填的 Key
 new MutationObserver(() => { if ($('#setModal').hidden && WS.api) { WS.api.refresh(); if (WS.on) wsFocus(); } }).observe($('#setModal'), { attributes: true, attributeFilter: ['hidden'] });
-// 焦点偶尔会落在白棚外面，这时按键不能改到下面工作台里的东西
-addEventListener('keydown', e => { if (WS.on && $('#setModal').hidden) e.stopPropagation(); }, true);
+// 焦点偶尔会落在摄影棚外面，这时按键不能改到下面工作台里的东西。设置和画册开着时照常
+addEventListener('keydown', e => { if (WS.on && $('#setModal').hidden && !document.querySelector('dialog[open]')) e.stopPropagation(); }, true);
 addEventListener('beforeunload', e => { if (WS.live) e.preventDefault(); });       // 有花钱的请求还没回来，关网页前提醒一下
 
 $('#lbWhite').hidden = !HAS_ASSETS;

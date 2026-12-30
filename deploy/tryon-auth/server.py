@@ -76,7 +76,7 @@ FOREVER = 2 ** 62
 
 # 使用统计（页面自报）。只认下面列出的几类事，别的一律不记。
 TALLY_KINDS = {
-    'image': ('cloth', 'head', 'batch', 'calib', 'campaign'),   # 出图：换衣服 / 换模特头 / 批量换装 / 换头第 1 步的校准头 / 白棚摄影室（编号沿用 campaign，2026-12-30 上午 10:15 之前记的是旧功能「套图裂变」）
+    'image': ('cloth', 'head', 'batch', 'calib', 'campaign'),   # 出图：换衣服 / 换模特头 / 批量换装 / 换头第 1 步的校准头 / 摄影棚（编号沿用 campaign：最早叫「套图裂变」，2026-12-30 上午 10:15 起是「白棚摄影室」，后来两个合成了「摄影棚」）
     'skill': ('view', 'download', 'copy'),          # Skill：打开详情 / 下载 / 复制口令
     'key': ('ok',),                                 # 自己的 Key 检测通过
 }
@@ -975,7 +975,7 @@ class Handler(BaseHTTPRequestHandler):
         with closing(db()) as c:
             rows = c.execute('SELECT ts, user, type, kind, item, n FROM events WHERE ts>=? AND ts<? ORDER BY ts, id', (lo, hi)).fetchall()
         types = {'image': '出图', 'skill': 'Skill', 'key': '自己的 Key'}
-        kinds = {'cloth': '换衣服', 'head': '换模特头', 'batch': '批量换装', 'calib': '换头校准', 'campaign': '白棚摄影室', 'view': '打开详情',
+        kinds = {'cloth': '换衣服', 'head': '换模特头', 'batch': '批量换装', 'calib': '换头校准', 'campaign': '摄影棚', 'view': '打开详情',
                  'download': '下载', 'copy': '复制口令', 'ok': '检测通过'}
         buf = io.StringIO()
         w = csv.writer(buf)

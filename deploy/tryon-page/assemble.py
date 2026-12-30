@@ -15,7 +15,7 @@
   - src/home.html / home.css / home.js   首页（大标题、分类、示例卡片、创作工具）和“首页 ⇄ 工作台”的切换
      首页用的示例图在 samples/demo/，由 make-demo-assets.py 生成
   - src/studio、fidelity、lookbook、sku-import 的 JS/CSS  创作与导入
-  - src/white-studio.js / white-studio.css   白棚摄影室的外壳：开关、用学员的 Key 拍摄、成片存进作品。白棚本身是甲方做的网页，
+  - src/white-studio.js / white-studio.css   摄影棚的外壳：开关、用学员的 Key 发请求、存进度、成片存进作品。摄影棚本身是单独打包的网页，
      源码在 white-studio/，用 white-studio/build.cjs 打包成 samples/white-studio/index.html，点开才下载，不拼进主页面
   - skills/index.json  首页创作工具清单：检查格式后原样嵌进页面（占位符 __SKILLS_JSON__，在 src/home.js 里）；
      清单里每个 Skill 的压缩包要在 skills/files/ 里（由 make-skill-assets.py 生成），缺了就不让拼装
@@ -39,7 +39,7 @@ SKILL_GROUPS = ('tool', 'layout')              # 首页两组：试衣准备、�
 SKILL_COVERS = ('gallery', 'editorial', 'film', 'lookbook', 'fidelity', 'sku')  # src/home.js 里 SK_ART 现成的六种封面
 SKILL_ID = re.compile(r'[a-z0-9][a-z0-9-]{0,47}')            # 也是上报统计时的编号，后台只收这种写法（server.py 的 ITEM_RE）
 SKILL_FILE = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,63}')
-WHITE_SRC = ('index.html', 'app.js', 'host.js', 'scene.js', 'rig.js', 'prompt.js', 'presets.js')   # 和 white-studio/build.cjs 里的顺序一致
+WHITE_SRC = ('index.html', 'app.js', 'set.js', 'room.js', 'body.js', 'core.js', 'host.js', 'scene.js', 'rig.js', 'prompt.js', 'presets.js')   # 和 white-studio/build.cjs 里的顺序一致
 SKILL_PATH = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*\.(?:webp|jpg|jpeg|png)')
 
 
@@ -166,7 +166,7 @@ def image_size(data, name):
 
 
 def check_white_studio():
-    """白棚摄影室是单独打包的网页：确认成品在，而且是用现在的源码打的包。"""
+    """摄影棚是单独打包的网页：确认成品在，而且是用现在的源码打的包。"""
     want = hashlib.sha256()
     for name in WHITE_SRC:
         want.update(f'{name}\0{read_utf8(os.path.join(HERE, "white-studio", name))}\0'.encode('utf-8'))
@@ -176,6 +176,12 @@ def check_white_studio():
             sys.exit(f'缺少 samples/white-studio/{name}（网页用 node white-studio/build.cjs 打包，办法写在那个文件开头）')
     if f'name="white-studio" content="{want.hexdigest()}"' not in read_utf8(os.path.join(out_dir, 'index.html')):
         sys.exit('white-studio/ 的源码改过，还没重新打包：跑 node white-studio/build.cjs <装好依赖的文件夹>')
+    # 「先看一套示例」：镜头表里的每一格都要有成片
+    demo = os.path.join(out_dir, 'demo')
+    doc = json.loads(read_utf8(os.path.join(demo, 'set.json'))) if os.path.isfile(os.path.join(demo, 'set.json')) else sys.exit('缺少示例 samples/white-studio/demo/set.json')
+    for name in ['hero', 'pano'] + [c['id'] for place in ('white', 'room') for c in doc[place]['cells']]:
+        if not os.path.isfile(os.path.join(demo, f'{name}.webp')):
+            sys.exit(f'缺少示例图 samples/white-studio/demo/{name}.webp')
 
 
 def build_guide():
