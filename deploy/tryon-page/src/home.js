@@ -7,19 +7,25 @@
 const DEMO_DIR = 'samples/demo/';
 const DEMO = {
   // [文件名前缀, 名称, 类型（决定第 3 步默认换哪些部位：dress 短裙不含腿，dress-long 长裙含腿）, 卡片上写的品类, 有哪几张图（w 白底 d 细节 f 上身）]
-  // 甲方给的 4 款裙子各有 3 张图；其余是从免费图库找来的，每件只有 1 张（出处见素材文件夹里的 网络示例图\来源.txt）
+  // 全部为「ZARA_10款女装素材_2026-11-11」的 10 款，每款均含白底、细节、上身 3 张图
   clothes: [
-    ['c01', '金色交叉吊带长裙', 'dress-long', '长裙', 'wdf'], ['c02', '灰色亚麻短袖 T 恤', 'top', '上衣', 'w'], ['c03', '红色修身西装外套', 'top', '外套', 'w'],
-    ['c04', '水洗灰黑牛仔裤', 'pants', '长裤', 'w'], ['c05', '米白系带针织开衫', 'top', '上衣', 'w'], ['c06', '蓝色挂脖蕾丝短裙', 'dress', '短裙', 'wdf'],
-    ['c07', '天蓝色长款大衣', 'top', '外套', 'w'], ['c08', '孔雀印花半身裙', 'bottom', '半身裙', 'w'], ['c09', '米白短袖针织衫', 'top', '上衣', 'w'],
-    ['c10', '砖红色抹胸短裙', 'dress', '短裙', 'wdf'], ['c11', '绿色千鸟格西装', 'top', '外套', 'w'], ['c12', '灰色短款西装外套', 'top', '外套', 'w'],
-    ['c13', '焦糖色蕾丝拼接长裙', 'dress-long', '长裙', 'wdf'],
+    ['c01', '巧克力色丝绒蕾丝吊带裙', 'dress-long', '长裙', 'wdf'],
+    ['c02', '黑色挂脖蕾丝短裙', 'dress', '短裙', 'wdf'],
+    ['c03', '焦糖色蕾丝拼接长裙', 'dress-long', '长裙', 'wdf'],
+    ['c04', '午夜蓝不对称领缎面裙', 'dress-long', '长裙', 'wdf'],
+    ['c05', '蓝色挂脖蕾丝短裙', 'dress', '短裙', 'wdf'],
+    ['c06', '金色交叉吊带长裙', 'dress-long', '长裙', 'wdf'],
+    ['c07', '黑色长袖系带中长裙', 'dress-long', '中长裙', 'wdf'],
+    ['c08', '酒红色亮面中长裙', 'dress-long', '中长裙', 'wdf'],
+    ['c09', '暗粉色褶皱长裙', 'dress-long', '长裙', 'wdf'],
+    ['c10', '砖红色抹胸短裙', 'dress', '短裙', 'wdf'],
   ],
-  // m01…m12：每位是全身还是半身（写在卡片上）
-  models: ['全身', '全身', '全身', '全身', '全身', '半身', '半身', '全身', '全身', '全身', '半身', '全身', '全身', '全身', '全身', '半身'],
-  heads: 12,    // h01…h12：和上面的模特不是同一批人
+  // m01…m39：全部为「模特全身照素材1」里的棚拍全身照
+  models: Array(39).fill('全身'),
+  heads: 39,    // h01…h39：全部为「头像素材5」三视图模卡（正脸 + 半侧脸 + 侧脸 3 张）
 };
 const SHOTS = { w: ['white', '白底图'], d: ['detail', '细节图'], f: ['fit', 'fitting图'] };
+const HEAD_SHOTS = [['front', '01_正脸'], ['half', '02_半侧脸'], ['side', '03_侧脸']];
 const HM = { scene: document.documentElement.dataset.scene === 'work' ? 'work' : 'home', picked: false, urls: [] };
 const hEl = $('#home'), hPage = $('#hpage'), appEl = $('.app');
 const pad2 = n => String(n).padStart(2, '0');
@@ -51,7 +57,7 @@ function enterWork() { if (S.gallery) openGallery(false); setScene('work'); }
 const homeBusy = () => { if (running || B.running) { status('正在生成，请等这次完成或先停止', true); return true; } return false; };
 // 工作台的快捷键（B 画笔、撤销等）绑在整个窗口上；在首页时拦下来，免得在首页按键改到工作台里的东西。设置弹窗开着时不拦（Esc 要能关它）。
 addEventListener('keydown', e => {
-  if (HM.scene !== 'home' || !$('#setModal').hidden) return;
+  if (document.querySelector('dialog[open]') || HM.scene !== 'home' || !$('#setModal').hidden) return;
   if (e.key === 'Escape') { if (!$('#skm').hidden) skillClose(); else homeMenu(false); }
   e.stopPropagation();
 }, true);
@@ -70,40 +76,45 @@ const HOT = [
     art: tile('a', 'm01.webp') + tile('b', 'c01.webp') + `<i class="fbadge">${HI.plus}</i>` },
   { act: 'head', cls: 'head', t: '换模特头', s: '衣服和姿势不动，只换成另一位模特',
     art: tile('a', 'h03.webp') + tile('b', 'h04.webp') + `<i class="fbadge">${HI.swap}</i>` },
+  { act: 'white', cls: 'white', demo: true, t: '白棚摄影室', s: '给白模摆姿势、架相机，按快门拍成真人照',
+    art: ['pose', 'photo'].map((f, k) => `<span class="tl ${'ab'[k]}"><img src="samples/white-studio/card-${f}.webp" alt="" draggable="false"></span>`).join('') + '<i class="wshot"></i>' },
   { act: 'batch', cls: 'batch', t: '批量换装', s: '一张照片，一口气试完整个衣柜',
     art: tile('a', 'm07.webp') + tile('f f1', 'c03.webp') + tile('f f2', 'c04.webp') + tile('f f3', 'c07.webp') + tile('f f4', 'c08.webp') },
   { act: 'sample', cls: 'sample', demo: true, t: '新手示例', s: '用示例照片和衣服，把五步走一遍',
     art: tile('a', 's-person.webp') + tile('b', 's-cloth.webp') + `<span class="fsteps">${[0, 1, 2, 3, 4].map(n => `<i style="--n:${n}"></i>`).join('')}</span>` },
   { act: 'gallery', cls: 'works', t: '我的作品', s: '生成过的每一张，都存在这里',
     art: ['w1', 'w2', 'w3'].map(c => `<span class="tl w ${c}">${HI.spark}</span>`).join('') + '<span class="fcount"></span>' },
-].filter(c => ON_SITE || !c.demo);
-$('#rowHot').innerHTML = HOT.map((c, i) => `<button class="fcard" data-act="${c.act}" style="--i:${i}"><span class="fart ${c.cls}">${c.art}</span><span class="ftxt"><b>${c.t}</b><small>${c.s}</small></span></button>`).join('');
+].filter(c => HAS_ASSETS || !c.demo);
+$('#rowHot').innerHTML = HOT.map((c, i) => `<button class="fcard" data-act="${c.act}" style="--i:${i}"><span class="fart ${c.cls}">${c.art}</span><span class="ftxt"><b>${c.t}</b></span></button>`).join('');
 // 小图取不到时（比如只拿到这一个网页文件、旁边没有 samples 文件夹）：那一格留空，不显示裂图标
 $('#rowHot').addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
-const pcard = (kind, attr, i, img, alt, pill, title, sub) => `<button class="pcard ${kind}" ${attr}="${i}" style="--i:${i}"><span class="pimg"><img src="${DEMO_DIR}${img}" alt="" loading="lazy" draggable="false">${alt ? `<img class="alt" data-src="${DEMO_DIR}${alt}" alt="" draggable="false">` : ''}<span class="ppill">${pill}</span><i class="ptick">${HI.check}</i></span><span class="ptxt"><b>${title}</b><small>${sub}</small></span></button>`;
-if (ON_SITE) {
-  $('#rowClothes').innerHTML = DEMO.clothes.map(([id, name, , label, shots], i) => pcard('c', 'data-cloth', i, id + '.webp', shots.includes('d') ? id + '-detail.webp' : '', '用这件试穿', name, label + (shots.length > 1 ? ' · 白底、细节、上身 3 张' : ' · 1 张'))).join('');
-  $('#rowModels').innerHTML = DEMO.models.map((tag, i) => pcard('m', 'data-model', i, `m${pad2(i + 1)}.webp`, '', '用这张照片', modelName(i), tag + '照')).join('');
-  $('#rowHeads').innerHTML = Array.from({ length: DEMO.heads }, (_, i) => pcard('h', 'data-head', i, `h${pad2(i + 1)}.webp`, '', '换成这张脸', headName(i), '正脸参考')).join('');
+const pcard = (kind, attr, i, img, alt, pill, title, sub = '') => `<button class="pcard ${kind}" ${attr}="${i}" style="--i:${i}"><span class="pimg"><img src="${DEMO_DIR}${img}" alt="" loading="lazy" draggable="false">${alt ? `<img class="alt" data-src="${DEMO_DIR}${alt}" alt="" draggable="false">` : ''}<span class="ppill">${pill}</span><i class="ptick">${HI.check}</i></span><span class="ptxt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+if (HAS_ASSETS) {
+  $('#rowClothes').innerHTML = DEMO.clothes.map(([id, name, , , shots], i) => pcard('c', 'data-cloth', i, id + '.webp', shots.includes('d') ? id + '-detail.webp' : '', '用这件试穿', name)).join('');
+  $('#rowModels').innerHTML = DEMO.models.map((_, i) => pcard('m', 'data-model', i, `m${pad2(i + 1)}.webp`, '', '用这张照片', modelName(i))).join('');
+  $('#rowHeads').innerHTML = Array.from({ length: DEMO.heads }, (_, i) => {
+    const id = `h${pad2(i + 1)}`;
+    return pcard('h', 'data-head', i, `${id}.webp`, `${id}-half.webp`, '换成这张脸', headName(i));
+  }).join('');
 } else $$('#home [data-demo]').forEach(el => el.hidden = true);
-// 衣服卡片：鼠标第一次移上去才去取面料细节图，取到后和白底图交叉淡入
-$('#rowClothes').addEventListener('pointerover', e => {
+// 衣服与头像卡片：鼠标第一次移上去才去取副图（衣服面料细节 / 模特 45° 半侧颜），取到后交叉淡入
+['#rowClothes', '#rowHeads'].forEach(sel => $(sel).addEventListener('pointerover', e => {
   const im = e.target.closest('.pcard') && e.target.closest('.pcard').querySelector('.alt[data-src]');
   if (!im) return;
   im.onload = () => im.classList.add('ok'); im.src = im.dataset.src; im.removeAttribute('data-src');
-});
+}));
 
-// ---------- Skill 两排（工具 / 排版） ----------
-// Skill 是装进学员自己的 AI 助手（Codex、Claude 这类）里用的小工具包，网站只管展示、下载和教怎么用。
-// 清单是 skills/index.json，拼装时原样嵌在下面这一行（assemble.py 负责，顺带检查格式）；压缩包在本站 skills/files/，要登录才能下载，
-// 所以这两排和示例图一样只在本站显示（标了 data-demo）。加一个 Skill：清单里加一条 + 压缩包放进 skills/files/，重新拼装发版。
+// 站内工具与 Skill 共用卡片。下载包和介绍图留在受保护的静态资源目录。
 const SK_DATA = __SKILLS_JSON__;
 const SK_DIR = 'skills/';
 const SK_LIST = SK_DATA && Array.isArray(SK_DATA.skills) ? SK_DATA.skills : [];
-const SK_GROUP = { tool: '工具 Skill', layout: '排版 Skill' };
-const SK_EMPTY = {
-  tool: ['工具 Skill 正在准备中', '做好以后会出现在这里，可以直接下载、复制口令。'],
-  layout: ['排版 Skill 正在准备中', '做好以后会出现在这里，可以直接下载、复制口令。'],
+const SK_GROUP = { tool: '试衣准备', layout: '成片创作' };
+const SK_RUN = {
+  'fashion-product-fidelity': {kind:'fidelity', label:'精准还原'},
+  'official-sku-images': {kind:'sku', label:'导入商品清单'},
+  'brand-film-storyboard': {kind:'film', label:'写视频分镜'},
+  'fashion-editorial-soul': {kind:'editorial', label:'策划大片'},
+  'fashion-lookbook-layout': {kind:'lookbook', label:'排画册'}
 };
 const skById = id => SK_LIST.find(s => s.id === id);
 const skImg = file => `<img src="${DEMO_DIR}${file}" alt="" draggable="false">`;
@@ -120,18 +131,41 @@ const SK_ART = {
     + `<span class="skg" aria-hidden="true">${Array.from({ length: 9 }, (_, k) => `<i style="background-image:url(${DEMO_DIR}m04.webp);background-position:${k % 3 * 50}% ${Math.floor(k / 3) * 50}%"></i>`).join('')}</span>`,
   // 品牌短片分镜：同一张图的远景、中景、特写三张分镜卡
   film: () => ['A1', 'A2', 'A3'].map((n, k) => `<span class="skf f${k + 1}" style="--n:${k}" aria-hidden="true"><span>${skImg('m01.webp')}</span><b>${n}<em>5s</em></b><u></u><u></u></span>`).join(''),
+  // 女装画册排版：后方折页 + 前方“一大三小”3:4 画册整页
+  lookbook: () => `<span class="skl-back" aria-hidden="true">${['m09', 'm10', 'm12', 'm13'].map(f => `<i>${skImg(f + '.webp')}</i>`).join('')}</span>`
+    + `<span class="skl-page" aria-hidden="true"><span class="skl-hero">${skImg('m03.webp')}</span><span class="skl-side">${['m05', 'm06', 'm08'].map((f, k) => `<i style="--n:${k}">${skImg(f + '.webp')}</i>`).join('')}</span></span>`,
+  // 服装还原提示词：左侧白底图 + 局部面料放大镜，右侧按款结构化提示词卡
+  fidelity: () => `<span class="skd-gar" aria-hidden="true">${skImg('c01.webp')}</span>`
+    + `<span class="skd-loupe" aria-hidden="true">${skImg('c01-detail.webp')}</span>`
+    + `<span class="skd-spec" aria-hidden="true"><b>LOOK 01<i></i></b><u></u><u class="s"></u><u class="hi"></u><u></u><u class="s"></u><u></u></span>`,
+  // 官网 SKU 采集：同款同色三类图（白底、细节、上身）+ 核对通过标记
+  sku: () => [['01', '白底', 'c06'], ['02', '细节', 'c06-detail'], ['03', '上身', 'c06-fit']].map(([n, t, f], k) => `<span class="skq q${k + 1}" style="--n:${k}" aria-hidden="true"><span>${skImg(f + (k === 2 ? '.jpg' : '.webp'))}<i class="skq-ok">${HI.check}</i></span><b>${n}<em>${t}</em></b></span>`).join(''),
 };
 const skCover = s => SK_ART[s.cover] ? s.cover : 'gallery';
 const skArt = s => s.image ? `<img class="skimg" src="${SK_DIR}${hEsc(s.image)}" alt="" draggable="false">` : SK_ART[skCover(s)]();
 const skTags = s => (s.tags || []).map(t => `<i>${hEsc(t)}</i>`).join('');
-const skCard = (s, i) => `<button class="fcard scard" data-skill="${hEsc(s.id)}" style="--i:${i}"><span class="fart sk-${skCover(s)}">${skArt(s)}<span class="ppill">查看 · 下载</span></span><span class="ftxt"><b>${hEsc(s.name)}</b><small>${hEsc(s.tagline)}</small><span class="stags">${skTags(s)}</span></span></button>`;
-if (ON_SITE && SK_LIST.length) {
-  $$('#home [data-skrow]').forEach(sec => {
-    const g = sec.dataset.skrow, list = SK_LIST.filter(s => s.group === g), tr = sec.querySelector('.htrack');
-    tr.innerHTML = list.length ? list.map(skCard).join('') : `<div class="wempty"><b>${SK_EMPTY[g][0]}</b>${SK_EMPTY[g][1]}</div>`;
-    tr.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+const skCard = (s, i) => `<button class="fcard scard" data-skill="${hEsc(s.id)}" style="--i:${i}"><span class="fart sk-${skCover(s)}">${skArt(s)}<span class="ppill">${SK_RUN[s.id]?.label || '查看 Skill'} ›</span></span><span class="ftxt"><b>${hEsc(s.name)}</b><small>${hEsc(s.summary)}</small></span></button>`;
+function chooseStudioGroup(group) {
+  $$('#studioGroups button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.group === group)));
+  $$('#studioRow [data-skrow]').forEach(sc => {
+    sc.hidden = sc.dataset.skrow !== group;
+    if (!sc.hidden) {
+      sc.querySelector('.htrack').scrollLeft = 0;
+      sc.upd?.();
+    }
   });
-} else $$('#home [data-skrow],#home [data-tab^="sk-"],#home [data-jump^="sk-"]').forEach(el => el.hidden = true);   // 清单是空的（或不在本站）：两排和它们的入口都不显示
+}
+for (const sc of $$('#studioRow [data-skrow]')) {
+  const group = sc.dataset.skrow, list = SK_LIST.filter(s => s.group === group).sort((a,b) => a.order - b.order);
+  $('#studioGroups [data-group="' + group + '"]').hidden = !list.length;
+  sc.querySelector('.htrack').innerHTML = list.map(skCard).join('');
+  sc.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+}
+if (SK_LIST.length) chooseStudioGroup($('#studioGroups button:not([hidden])').dataset.group);
+$('#studioGroups').addEventListener('click', e => {
+  const b = e.target.closest('[data-group]');
+  if (b) chooseStudioGroup(b.dataset.group);
+});
 
 // ---------- 功能卡、Skill 卡：跟着鼠标微微倾斜，里面的小图错开一点点（有远近的感觉） ----------
 $$('#home .fcard').forEach(c => {
@@ -202,8 +236,8 @@ async function homeWorks() {
   $('#worksNote').textContent = list.length ? `共 ${list.length} 张` : '';
   $('#worksMore').hidden = !list.length;
   $('#rowWorks').innerHTML = top.length
-    ? top.map(({ e, u }, i) => `<button class="pcard w" data-work="${hEsc(e.id)}" style="--i:${i}"><span class="pimg"><img src="${u}" alt="" draggable="false"><span class="ppill">看大图</span></span><span class="ptxt"><b>${hEsc(e.clothName)}</b><small>${fmtT(e.t)}</small></span></button>`).join('')
-    : '<div class="wempty"><b>还没有作品</b>生成过的每一张都会自动出现在这里，关掉网页也不会丢。</div>';
+    ? top.map(({ e, u }, i) => `<button class="pcard w" data-work="${hEsc(e.id)}" style="--i:${i}"><span class="pimg"><img src="${u}" alt="" draggable="false"><span class="ppill">看大图</span></span><span class="ptxt"><b>${hEsc(e.clothName)}</b></span></button>`).join('')
+    : '<div class="wempty"><b>还没有作品</b></div>';
   $$('#rowHot .works .w').forEach((t, k) => { t.innerHTML = top[k] ? `<img src="${top[k].u}" alt="" draggable="false">` : HI.spark; });
   const cnt = $('#rowHot .fcount'); if (cnt) cnt.textContent = list.length ? `${list.length} 张` : '';
   const sc = $('#rowWorks').closest('.hscroll'); if (sc.upd) sc.upd();
@@ -237,7 +271,7 @@ function homeMarks() {
   $$('#rowHeads .pcard').forEach((c, i) => c.classList.toggle('on', head && name === headName(i)));
 }
 // 大标题下面那行“第一次用？先看上手教程”：只给还没填 Key 的人看（教程在本站，单独打开这个网页文件时不显示）
-const heroGuide = () => { $('#heroGuide').hidden = !ON_SITE || !!apiCfg().key; };
+const heroGuide = () => { $('#heroGuide').hidden = !HAS_ASSETS || !!apiCfg().key; };
 new MutationObserver(heroGuide).observe($('#setModal'), { attributes: true, attributeFilter: ['hidden'] });   // 在设置里填好 Key、关掉弹窗后马上收起
 function homeRefresh() { homeDock(); homeMarks(); homeWorks(); heroGuide(); }
 
@@ -286,11 +320,20 @@ const pickModel = (i, card) => pickDemo(card, async () => {
   await openPhoto(f, f.name);
 });
 const pickHead = (i, card) => pickDemo(card, async () => {
-  const name = headName(i);
-  if (!S.headLib.some(x => x.name === name)) {
-    const f = await demoFile(`h${pad2(i + 1)}.jpg`, `${name}_正脸.jpg`);
+  const id = `h${pad2(i + 1)}`, name = headName(i);
+  const existing = S.headLib.find(x => x.name === name);
+  // 未添加或本地还是旧版单张示例头像时，拉取新版三视角（正脸 + 半侧脸 + 侧脸）
+  if (!existing || existing.items.length < 3) {
+    const files = await Promise.all(HEAD_SHOTS.map(([k, label]) => demoFile(`${id}-${k}.jpg`, `${name}_${label}.jpg`)));
     if (!isHeadMode()) setWorkMode('head');
-    if (!S.headLib.some(x => x.name === name)) { importGroups([{ name, files: [f] }]); return; }
+    const nowExist = S.headLib.find(x => x.name === name);
+    if (!nowExist) { importGroups([{ name, files }]); return; }
+    if (nowExist.items.length < 3) {
+      nowExist.items.forEach(p => { try { URL.revokeObjectURL(p.url); } catch {} });
+      nowExist.items = makeItems(files);
+      saveLib(); selectCloth(nowExist.id);
+      return;
+    }
   }
   if (!isHeadMode()) setWorkMode('head');
   selectCloth(S.headLib.find(x => x.name === name).id);
@@ -319,11 +362,28 @@ const HACT = {
   },
   gallery: async () => { await openGallery(true); setScene('work'); },
   settings: () => { $('#setModal').hidden = false; },
+  white: () => openWhiteStudio(),
   upload: () => $('#hFile').click(),
   sample: async () => {
     if (homeBusy()) return;
-    await loadSample();
-    if (S.orig && S.name === '示例人物') { HM.picked = true; setScene('work'); }
+    if (sampleLoading) { status('正在载入示例照片和衣服，请稍候…'); return; }
+    const triggers = $$('#home [data-act="sample"]');
+    const saved = triggers.map(el => {
+      const isBtn = el.classList.contains('hbtn');
+      const html = isBtn ? el.innerHTML : null;
+      el.classList.add('loading');
+      if (isBtn) { el.disabled = true; el.innerHTML = '<i class="hspin" aria-hidden="true"></i>正在载入示例…'; }
+      return { el, isBtn, html };
+    });
+    let ok = false;
+    try { ok = await loadSample(); }
+    finally {
+      saved.forEach(({ el, isBtn, html }) => {
+        el.classList.remove('loading');
+        if (isBtn) { el.disabled = false; el.innerHTML = html; }
+      });
+    }
+    if (ok) { HM.picked = true; enterWork(); }
   },
 };
 function homeMenu(open) {
@@ -347,13 +407,18 @@ function skillOpen(id, from) {
   $('#skmTags').innerHTML = skTags(s);
   $('#skmIntro').textContent = s.intro;
   $('#skmOut').innerHTML = skLi(s.outputs); $('#skmNeed').innerHTML = skLi(s.needs);
-  $('#skmFile').textContent = s.file; $('#skmFolder').textContent = s.folder;
+  $('#skmFile').textContent = s.file;
   $('#skmInstall').textContent = skInstall(s); $('#skmUse').textContent = s.use;
   $('#skmHint').textContent = s.hint || ''; $('#skmHint').hidden = !s.hint;
   $('#skmEx').innerHTML = (s.examples || []).map((x, k) => `<button data-skex="${k}">${hEsc(x)}</button>`).join('');
-  const cases = s.cases || [];
+  const cases = HAS_ASSETS ? s.cases : [];
   $('#skmCases').hidden = !cases.length;
-  $('#skmCaseRow').innerHTML = cases.map(c => `<figure><img src="${SK_DIR}${hEsc(c.image)}" alt="" loading="lazy" draggable="false">${c.title ? `<figcaption>${hEsc(c.title)}</figcaption>` : ''}</figure>`).join('');
+  $('#skmCaseRow').innerHTML = cases.map((c, i) => `<button class="case-thumb" data-case="${i}"><img src="${SK_DIR}${hEsc(c.image)}" alt=""><span>${hEsc(c.title || '查看案例')} ›</span></button>`).join('');
+  $('#skmRun').hidden = !SK_RUN[s.id]?.label;
+  $('#skmRun').textContent = SK_RUN[s.id]?.label || '';
+  $('#skmDl').hidden = $('#skmSteps').hidden = !HAS_ASSETS;
+  $('#skmDl').className = SK_RUN[s.id]?.label ? 'skm-b' : 'hbtn pri sm';
+  $('#skmSteps').previousElementSibling.style.gridColumn = HAS_ASSETS ? '' : '1 / -1';
   skm.hidden = false; skm.scrollTop = 0;
   hPage.inert = true; $('#hdock').inert = true;   // 弹窗开着时，后面的首页不接收点击和键盘
   skm.querySelector('.skm-sheet').focus({ preventScroll: true });
@@ -371,7 +436,7 @@ async function hCopy(text) {
   try { if (isSecureContext && navigator.clipboard) { await navigator.clipboard.writeText(text); return true; } } catch (e) { console.warn('剪贴板接口不可用，改用老办法复制', e); }
   const ta = document.createElement('textarea'), back = document.activeElement;
   ta.value = text; ta.readOnly = true; ta.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';
-  skm.appendChild(ta); ta.select();
+  (back?.closest('dialog[open]') || document.querySelector('dialog[open]') || (skm.hidden ? document.body : skm)).appendChild(ta); ta.select();
   let ok = false;
   try { ok = document.execCommand('copy'); } catch (e) { console.warn('复制失败', e); }
   ta.remove(); if (back && back.focus) back.focus({ preventScroll: true });
@@ -388,7 +453,6 @@ async function skillCopy(text, btn, what) {
   clearTimeout(btn.tm); btn.tm = setTimeout(() => { btn.textContent = btn.dataset.t; btn.classList.remove('done'); }, 1800);
 }
 // 下载：先把压缩包取回来、确认真的是压缩包，再交给浏览器保存。这样登录过期时能说清楚原因（不然会存下一个打不开的文件），统计也只记真正下载成功的。
-// 现在的 Skill 每个只有一二十 KB；以后要是放几十兆以上的大包，这里要改成直接给链接，不要整个读进内存。
 async function skillDownload(s, btn) {
   if (btn.disabled) return;
   const lab = btn.querySelector('span'), old = lab.textContent;
@@ -412,6 +476,13 @@ function skillClick(t) {
   if (t === skm || t.closest('#skmX')) return skillClose();   // 点弹窗外面的暗处或右上角的叉：关闭
   if (!skCur) return;
   let b;
+  if ((b = t.closest('[data-case]'))) return showCase(skCur.cases[+b.dataset.case]);
+  if (t.closest('#skmRun')) {
+    const tool = SK_RUN[skCur.id];
+    if (!tool) return;
+    skillClose();
+    return runStudio(tool.kind);
+  }
   if ((b = t.closest('#skmDl'))) return skillDownload(skCur, b);
   if ((b = t.closest('[data-skcopy]'))) return b.dataset.skcopy === 'install' ? skillCopy(skInstall(skCur), b, '安装口令') : skillCopy(skCur.use, b, '使用口令');
   if ((b = t.closest('[data-skex]'))) return skillCopy(skCur.examples[+b.dataset.skex], b, '这句话');
@@ -435,14 +506,14 @@ hEl.addEventListener('click', async e => {
   }
   if ((b = t.closest('[data-tab]'))) return homeJump(b.dataset.tab);
   if ((b = t.closest('[data-jump]'))) return homeJump(b.dataset.jump);
-  if ((b = t.closest('[data-act]')) && HACT[b.dataset.act]) return HACT[b.dataset.act]();
+  if ((b = t.closest('[data-act]')) && HACT[b.dataset.act]) return HACT[b.dataset.act](b);
   if (t.closest('#dockGo')) return $('#dockGo').dataset.go === 'upload' ? HACT.upload() : enterWork();
   if (t.closest('#dockPhoto')) return HACT.upload();
   if (t.closest('#dockItem')) return homeJump(isHeadMode() ? 'heads' : 'clothes');
 });
 // 工作台里回首页的入口：左上角的名字，以及“去首页挑示例”的链接（data-home-jump：要滚到的那一排；lib 表示按当前模式选衣服或模特头）
 document.querySelectorAll('.app [data-home-jump]').forEach(b => {
-  if (b.dataset.homeJump && !ON_SITE) { b.hidden = true; return; }
+  if (b.dataset.homeJump && !HAS_ASSETS) { b.hidden = true; return; }
   b.addEventListener('click', () => {
     const to = b.dataset.homeJump === 'lib' ? (isHeadMode() ? 'heads' : 'clothes') : b.dataset.homeJump;
     setScene('home');

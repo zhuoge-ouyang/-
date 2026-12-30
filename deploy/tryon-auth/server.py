@@ -55,7 +55,7 @@ HOST = '127.0.0.1'
 PORT = int(os.environ.get('TRYON_PORT', '8790'))
 COOKIE = 'tryon_session'
 COOKIE_PATH = '/tryon/'
-MAX_AGE = 7 * 24 * 3600            # 登录一次管 7 天
+MAX_AGE = 12 * 3600                # 单次会话签发凭证最长有效期 12 小时；Cookie 不设 Max-Age，关闭浏览器即失效
 LOGIN_PAGE = '/tryon/login'
 ADMIN_PAGE = '/tryon/admin'
 MAX_BODY = 64 * 1024               # 登录、后台接口的请求上限
@@ -76,7 +76,7 @@ FOREVER = 2 ** 62
 
 # 使用统计（页面自报）。只认下面列出的几类事，别的一律不记。
 TALLY_KINDS = {
-    'image': ('cloth', 'head', 'batch', 'calib'),   # 出图：换衣服 / 换模特头 / 批量换装 / 换头第 1 步的校准头
+    'image': ('cloth', 'head', 'batch', 'calib', 'campaign'),   # 出图：换衣服 / 换模特头 / 批量换装 / 换头第 1 步的校准头 / 白棚摄影室（编号沿用 campaign，2026-12-30 上午 10:15 之前记的是旧功能「套图裂变」）
     'skill': ('view', 'download', 'copy'),          # Skill：打开详情 / 下载 / 复制口令
     'key': ('ok',),                                 # 自己的 Key 检测通过
 }
@@ -341,7 +341,7 @@ def b64d(s):
 def make_cookie(user, pw_hash):
     payload = f'{user}|{now() + MAX_AGE}|{fingerprint(pw_hash)}'.encode()
     sig = hmac.new(SECRET, payload, hashlib.sha256).hexdigest()
-    return ('Set-Cookie', f'{COOKIE}={b64e(payload)}.{sig}; Path={COOKIE_PATH}; Max-Age={MAX_AGE}; HttpOnly; SameSite=Lax')
+    return ('Set-Cookie', f'{COOKIE}={b64e(payload)}.{sig}; Path={COOKIE_PATH}; HttpOnly; SameSite=Lax')
 
 
 def clear_cookie():
@@ -975,7 +975,7 @@ class Handler(BaseHTTPRequestHandler):
         with closing(db()) as c:
             rows = c.execute('SELECT ts, user, type, kind, item, n FROM events WHERE ts>=? AND ts<? ORDER BY ts, id', (lo, hi)).fetchall()
         types = {'image': '出图', 'skill': 'Skill', 'key': '自己的 Key'}
-        kinds = {'cloth': '换衣服', 'head': '换模特头', 'batch': '批量换装', 'calib': '换头校准', 'view': '打开详情',
+        kinds = {'cloth': '换衣服', 'head': '换模特头', 'batch': '批量换装', 'calib': '换头校准', 'campaign': '白棚摄影室', 'view': '打开详情',
                  'download': '下载', 'copy': '复制口令', 'ok': '检测通过'}
         buf = io.StringIO()
         w = csv.writer(buf)

@@ -1,0 +1,52 @@
+/* 服装还原 · 与首页和工作台共用颜色与字体。 */
+.fd-tools{flex-wrap:wrap}
+.fd-tools .btn.sm{flex:1;padding:0 8px}
+#btnFidelity{color:var(--blue);background:var(--blue2)}
+#fidelity{width:min(880px,96vw);max-width:96vw;max-height:92dvh;padding:0;background:var(--card);color:var(--ink);border:0;border-radius:24px;box-shadow:var(--shadow);font:14px/1.55 var(--display);overflow:hidden}
+#fidelity[open]{display:flex;flex-direction:column}
+#fidelity::backdrop{background:#0d10174d;backdrop-filter:blur(10px)}
+#fidelity .fd-head,#fidelity .fd-foot{display:flex;gap:14px;align-items:center;padding:14px 26px;flex:none}
+#fidelity .fd-head{border-bottom:1px solid var(--sep)}
+#fidelity h2{font-size:25px;font-weight:600;letter-spacing:-.04em;margin:0}
+#fidelity p{margin:0;color:var(--ink2);font-size:13px;overflow-wrap:anywhere}
+#fdSource{margin-left:auto;font-size:14px}
+#fdClose{width:34px;height:34px;padding:0;font-size:22px;flex:none}
+#fidelity .fd-content{padding:16px 26px;overflow:auto;overscroll-behavior:contain}
+#fidelity .fd-main{display:grid;grid-template-columns:minmax(230px, .85fr) minmax(310px,1.27fr);gap:28px}
+#fidelity .fd-form{display:flex;flex-direction:column;gap:9px}
+#fidelity .fd-form>label{display:grid;gap:5px;font-weight:550;font-size:13px}
+#fidelity :is(select,.tx){font-size:14px;font-weight:400;height:36px;width:100%;text-overflow:ellipsis}
+#fidelity .tx::placeholder{color:var(--ink2)}
+#fdManual{display:flex;align-items:center;gap:10px}
+#fdManual select{flex:1}
+#fdManual label{display:flex;gap:4px;align-items:center;font-size:13px;white-space:nowrap}
+#fdImages{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-height:127px;overflow:auto}
+#fdImages>div{display:grid;gap:4px}
+#fdImages img{width:100%;height:54px;object-fit:contain;border-radius:8px;background:var(--fill)}
+#fdImages span{text-align:center;font-size:12px;color:var(--ink2)}
+#fidelity #fdImages select{font-size:13px;height:28px;padding-left:6px}
+#fidelity .fd-preview{display:flex;flex-direction:column;gap:10px}
+#fidelity .fd-preview>div{display:flex;align-items:center;justify-content:space-between}
+#fdBadge{border-radius:999px;background:var(--blue2);color:var(--blue);padding:4px 11px;font-weight:500;font-size:12px}
+#fidelity textarea{padding:15px;min-height:235px;font-size:14px;line-height:1.72;background:var(--bg);resize:none;scrollbar-width:thin}
+#fdText{flex:1}
+#fdOriginal{display:block;height:min(54dvh,510px)}
+#fidelity summary{font-weight:500;font-size:13px;cursor:pointer}
+#fdReview{white-space:pre-line;padding:6px 0 0}
+#fidelity .fd-foot{border-top:1px solid var(--sep);flex-wrap:wrap;gap:9px}
+#fdMessage{flex:1 1 155px;font-size:12.5px;color:var(--ink2);overflow-wrap:anywhere}
+#fdMessage.fd-error{color:var(--red)}
+#fidelity .fd-actions{display:flex;gap:8px;flex-wrap:wrap}
+#fidelity .fd-actions .btn{font-size:13px;padding:0 15px}
+@media(max-width:700px){
+ #fidelity{max-height:94dvh;border-radius:20px}
+ #fidelity .fd-main{display:flex;flex-direction:column;gap:23px}
+ #fidelity .fd-head,#fidelity .fd-foot,#fidelity .fd-content{padding:14px 17px;gap:8px}
+ #fidelity .fd-head h2{font-size:21px}
+ #fidelity .fd-head p{font-size:12px}
+ #fdSource{font-size:13px}
+ #fidelity .fd-actions{gap:6px;width:100%}
+ #fidelity .fd-actions .btn{font-size:12px;flex:1;padding:0 10px}
+ #fidelity #fdText{min-height:260px}
+ #fidelity .fd-foot{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+}

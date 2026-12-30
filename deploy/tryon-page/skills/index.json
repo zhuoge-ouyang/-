@@ -1,9 +1,11 @@
 {
-  "说明": "首页两排 Skill 的清单。group：tool 放“工具 Skill”那一排，layout 放“排版 Skill”那一排；cover：gallery / editorial / film 三种现成封面之一（或用 image 指定 skills/ 下的一张封面图）；file 是 skills/files/ 里的压缩包名，folder 是压缩包里 Skill 文件夹的名字；cases 可以放案例图 [{image, title}]。改完重新跑 assemble.py。压缩包由 make-skill-assets.py 生成。",
+  "说明": "创作工具清单。group 用于分组，tool 是试衣准备，layout 是成片创作。order 为组内顺序，summary 为卡片文案；cover：gallery / editorial / film / lookbook / fidelity / sku 六种现成封面之一（或用 image 指定 skills/ 下的一张封面图）；file 是 skills/files/ 里的压缩包名，folder 是压缩包里 Skill 文件夹的名字；cases 可以放案例图 [{image, title}]。改完重新跑 assemble.py。压缩包由 make-skill-assets.py 生成。",
   "skills": [
     {
       "id": "pinterest-reference-gallery",
       "group": "tool",
+      "order": 3,
+      "summary": "按风格整理一组可筛选的灵感图",
       "name": "找参考图",
       "tagline": "说一个风格，自动去 Pinterest 收 100 张参考图，做成能筛选的图库页",
       "tags": ["Pinterest", "参考图", "离线图库页"],
@@ -32,60 +34,155 @@
     },
     {
       "id": "fashion-editorial-soul",
-      "group": "tool",
-      "name": "时尚大片创作",
-      "tagline": "给一个主题，从找参考、定造型、写策划到分镜，一路做到九张成组大片",
-      "tags": ["视觉策划", "分镜", "九张成片"],
+      "group": "layout",
+      "order": 2,
+      "summary": "从主题和主推款写出系列拍摄方案",
+      "name": "时尚大片策划",
+      "tagline": "给出主题和主推款，从视觉方向、找参考、造型分镜到按需 Soul 出图，任一环节都能单做",
+      "tags": ["视觉策划", "造型分镜", "Soul 出图"],
       "cover": "editorial",
-      "intro": "给它一个主题，它会先问你几个关键问题（主题和用途、想要的情绪、服装和人物），然后自己去 Pinterest 找参考图、到 Vogue Runway 看秀场造型，写出完整的视觉策划和 9–15 个分镜，最后用 Higgsfield 的 Soul 2.0 生成九张成组的时尚大片。只想要策划、先不出图也可以，说一声就行。",
+      "intro": "先识别你要做到哪一步：既可以单做视觉方向提案、Pinterest 与秀场参考研究、造型策划与系列分镜，也可以在你明确要求出图时用 Higgsfield Soul 生成并验收成组大片。已有主题、素材和锁定款直接沿用，单镜修改不影响其他镜头，也不会把策划或询价当成扣费许可。",
       "outputs": [
-        "视觉策划 PDF，外加一份可以改的文字稿",
-        "参考图册：Pinterest 参考图和秀场造型",
-        "九张独立成片，外加一张无缝九宫格",
-        "网页图册和生成记录，全部打成一个压缩包"
+        "按需交付：视觉方向提案、去重参考图包、造型表与逐镜分镜方案",
+        "逐镜可执行的英文 Soul 生图提示词（完整套系默认 9 套造型、3:4 满版 2K）",
+        "明确要求出图时：独立成片、无缝九宫格、离线图册与验收核对记录"
       ],
       "needs": [
         "一个能装 Skill 的 AI 助手（比如 Codex、Claude Code）",
-        "助手要能联网查资料、操作网页",
-        "Higgsfield 的账号和额度：出图在那边算钱，Skill 本身不带额度",
-        "电脑能正常打开 Pinterest 和 Vogue Runway"
+        "品牌主题、主推款或你喜欢的参考图（有现成素材可直接沿用）",
+        "需要搜集参考或出图时：助手能联网，并自备 Higgsfield 账号与额度（只做策划不需要）"
       ],
       "file": "fashion-editorial-soul.zip",
       "folder": "fashion-editorial-soul",
-      "use": "用时尚大片创作技能（fashion-editorial-soul），围绕【主题】完成策划和出图。",
-      "hint": "把【主题】换成你的主题。只想要策划、先不出图，就在后面加一句“这次只做策划”。",
+      "use": "使用 fashion-editorial-soul，结合我的主题和已有素材提出视觉方向与拍摄方案，说明最推荐哪一版及原因。",
+      "hint": "把主题、主推款或参考图一起发给它。只想要方案先不出图可以直接说“这次只做策划”；要直接出成片也写明预算和张数。",
       "examples": [
-        "用时尚大片创作技能（fashion-editorial-soul），围绕“雨后的城市”完成策划和出图。",
-        "用时尚大片创作技能（fashion-editorial-soul），围绕“海边的白衬衫”做视觉策划，这次只做策划，先不出图。"
+        "使用 fashion-editorial-soul，以“下班后，身体还在上班”为主题，给黑西装策划 9 张大片，把工位、复印机和街头串起来。",
+        "使用 fashion-editorial-soul，围绕“雨后的城市”做视觉方向和造型分镜方案，这次只做策划，先不出图。",
+        "使用 fashion-editorial-soul，只帮我修改第 4 镜的机位和动作，保留其余镜头编号与设定。"
       ],
-      "cases": []
+      "cases": [{"image": "files/studio/editorial.png", "title": "时尚大片策划 · 从视觉方向到镜头"}]
     },
     {
       "id": "brand-film-storyboard",
-      "group": "tool",
+      "group": "layout",
+      "order": 3,
+      "summary": "用一张图写三条 5 秒分镜",
       "name": "品牌短片分镜",
-      "tagline": "发几张概念图，得到能直接拿去生成视频的逐秒分镜提示词",
-      "tags": ["图生视频", "分镜提示词", "逐秒动作"],
+      "tagline": "从概念图或参考短片写逐秒分镜提示词，支持连续短片节奏拆解与单镜局改",
+      "tags": ["图生视频", "逐秒分镜", "运镜与声音"],
       "cover": "film",
-      "intro": "把概念图发给它，它会按上传顺序给每张图编号（A、B、C……），先问你用哪种模式：单镜头（保持原图构图，只让人物自然动起来）还是三镜头（每张图延伸出三个不同构图的镜头）。然后为每个镜头写好一条中文提示词：画面、第 1–5 秒每一秒的动作、现场声音，再加统一的手持拍摄描述。它只写提示词，不会替你生成图片或视频。",
+      "intro": "把概念图、故事梗概或参考短片发给它，它会按用途拆成可独立复制的中文图生视频提示词：概念图裂变默认每图输出 A1–A3 三条构图与动作各有变化的 5 秒连续镜头；故事短片按节奏分配每镜时长并串联视线、动作与声音；也支持只改某一镜的动作或声音。默认只交提示词，不直接生成视频。",
       "outputs": [
-        "每个镜头一条完整的分镜提示词，编号 A1、A2、B1……",
-        "每条都写清画面、逐秒动作和现场声音，默认不带配乐和旁白",
-        "每条都能单独复制，直接贴到图生视频工具里用"
+        "标明镜号与名称的完整中文视频提示词，每条都能单独复制粘贴",
+        "每条写清起幅构图、服装产品细节、逐秒动作过程、运镜方式与现场声音",
+        "默认区分环境底声与动作触发声，注明“无BGM、无配乐、无旁白”（可按需替换）"
       ],
       "needs": [
         "一个能装 Skill 的 AI 助手（比如 Codex、Claude Code）",
-        "你的概念图：时装、产品、品牌画面都可以"
+        "概念图、故事梗概或参考短片，以及想让观众记住的产品细节"
       ],
       "file": "brand-film-storyboard.zip",
       "folder": "brand-film-storyboard",
-      "use": "使用 brand-film-storyboard，根据我发的这几张概念图，写品牌短片的分镜提示词。",
-      "hint": "发这句话的时候，把概念图一起发过去。它会先问用“单镜头”还是“三镜头”，回 1 或 2 就行；想要 4 秒一个镜头也可以直接说。",
+      "use": "使用 brand-film-storyboard，把这张概念图写成 3 个不同的 5 秒镜头，逐秒描述动作、运镜和现场声音。",
+      "hint": "把概念图或参考短片一起发过去。想做连续故事短片、指定其他时长、只要动作或只改某一镜，直接写明就行。",
       "examples": [
-        "使用 brand-film-storyboard，为我发的每张概念图设计 3 个 5 秒镜头，逐秒写清动作，附现场音效，不要配乐。",
-        "使用 brand-film-storyboard，这几张概念图每张只做 1 个镜头，保持原构图，每个镜头 4 秒。"
+        "使用 brand-film-storyboard，用这张街拍写 3 个不同的 5 秒镜头：一个拍转身，一个跟脚步，一个拍裙摆，只要现场声。",
+        "使用 brand-film-storyboard，按这段冲浪片的节奏，帮我写一组冲浪板广告分镜：先拍脚下发力，再拍整个人穿浪，最后用指尖划水特写收尾。",
+        "使用 brand-film-storyboard，只把 A2 改成固定机位、时长 4 秒，其余镜头编号和设定保持不变。"
       ],
-      "cases": []
+      "cases": [{"image": "files/studio/film.png", "title": "《等浪的半天》· 原片拆解"}]
+    },
+    {
+      "id": "fashion-product-fidelity",
+      "group": "tool",
+      "order": 1,
+      "summary": "根据款图写出可复制的换装词",
+      "name": "服装还原提示词",
+      "tagline": "对照白底图、细节图和可选试穿图，按原款号逐套写出可直接粘贴的换装词",
+      "tags": ["服装还原", "换装提示词", "局部验收"],
+      "cover": "fidelity",
+      "intro": "把模特底图、商品白底图、面料细节图（有真人试穿图可一并提供）发给它，它会按 LOOK 原编号自动核对图片映射，分别写清底图设定、版型与结构、面料与局部细节、上身呈现与鞋饰搭配，生成每套独立可复制的中文换装提示词。同时支持模卡写词与出图后的局部保真验收，不会把看不清的部位编造成事实。",
+      "outputs": [
+        "按原 LOOK 编号整理的完整中文换装提示词（多款自动整理为 UTF-8 TXT，每套可单独复制）",
+        "每款附带核对重点与资料缺口清单，标出容易变形或原图看不清的部位",
+        "内置《服装还原模板》，覆盖无试穿图 / 有试穿图两版、另搭鞋饰、两件分图与保真验收"
+      ],
+      "needs": [
+        "一个能装 Skill 的 AI 助手（比如 Codex、Claude Code）",
+        "按款分好的商品白底图与细节图（有模特底图、真人试穿图可一并提供）"
+      ],
+      "file": "fashion-product-fidelity.zip",
+      "folder": "fashion-product-fidelity",
+      "use": "使用 fashion-product-fidelity，按原编号对照白底图和细节图逐套写完整换装词，单列容易出错的位置。",
+      "hint": "发这句话时把按款分好的图片一起发过去；暂时没有模特底图也能先写商品部分，需要另搭鞋饰或只要面料描述都可以直接说明。",
+      "examples": [
+        "使用 fashion-product-fidelity，按原编号逐套写换装词。保留底图人物和动作，按白底图定版型，按细节图写花瓣的层次。",
+        "使用 fashion-product-fidelity，把这 6 套带真人试穿图的 LOOK 整理成一个 UTF-8 TXT，鞋饰沿用试穿图，只给提示词。",
+        "使用 fashion-product-fidelity，对照原图验收这批换装成片，检查衣长、印花位置、接缝和手脚遮挡。"
+      ],
+      "cases": [{"image": "files/studio/fidelity.png", "title": "按款拆解服装结构与细节"}]
+    },
+    {
+      "id": "official-sku-images",
+      "group": "tool",
+      "order": 2,
+      "summary": "按款号整理商品图、细节图和上身图",
+      "name": "官网 SKU 采集",
+      "tagline": "指定品牌和款数，按同款同色收齐官网白底、细节与上身图，附出处与缺图清单",
+      "tags": ["官网采图", "白底细节上身", "清单核对"],
+      "cover": "sku",
+      "intro": "告诉它品牌名或官网链接、季节品类、款数和需要的图种，它会到正规品牌官网交叉核对货号与颜色，收齐原尺寸商品白底图、面料工艺细节图和真人上身图，按 LOOK 目录整齐归档。绝不用缩略图或 AI 生成图冒充原图，打包前还会校验尺寸、重复图与空位，附上可追溯的官网出处和缺图清单。",
+      "outputs": [
+        "按 LOOK 编号与上下装分好目录的官网原图压缩包",
+        "UTF-8「清单.csv」：记录品牌、款号、颜色、商品页链接、图片来源与已收/缺失状态",
+        "内置校验脚本 check_sku.py，打包前核查尺寸、重复图、漏号并汇总缺项报告"
+      ],
+      "needs": [
+        "一个能装 Skill 的 AI 助手（比如 Codex、Claude Code）",
+        "助手能联网访问目标品牌官网（建议具备网页浏览能力）",
+        "目标品牌名或官网链接、季节品类、款数与需要的图种"
+      ],
+      "file": "official-sku-images.zip",
+      "folder": "official-sku-images",
+      "use": "使用 official-sku-images，按我指定的品牌和款数收集白底图、面料细节与上身图，逐款核对后打包并附官网出处。",
+      "hint": "写清品牌或官网地址、品类、套数和想要的图种；只要白底和细节两类图，或续收补缺都可以直接说。",
+      "examples": [
+        "使用 official-sku-images，去 ZIMMERMANN 官网找 6 款春夏短裙，每款收齐白底、细节和上身三类图，按 LOOK 编号打包，缺图标明。",
+        "使用 official-sku-images，去这个品牌续收 6 套春夏连衣裙，从 LOOK 11 开始编号，只要白底图和面料细节图，排除旧款。",
+        "使用 official-sku-images，帮我核对这批已收的 SKU 目录和清单.csv，检查有没有漏号、重复图或损坏文件。"
+      ],
+      "cases": [{"image": "files/studio/sku.png", "title": "同款同色的白底、细节与上身图"}]
+    },
+    {
+      "id": "fashion-lookbook-layout",
+      "group": "layout",
+      "order": 1,
+      "summary": "把四张同款照片排成一页画册",
+      "name": "女装画册排版",
+      "tagline": "把同款不同角度的上身照排成 3:4 时尚画册整页，支持一大三小、杂志拼版与双排折页",
+      "tags": ["女装画册", "一大三小", "杂志拼版"],
+      "cover": "lookbook",
+      "intro": "把白底、浅底或已抠好的多套服装上身照发给它，它会按系列、版型或色系分组并沿用原款号，按可见身体比例和脚底线统一缩放对齐，排成 3:4 竖版暖白底（1440×1920）无字画册整页。支持一大三小、杂志拼版、双排折页、四人一字排、双人并排和九宫格卡片，并逐页检查边缘、留白、漏款与灰边，直接交付完整成片。",
+      "outputs": [
+        "按款号编排好的 3:4 高质量 JPG 画册整页成片（可按需另出带手绘黑边框版）",
+        "支持一大三小、杂志拼版、双排折页、四人一字排、双人并排、九宫格卡片等多种版式",
+        "逐页核对款号、头脚完整性、半身裁切对齐与边缘洁净度"
+      ],
+      "needs": [
+        "一个能装 Skill 的 AI 助手（比如 Codex、Claude Code）",
+        "白底、浅底或已抠好的服装上身照（保留原款号，尽量备齐正/侧/背等角度）"
+      ],
+      "file": "fashion-lookbook-layout.zip",
+      "folder": "fashion-lookbook-layout",
+      "use": "使用 fashion-lookbook-layout，按款号把这些上身照排成完整的 3:4 女装画册整页。",
+      "hint": "把分好款的上身照发给它，写明想要的版式（如一大三小、杂志拼版或双排折页）；需要手绘黑边框也可以直接说。",
+      "examples": [
+        "使用 fashion-lookbook-layout，把这条裙子的 4 张上身照排成一页：左边放大半身图，右边竖排正面、侧面和背面，保留头脚。",
+        "使用 fashion-lookbook-layout，按色系把这 12 套全身照排成四人一字排的 3:4 暖白底画册，脚底对齐，另加一版手绘黑边框。",
+        "使用 fashion-lookbook-layout，把这组不同角度的上身图排成双排折页，上排看配色，下排看动作。"
+      ],
+      "cases": [{"image": "files/studio/lookbook.png", "title": "画册整页与不同版式"}]
     }
   ]
 }

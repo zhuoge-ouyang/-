@@ -6,10 +6,11 @@
       <nav class="hlinks" aria-label="功能">
         <button data-act="cloth">换衣服</button>
         <button data-act="head">换模特头</button>
+        <button data-act="white" data-demo>白棚摄影室</button>
         <button data-act="batch" class="lo">批量换装</button>
         <button data-jump="clothes" data-demo class="lo">示例素材</button>
         <button data-act="gallery">我的作品</button>
-        <button data-jump="sk-tool" data-demo>Skill</button>
+        <button data-jump="studio">创作工具</button>
         <a href="guide.html" target="_blank" rel="noopener" data-guide>上手教程</a>
       </nav>
       <div class="hright">
@@ -30,12 +31,10 @@
     <div class="hmain">
       <section class="hero" id="hero"><div class="hero-in">
         <h1 class="hero-t" id="heroT">今天想换点什么？</h1>
-        <p class="hero-s">上传一张人物照，选一件衣服，剩下的交给 AI。</p>
         <div class="hero-cta">
           <button class="hbtn pri" data-act="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>上传人物照片</button>
           <button class="hbtn link" data-act="sample" data-demo>用示例试一下<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
-        <p class="hero-hint">也可以把照片直接拖到这个页面上</p>
         <!-- 还没填过 Key 的人才看得到（home.js 的 homeRefresh 控制） -->
         <a class="hero-guide" id="heroGuide" href="guide.html" target="_blank" rel="noopener" hidden><b>第一次用？</b>先看上手教程，15 分钟接好自己的 API Key<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
       </div></section>
@@ -43,8 +42,7 @@
       <div class="htabs-wrap" id="htabsWrap">
         <div class="htabs" id="htabs" role="tablist" aria-label="分类">
           <button role="tab" data-tab="hot" class="on">热门推荐</button>
-          <button role="tab" data-tab="sk-tool" data-demo>工具 Skill</button>
-          <button role="tab" data-tab="sk-layout" data-demo>排版 Skill</button>
+          <button role="tab" data-tab="studio">创作工具</button>
           <button role="tab" data-tab="clothes" data-demo>示例服装</button>
           <button role="tab" data-tab="models" data-demo>示例模特</button>
           <button role="tab" data-tab="heads" data-demo>换模特头</button>
@@ -57,21 +55,26 @@
         <div class="hrow-h"><h2>热门推荐</h2></div>
         <div class="hscroll"><div class="htrack" id="rowHot"></div></div>
       </section>
-      <!-- 两排 Skill：卡片由 home.js 按 skills/index.json 这份清单生成；清单读不到时这两排不显示 -->
-      <section class="hrow" data-sec="sk-tool" data-demo data-skrow="tool">
-        <div class="hrow-h"><h2>工具 Skill</h2><span>装进你自己的 AI 助手，一句话就能调用</span></div>
-        <div class="hscroll"><div class="htrack" id="rowSkTool"></div></div>
-      </section>
-      <section class="hrow" data-sec="sk-layout" data-demo data-skrow="layout">
-        <div class="hrow-h"><h2>排版 Skill</h2><span>把内容排成好看的版面</span></div>
-        <div class="hscroll"><div class="htrack" id="rowSkLayout"></div></div>
+      <section class="hrow" id="studioRow" data-sec="studio">
+        <div class="hrow-h"><h2>创作工具</h2>
+          <div id="studioGroups" role="group" aria-label="创作阶段">
+            <button data-group="tool" aria-pressed="true">试衣准备</button>
+            <button data-group="layout" aria-pressed="false">成片创作</button>
+          </div>
+          <span class="studio-note">打开工具，也可下载 Skill 在自己的 AI 助手中使用</span>
+        </div>
+        <div class="hscroll" data-skrow="tool"><div class="htrack" id="rowSkTool"></div></div>
+        <div class="hscroll" data-skrow="layout" hidden><div class="htrack" id="rowSkLayout"></div></div>
+        <div class="studio-shortcuts"><span>提示词模板</span>
+          <button data-studio="fidelity">服装还原 ›</button><button data-studio="casting">模特选角 ›</button>
+        </div>
       </section>
       <section class="hrow" data-sec="clothes" data-demo>
         <div class="hrow-h"><h2>示例服装</h2><span>点一件，放进“我的衣服”</span></div>
         <div class="hscroll"><div class="htrack" id="rowClothes"></div></div>
       </section>
       <section class="hrow" data-sec="models" data-demo>
-        <div class="hrow-h"><h2>示例模特</h2><span>没有合适的照片？先用他们练手</span></div>
+        <div class="hrow-h"><h2>示例模特</h2><span>没有合适的照片？先用他们练手</span><button class="hmore" data-studio="casting">帮我选模特 ›</button></div>
         <div class="hscroll"><div class="htrack" id="rowModels"></div></div>
       </section>
       <section class="hrow" data-sec="heads" data-demo>
@@ -110,22 +113,22 @@
           <h3 id="skmT"></h3>
           <p id="skmS"></p>
           <div class="stags" id="skmTags"></div>
-          <div class="skm-cta"><button class="hbtn pri sm" id="skmDl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>下载 Skill</span></button><button class="skm-b" data-skcopy="use">复制使用口令</button></div>
+          <div class="skm-cta"><button class="hbtn pri sm" id="skmRun"></button><button class="skm-b" id="skmDl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>下载 Skill</span></button><button class="skm-b" data-skcopy="use">复制使用口令</button></div>
         </div>
       </div>
+      <div class="skm-cases" id="skmCases" hidden><h4>案例 · 点击查看大图</h4><div class="skm-caserow" id="skmCaseRow"></div></div>
       <div class="skm-body">
         <div>
-          <h4>能帮你做什么</h4><p id="skmIntro"></p>
+          <h4>装到 AI 助手后能做什么</h4><p id="skmIntro"></p>
           <h4>你会拿到</h4><ul id="skmOut"></ul>
           <h4>需要准备</h4><ul id="skmNeed"></ul>
         </div>
-        <div>
-          <h4>三步用起来</h4>
+        <div id="skmSteps">
+          <h4>安装与使用 Skill</h4>
           <ol class="skm-steps">
             <li><b>下载</b><span>点上面的「下载 Skill」，会得到一个压缩包 <code id="skmFile"></code>。</span></li>
             <li><b>装进你的 AI 助手</b><span>把下面这段话发给它，它会自己解压、安装：</span>
-              <div class="skm-code"><pre id="skmInstall"></pre><button data-skcopy="install">复制安装口令</button></div>
-              <span class="skm-alt">也可以手动装：解压后，把 <code id="skmFolder"></code> 这个文件夹整个放进助手的 skills 目录（Codex 是 ~/.codex/skills/，Claude Code 是 ~/.claude/skills/），再重新开一次对话。</span></li>
+              <div class="skm-code"><pre id="skmInstall"></pre><button data-skcopy="install">复制安装口令</button></div></li>
             <li><b>开始用</b><span>装好以后，把这句话发给它：</span>
               <div class="skm-code"><pre id="skmUse"></pre><button data-skcopy="use">复制使用口令</button></div>
               <span class="skm-alt" id="skmHint"></span>
@@ -133,8 +136,7 @@
           </ol>
         </div>
       </div>
-      <div class="skm-cases" id="skmCases" hidden><h4>案例</h4><div class="skm-caserow" id="skmCaseRow"></div></div>
-      <p class="skm-foot">Skill 是装进你自己的 AI 助手（比如 Codex、Claude）里用的小工具包，在那边运行，和这个网站出图用的 API Key 没有关系。</p>
+      <p class="skm-foot">下载的 Skill 需要安装到自己的 AI 助手。站内的模板、排版和清单导入在本机处理。选择 AI 写作时会使用设置中的文字模型。</p>
     </div>
   </div>
   <div class="htoast" id="htoast" role="status"></div>

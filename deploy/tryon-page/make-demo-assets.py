@@ -17,35 +17,54 @@
 需要 Pillow（只在本机生成素材时用，网页本身不依赖它）。
 """
 import os
+import re
 import sys
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = sys.argv[1] if len(sys.argv) > 1 else r'D:\project\chaichai\AI试衣_测试素材'
 LOCAL = os.path.join(SRC, '学员练习素材')
 WEB = os.path.join(SRC, '网络示例图')
+STUDIO_MODELS = os.path.join(SRC, '模特全身照素材1')
+STUDIO_HEADS = os.path.join(SRC, '头像素材5')
 OUT = os.path.join(HERE, 'samples', 'demo')
 
-# 衣服：('zara', 第几款) 用甲方素材的 3 张图；('web', 文件名, 卡片小图的做法) 只有 1 张图。
-# 卡片是竖的（2:3）：cover = 放大盖满再裁边；pad = 横图不裁，上下用图片边缘的颜色补齐（只适合纯色背景）。
-CLOTHES = [
-    ('zara', 6), ('web', 'p-18186107', 'cover'), ('web', 'p-19584321', 'cover'), ('web', 'w-40607678', 'cover'),
-    ('web', 'p-13918752', 'cover'), ('zara', 5), ('web', 'p-19367429', 'cover'), ('web', 'p-19895985', 'cover'),
-    ('web', 'p-6046231', 'cover'), ('zara', 10), ('web', 'p-19169590', 'cover'), ('web', 'p-6046226', 'pad'), ('zara', 3),
-]
-# 模特：('local', 全身照里的第几张) 或 ('web', 文件名)
-MODELS = [
-    ('web', 'p-7705949'), ('web', 'u-011'), ('web', 'p-914472'), ('local', 3), ('web', 'u-061'), ('web', 'p-10349959'),
-    ('web', 'p-9558764'), ('web', 'p-26256163'), ('web', 'p-26964993'), ('web', 'u-001'), ('web', 'p-991509'), ('web', 'p-1113554'),
-    ('local', 9), ('web', 'u-100'), ('web', 'p-15127559'), ('web', 'p-27946746'),
-]
-# 模特头：文件名 + 头在图里的位置（占整张图的比例：横向中心、头顶、截取宽度）。是对着图一张张量的，换了图要重新量。
-HEADS = [
-    ('p-28888567', 0.46, 0.13, 0.60), ('p-5506141', 0.485, 0.07, 0.72), ('p-5303015', 0.48, 0.06, 0.80), ('p-6786906', 0.48, 0.07, 0.50),
-    ('p-27098628', 0.50, 0.19, 0.80), ('p-9831614', 0.47, 0.17, 0.95), ('p-7065293', 0.44, 0.04, 0.78), ('p-7625294', 0.50, 0.05, 1.00),
-    ('p-4342352', 0.45, 0.25, 0.60), ('p-9558894', 0.55, 0.30, 0.60), ('p-11229457', 0.49, 0.16, 0.56), ('p-5273717', 0.45, 0.08, 0.85),
-]
+# 衣服：全部取自 学员练习素材\ZARA_10款女装素材_2026-11-11 的 10 款（每款白底、细节、上身 3 张），旧网络图衣服全部替换不保留
+CLOTHES = [('zara', i) for i in range(1, 11)]
+# 模特：全部取自 模特全身照素材1\（按文件名里的自然序号排列），旧模特全部替换不保留
+MODEL_EXTS = ('.jpg', '.jpeg', '.png', '.webp')
+
+
+def nat_key(name):
+    return [int(t) if t.isdigit() else t.lower() for t in re.split(r'(\d+)', name)]
+# 模特头：全部取自 头像素材5\（三视图模卡：左正脸 / 中半侧脸 / 右全侧脸），旧头像全部替换不保留
+def split_triptych(im):
+    """按白色竖分隔线把三视图模卡精准切分为 [正脸, 45°半侧脸, 90°全侧脸] 3 张单人图，去掉白边。"""
+    w, h = im.size
+    g = im.convert('L')
+    px = g.load()
+    ys = [int(h * (i + 0.5) / 20) for i in range(20)]
+    white_cols = [
+        x for x in range(w)
+        if min(px[x, y] for y in ys) >= 242 and sum(px[x, y] for y in ys) / 20 >= 250
+    ]
+    segs = []
+    for x in white_cols:
+        if not segs or x > segs[-1][1] + 2:
+            segs.append([x, x])
+        else:
+            segs[-1][1] = x
+    inner = [s for s in segs if w * 0.25 < (s[0] + s[1]) / 2 < w * 0.75]
+    if len(inner) == 2:
+        (a0, a1), (b0, b1) = inner
+        return [
+            im.crop((0, 0, max(1, a0 - 2), h)),
+            im.crop((a1 + 2, 0, max(a1 + 3, b0 - 2), h)),
+            im.crop((b1 + 2, 0, w, h)),
+        ]
+    t = w // 3
+    return [im.crop((0, 0, t, h)), im.crop((t, 0, 2 * t, h)), im.crop((2 * t, 0, w, h))]
 
 
 def save_jpg(im, path, q):
@@ -107,6 +126,10 @@ def main():
         total += n
         print(f'  {os.path.basename(path):22s} {n / 1024:7.1f} KB')
 
+    # 先彻底清除旧的示例服装文件（c*.jpg / c*.webp），确保不留旧网络杂图
+    for old in os.listdir(OUT):
+        if re.fullmatch(r'c\d+(?:-[a-z]+)?\.(?:jpg|webp)', old):
+            os.remove(os.path.join(OUT, old))
     zara = os.path.join(LOCAL, 'ZARA_10款女装素材_2026-11-11')
     dirs = sorted(d for d in os.listdir(zara) if os.path.isdir(os.path.join(zara, d)) and d[:2].isdigit())
     for i, item in enumerate(CLOTHES, 1):
@@ -136,12 +159,22 @@ def main():
             save_webp(pad(im, 400, 600) if item[2] == 'pad' else cover(im, 400, 600), out)
             done(out)
 
-    people = os.path.join(LOCAL, '全身照')
-    files = sorted(f for f in os.listdir(people) if f.lower().endswith('.png'))
-    for i, item in enumerate(MODELS, 1):
-        path = os.path.join(people, files[item[1] - 1]) if item[0] == 'local' else os.path.join(WEB, 'models', item[1] + '.jpg')
-        print(f'm{i:02d}', os.path.basename(path))
-        im = Image.open(path).convert('RGB')
+    # 先彻底清除旧的示例模特文件（m*.jpg / m*.webp），确保不留残留
+    for old in os.listdir(OUT):
+        if re.fullmatch(r'm\d+\.(?:jpg|webp)', old):
+            os.remove(os.path.join(OUT, old))
+    if not os.path.isdir(STUDIO_MODELS):
+        sys.exit(f'找不到新模特素材目录：{STUDIO_MODELS}')
+    model_files = sorted(
+        (f for f in os.listdir(STUDIO_MODELS) if not f.startswith('.') and f.lower().endswith(MODEL_EXTS)),
+        key=nat_key,
+    )
+    if not model_files:
+        sys.exit(f'新模特素材目录里没有图片：{STUDIO_MODELS}')
+    for i, fname in enumerate(model_files, 1):
+        path = os.path.join(STUDIO_MODELS, fname)
+        print(f'm{i:02d}', fname)
+        im = ImageOps.exif_transpose(Image.open(path)).convert('RGB')
         out = os.path.join(OUT, f'm{i:02d}.jpg')
         save_jpg(fit_long(im, 2048), out, 88)
         done(out)
@@ -149,15 +182,34 @@ def main():
         save_webp(cover(im, 400, 600), out)
         done(out)
 
-    for i, (name, cx, top, cw) in enumerate(HEADS, 1):
-        print(f'h{i:02d}', name)
-        im = Image.open(os.path.join(WEB, 'heads', name + '.jpg')).convert('RGB')
-        # 交给 AI 的头像参考：比卡片上的范围大一圈，保证脖子和肩膀都在
-        out = os.path.join(OUT, f'h{i:02d}.jpg')
-        save_jpg(fit_long(head_box(im, cx, top, cw, 1.3), 1400), out, 88)
-        done(out)
+    # 先彻底清除旧的示例头像文件（h*.jpg / h*.webp），确保不留残留
+    for old in os.listdir(OUT):
+        if re.fullmatch(r'h\d+(?:-[a-z]+)?\.(?:jpg|webp)', old):
+            os.remove(os.path.join(OUT, old))
+    if not os.path.isdir(STUDIO_HEADS):
+        sys.exit(f'找不到新头像素材目录：{STUDIO_HEADS}')
+    head_files = sorted(
+        (f for f in os.listdir(STUDIO_HEADS) if not f.startswith('.') and f.lower().endswith(MODEL_EXTS)),
+        key=nat_key,
+    )
+    if not head_files:
+        sys.exit(f'新头像素材目录里没有图片：{STUDIO_HEADS}')
+    for i, fname in enumerate(head_files, 1):
+        path = os.path.join(STUDIO_HEADS, fname)
+        print(f'h{i:02d}', fname)
+        im = ImageOps.exif_transpose(Image.open(path)).convert('RGB')
+        front, half, side = split_triptych(im)
+        # 交给 AI 的三视角高清头肩图（正脸 + 45°半侧脸 + 90°全侧脸），保留双肩比例防大头
+        for part, key in ((front, 'front'), (half, 'half'), (side, 'side')):
+            out = os.path.join(OUT, f'h{i:02d}-{key}.jpg')
+            save_jpg(fit_long(part, 1400), out, 86)
+            done(out)
+        # 首页卡片封面（正脸）与悬停副图（45°半侧脸）：顶部留白完整，不切头顶
         out = os.path.join(OUT, f'h{i:02d}.webp')
-        save_webp(head_box(im, cx, top, cw).resize((400, 480), Image.LANCZOS), out, 80)
+        save_webp(cover(front, 400, 480, cy=0.01), out, 80)
+        done(out)
+        out = os.path.join(OUT, f'h{i:02d}-half.webp')
+        save_webp(cover(half, 400, 480, cy=0.01), out, 80)
         done(out)
 
     # “新手示例”卡片上的两张小图：取自原有的示例照片和示例衣服（samples/ 下）

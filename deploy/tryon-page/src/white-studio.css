@@ -1,0 +1,27 @@
+/* 白棚摄影室：整页盖在首页（40）和工作台上面，设置弹窗（60）还能盖住它。她的界面只有浅色 */
+.ws{position:fixed;inset:0;z-index:50;background:#fff;color:#171718;color-scheme:light;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .28s var(--ease),transform .5s var(--ease),visibility 0s linear .28s}
+.ws.on{opacity:1;visibility:visible;transform:none;transition:opacity .28s var(--ease),transform .5s var(--ease)}
+.ws iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .4s var(--ease)}
+.ws.ok iframe{opacity:1}
+.ws.ok .ws-wait{display:none}
+.ws-wait{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center}
+.ws-wait svg{width:58px;height:58px;color:#d72f1d;animation:wsTurn 2.4s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes wsTurn{to{transform:rotate(60deg)}}
+.ws-wait p{margin:0;max-width:26em;font:500 15px/1.7 var(--display);color:#535353}
+.ws-acts{display:flex;gap:10px}
+.ws-acts[hidden]{display:none}
+.ws.bad .ws-wait svg{animation:none;color:#b9b6b3}
+
+/* 首页卡片：左边是能摆姿的取景框，右边是同一个姿势的成片，中间是她那颗红色快门。移上去按一下快门，成片闪一下 */
+.fart.white{background:radial-gradient(70cqw 46cqw at 50% 26%,#fff,transparent 72%),linear-gradient(180deg,#f1efed 58%,#dcd7d3)}
+.fart.white .a{left:14.5%;top:9%;height:80%;aspect-ratio:3/4;padding:1.3cqw;border-radius:2.2cqw;background:#161616;--d:.5;--r:-2deg}
+.fart.white .a img{border-radius:1cqw}
+.fart.white .b{left:54%;top:9%;height:80%;aspect-ratio:3/4;border-radius:2.2cqw;--d:.9;--r:2deg}
+.fart.white .b::after{content:"";position:absolute;inset:0;background:#fff;opacity:0}
+.wshot{position:absolute;left:50%;top:50%;z-index:4;width:14cqw;height:14cqw;margin:-7cqw;border-radius:50%;background:#da301c;border:1.1cqw solid #fff;box-shadow:0 1.4cqw 3.6cqw -.5cqw rgba(0,0,0,.42);transition:transform .5s var(--spring)}
+.fcard:hover .white .a{--r:0deg}.fcard:hover .white .b{--r:0deg;--s:1.03}
+.fcard:hover .wshot{animation:wsPress .5s var(--ease)}
+.fcard:hover .white .b::after{animation:wsFlash 1.1s var(--ease) .16s}
+@keyframes wsPress{35%{transform:scale(.8)}}
+@keyframes wsFlash{0%{opacity:.95}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.ws-wait svg,.fcard:hover .wshot,.fcard:hover .white .b::after{animation:none}}

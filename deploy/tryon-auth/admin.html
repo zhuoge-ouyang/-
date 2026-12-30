@@ -145,10 +145,10 @@ select.tx{appearance:auto}
       <div class="scroll"><table>
         <thead><tr>
           <th class="asort" data-k="name">账号</th><th>备注</th><th class="asort" data-k="key_ts">自己的 Key</th>
-          <th class="num asort" data-k="images">出图</th><th class="num asort" data-k="cloth">换衣服</th><th class="num asort" data-k="headAll">换模特头</th><th class="num asort" data-k="batch">批量换装</th>
+          <th class="num asort" data-k="images">出图</th><th class="num asort" data-k="cloth">换衣服</th><th class="num asort" data-k="headAll">换模特头</th><th class="num asort" data-k="batch">批量换装</th><th class="num asort" data-k="campaign">白棚摄影室</th>
           <th class="asort" data-k="skillAll">用了哪些 Skill</th><th class="asort" data-k="last_ts">最近使用</th><th>操作</th>
         </tr></thead>
-        <tbody id="aRows"><tr><td colspan="10" class="empty">加载中…</td></tr></tbody>
+        <tbody id="aRows"><tr><td colspan="11" class="empty">加载中…</td></tr></tbody>
       </table></div>
     </section>
     <p class="hint" style="margin-top:12px">学员用自己的 Key 直接连谷歌出图，不经过这台服务器，所以这里的张数和次数是学员的网页自己报上来的：用来看大家用得怎么样，不是账单；学员断网时会晚一点补报。“出图”算的是 AI 成功返回的每一张，包括换头第 1 步的校准头。Skill 是装进学员自己的 AI 助手里用的，这里能看到在网站上“打开详情、下载、复制口令”的次数，看不到在外面实际运行了几次。</p>
@@ -363,7 +363,7 @@ select.tx{appearance:auto}
   function renderAct() {
     const d = ACT, t = d.totals;
     $('#aImages').textContent = t.images;
-    $('#aImagesSub').textContent = `张 · 换衣服 ${t.cloth} · 换模特头 ${t.head + t.calib} · 批量 ${t.batch}`;
+    $('#aImagesSub').textContent = `张 · 换衣服 ${t.cloth} · 换模特头 ${t.head + t.calib} · 批量 ${t.batch} · 白棚 ${t.campaign || 0}`;
     $('#aActive').textContent = t.active; $('#aUsers').textContent = `共 ${d.users.filter(u => u.role !== 'gone').length} 个账号`;
     $('#aKey').textContent = t.key_users;
     $('#aDl').textContent = t.skill_download; $('#aView').textContent = `次 · 打开详情 ${t.skill_view} 次`;
@@ -381,12 +381,12 @@ select.tx{appearance:auto}
   function renderActRows() {
     if (!ACT) return;
     const q = $('#aq').value.trim().toLowerCase(), k = ASORT.k;
-    // 换模特头一列把第 1 步的校准头也算进去，这样 换衣服 + 换模特头 + 批量换装 = 出图
+    // 换模特头一列把第 1 步的校准头也算进去，这样 换衣服 + 换模特头 + 批量换装 + 白棚摄影室 = 出图。campaign 是沿用的编号，最早叫「套图裂变」
     const val = (u, key) => key === 'headAll' ? u.head + u.calib : key === 'skillAll' ? u.skill_view + u.skill_download + u.skill_copy : (u[key] ?? -1);
     const rows = ACT.users.filter(u => !q || u.name.includes(q) || (u.note || '').toLowerCase().includes(q));
     rows.sort((a, b) => { const av = val(a, k), bv = val(b, k); if (av < bv) return -ASORT.dir; if (av > bv) return ASORT.dir; return a.name.localeCompare(b.name); });
     $$('th.asort').forEach(th => { const on = th.dataset.k === k; th.innerHTML = th.textContent.replace(/[▲▼]$/, '') + (on ? `<span class="arr">${ASORT.dir > 0 ? '▲' : '▼'}</span>` : ''); });
-    if (!rows.length) { $('#aRows').innerHTML = `<tr><td colspan="10" class="empty">${q ? '没有符合的账号' : '还没有账号'}</td></tr>`; return; }
+    if (!rows.length) { $('#aRows').innerHTML = `<tr><td colspan="11" class="empty">${q ? '没有符合的账号' : '还没有账号'}</td></tr>`; return; }
     const n = v => v ? `<b>${v}</b>` : dim('0');
     $('#aRows').innerHTML = rows.map(u => {
       const sk = Object.keys(u.skills).sort((a, b) => skillName(a).localeCompare(skillName(b)));
@@ -398,6 +398,7 @@ select.tx{appearance:auto}
         <td class="num">${u.cloth || dim('0')}</td>
         <td class="num">${u.head + u.calib || dim('0')}${u.calib ? `<span class="sub">含校准头 ${u.calib} 张</span>` : ''}</td>
         <td class="num">${u.batch || dim('0')}</td>
+        <td class="num">${u.campaign || dim('0')}</td>
         <td>${sk.length ? sk.map(id => { const s = u.skills[id]; return `<span class="sk"><b>${esc(skillName(id))}</b>打开 ${s.view} · 下载 ${s.download} · 复制口令 ${s.copy}</span>`; }).join('') : dim('—')}</td>
         <td>${ago(u.last_ts)}</td>
         <td><button class="link" data-act="adetail">明细</button></td>
@@ -416,7 +417,7 @@ select.tx{appearance:auto}
     $('#dTitle').textContent = `${u.name} · ${$('#range .on').textContent}的使用记录`;
     $('#dHead').innerHTML = '<th>时间</th><th>做了什么</th><th>清晰度 / Skill</th><th class="num">张数 / 次数</th>';
     $('#dRows').innerHTML = '<tr><td colspan="8" class="empty">加载中…</td></tr>'; $('#dNote').textContent = ''; $('#drawer').classList.add('open');
-    const T = { image: { cloth: '换衣服，出图', head: '换模特头，出图', batch: '批量换装，出图', calib: '换模特头第 1 步，出校准头' },
+    const T = { image: { cloth: '换衣服，出图', head: '换模特头，出图', batch: '批量换装，出图', calib: '换模特头第 1 步，出校准头', campaign: '白棚摄影室，出图' },
       skill: { view: '打开 Skill 详情', download: '下载 Skill', copy: '复制 Skill 口令' }, key: { ok: '自己的 Key 检测通过' } };
     try {
       const j = await api(`activity-records?range=${RANGE}&user=${encodeURIComponent(u.name)}&limit=500`);

@@ -1,0 +1,150 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="white-studio" content="source"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,"><title>白棚摄影室 · 自由摆姿</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#161719;--surface:#202123;--muted:#aaaeb3;--ink:#f2f2f1;--hot:#ff763c;--line:#353638;--ctl:#303134}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,'PingFang SC',sans-serif;font-variant-numeric:tabular-nums}
+button,select,input,textarea{font:inherit;color:inherit}button,select{border:0;cursor:pointer;background:var(--ctl);border-radius:6px;padding:8px 12px;display:inline-flex;justify-content:center;align-items:center;gap:7px;white-space:nowrap}button:hover{background:#414346}button:active{transform:scale(.98)}svg{vertical-align:middle;flex:none}button svg,header svg{width:18px;height:18px}button[aria-pressed=true],.active{background:#4c4e51;color:white}button:focus-visible{outline:2px solid var(--hot)}[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:13px;height:62px;padding:0 22px;background:var(--surface);border-bottom:1px solid var(--line)}header strong{display:flex;align-items:center;gap:10px;font-size:18px;letter-spacing:.2px}header strong svg{color:var(--hot);height:26px;width:26px}.spacer{flex:1}.muted,small{color:var(--muted)}small{font-size:12px}header .muted{font-size:13px;border-left:1px solid #535458;padding-left:16px}
+main{display:grid;grid-template-columns:clamp(234px,20%,302px) 1fr clamp(300px,24%,368px);height:calc(100dvh - 62px)}
+aside{background:var(--surface);overflow:auto;scrollbar-width:thin;scrollbar-color:#444 transparent;padding:20px;min-width:0}aside:first-child{border-right:1px solid var(--line)}aside:last-child{border-left:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}h2{font-size:15px;font-weight:600;margin:0}h3{font-size:16px;margin:0}p{margin:0}section+section{padding-top:20px;border-top:1px solid var(--line);margin-top:20px}
+#presets{margin-top:15px;display:grid;grid-template-columns:1fr 1fr;gap:13px 12px}
+#presets button,.thumb{display:block;text-align:left;padding:0;background:none;color:#cdced2;font-size:13px}#presets img,.thumb img{display:block;width:100%;object-fit:contain;background:#f5f3f2;aspect-ratio:1.04;object-position:center;border-radius:4px;margin-bottom:6px}#presets button:hover img,.thumb:hover img{filter:brightness(1.15)}
+#presets button.active{color:var(--hot)}#presets button.active img{outline:2px solid var(--hot);outline-offset:1px}#map{display:block;background:#191a1b;border-radius:6px;width:100%;margin:12px auto 8px;max-height:25vh;cursor:crosshair;touch-action:none}
+.stage{min-width:0;display:flex;flex-direction:column;min-height:0;padding:0 22px;align-items:center;background:#131416}
+.toolbar{width:100%;height:60px;flex:none;display:flex;align-items:center;gap:6px}.ghost,select{background:none;padding:7px;color:#c2c4c8}.ghost:hover,select:hover{background:#343538;color:white}select{background:var(--ctl);font-size:13px}
+#area{flex:1;min-height:0;width:100%;display:grid;place-items:center;position:relative}
+#frame{position:absolute;overflow:hidden;cursor:grab;touch-action:none}#frame:active{cursor:grabbing}canvas{width:100%;height:100%;display:block}
+#grid{position:absolute;inset:0;pointer-events:none}#grid:before,#grid:after{position:absolute;content:'';inset:0 33.33%;border-inline:1px solid #ffffff77}#grid:after{inset:33.33% 0;border:0;border-block:1px solid #ffffff77}
+.hint{color:var(--muted);font-size:12px;margin:12px 0 14px;text-align:center}
+#shoot{color:#171717;font-weight:650;background:var(--hot);font-size:15px;padding:13px 30px;gap:10px;border-radius:30px;margin-bottom:21px}#shoot:hover,.primary:hover{background:#ff915a}
+#shoot svg{height:21px;width:21px}.seg{display:flex;gap:3px;background:#17181a;padding:3px;border-radius:7px;margin:10px 0 0}
+.seg button{flex:1;padding:6px 3px;font-size:13px;background:transparent;color:#bcbfc3;border-radius:4px}.seg button.active,.seg button:hover{background:#3b3c40;color:#fff}.seg button.active{background:#4b4d51}
+#sliders{display:grid;gap:12px;margin-top:16px}label.row{font-size:13px;color:#d2d4d7}output{color:var(--ink);font-size:13px}input[type=range]{appearance:none;display:block;width:100%;height:15px;margin:6px 0 0;outline-offset:3px;cursor:pointer;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(to right,var(--hot) var(--n),#4e4f51 var(--n))}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:white;border-radius:50%;width:12px;height:12px;margin-top:-4px}
+input[type=range]::-moz-range-track{height:3px;background:#555}input[type=range]::-moz-range-progress{background:var(--hot)}
+#poses,#fruit{margin-bottom:15px}#props{display:flex;gap:8px;align-items:center;margin-top:12px}input[type=checkbox]{accent-color:var(--hot);margin:0;width:15px;height:15px}
+#live{margin-top:10px;color:#c5c7c9;font-size:13px;line-height:1.75}
+#readout{font-size:13px;color:#dbdddf}
+#review h2{font-size:18px;margin-top:20px}#words{font-size:14px;white-space:pre-line;line-height:1.83;margin:15px 0;user-select:text;color:#e2e3e5}
+.full{width:100%;margin-top:10px;padding:11px}.primary{background:var(--hot);color:#131416;font-weight:600}.note{line-height:1.7;font-size:13px;color:#bbbdc0;margin-top:12px}
+dialog{background:var(--surface);padding:24px;border:none;color:white;border-radius:12px;max-height:85dvh;width:min(640px,92vw)}dialog::backdrop{background:#070709ad}#help{width:min(475px,92vw)}#help p{margin-top:18px;color:#d1d3d5;line-height:1.75}#help b{color:white}
+#album{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.thumb img{aspect-ratio:.88;object-fit:contain;background:#171719}#count{color:#f7ac85}
+#toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:8px;background:#f6f5f3;color:#171717;z-index:7}
+@media(min-width:960px) and (max-height:820px){aside{padding:15px}#presets img{aspect-ratio:1.29}#sliders{gap:8px}section+section{margin-top:14px;padding-top:14px}#map{max-height:21vh}#shoot{margin-bottom:14px}.toolbar{height:48px}.hint{margin:8px 0 10px}}
+@media(max-width:959px){main{grid-template-columns:1fr 300px;height:auto}aside:first-child{order:3;grid-column:1/-1;display:flex;gap:20px}aside:first-child section{flex:1}aside:first-child section+section{margin:0;padding:0;border:0;max-width:230px}#presets{grid-template-columns:repeat(3,1fr)}.stage{position:sticky;top:0;height:calc(100dvh - 62px);max-height:850px;z-index:1}#map{max-height:240px}}
+@media(max-width:690px){header{height:52px;padding:0 12px;gap:6px}header .muted,#helpBtn span{display:none}header strong{font-size:16px}header button{padding:6px 9px;font-size:13px}main{display:flex;flex-direction:column}.stage{order:1;padding:0 10px;height:64dvh;min-height:395px;position:relative}.toolbar{height:45px;gap:3px}.toolbar button{padding:6px}.hint{margin:7px 0 10px;font-size:11px}#shoot{margin-bottom:13px;font-size:14px;padding:10px 23px}aside{padding:16px}aside:first-child{display:block;order:2;padding-bottom:10px}aside:first-child section+section{display:none}#presets{display:flex;overflow:auto;gap:12px;margin-top:11px;padding:3px}#presets button{min-width:82px;font-size:12px}#presets img{aspect-ratio:1.18}aside:last-child{order:3}main.review aside:first-child{order:4}main.review .stage{height:53dvh}#album{grid-template-columns:repeat(2,1fr)}}
+#mode{margin:0 12px 0 0;min-width:160px}#mode button{padding:6px 15px}#mode button.active{color:#161719;background:var(--hot);font-weight:600}
+#rig{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+.handle{position:absolute;height:30px;width:30px;margin:-15px;pointer-events:auto;background:transparent!important;padding:0;touch-action:none;cursor:grab;display:grid;place-items:center;z-index:2}
+.handle:focus-visible{outline:2px solid #222}.handle:active{cursor:grabbing}
+.handle:before{content:"";border-radius:100%;background:#fafafa;border:2px solid #323232;width:9px;height:9px;box-shadow:0 0 0 1px #ffffffbb}
+.handle.tip:before{background:#ff843f;border:2px solid white;width:12px;height:12px;box-shadow:0 0 0 1px #65341b88}
+.handle.chosen,.handle:hover{z-index:4}.handle.chosen:before,.handle:hover:before{background:var(--hot);border:2px solid white;box-shadow:0 0 0 2px #ed632a,0 0 0 7px #ff763c44;width:13px;height:13px}
+#poseLabel{position:absolute;left:12px;top:12px;background:#191a1bd9;border-radius:5px;padding:5px 10px;font-size:12px;pointer-events:none}
+#bones{width:100%;height:100%;position:absolute;inset:0}
+#posePanel{padding:0;margin:0;border:none}#posePanel button,.pick select{font-size:13px;padding:7px 10px}.hist{display:flex;gap:5px}.hist button:disabled{opacity:.38;cursor:default}#joint{flex:1;background:#37393c;color:white}#params{display:grid;gap:10px}.pick{margin:15px 0}.pair{margin:14px 0;gap:7px}.pair button{flex:1}
+.option{display:flex;align-items:center;gap:8px;color:#d5d6d8;margin:9px 0;font-size:13px}
+#storage{display:grid;gap:12px;margin-top:15px}#storage img{width:65px;height:78px;object-fit:contain;background:#f5f3f2}
+#storage .row{justify-content:flex-start}#storage .row button:first-of-type{flex:1}
+#posePanel+#modelSection{margin-top:15px;padding-top:14px}
+#posePanel[hidden]+#modelSection{margin-top:20px}#cameraSection{border:none;padding-top:0;margin-top:0}
+main.posing #liveSection{display:none}main.posing #poses{margin-bottom:11px}#restoreView{font-size:12px;margin:6px 0 0;padding:5px 8px}
+@media(max-width:1100px){#mode{min-width:126px;margin-right:0}#mode button{padding:6px 10px}#readout{font-size:12px}}
+@media(max-width:760px){#readout{display:none}#poseLabel{font-size:11px;left:5px;top:5px;padding:4px 5px}main.posing aside:first-child{order:4}main.posing #right{order:2}main.posing .stage{position:sticky;top:0;height:55dvh;min-height:335px;z-index:6}#params{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#params label{font-size:12px}#params output{font-size:11px}#params input{height:20px}#params input::-webkit-slider-thumb{width:17px;height:17px;margin-top:-7px}#posePanel .pick{margin:9px 0}#mode{min-width:136px}.handle:before{width:8px;height:8px}}
+@media(min-width:691px) and (max-width:959px){main.posing aside:first-child{order:3}main.posing .stage{height:calc(100dvh - 62px)}#params{grid-template-columns:1fr}}
+:root{color-scheme:light;--bg:#fff;--ink:#171718;--surface:white;--ctl:#f2f2f2;--hot:#d72f1d;--line:#e7e6e5;--muted:#716f6d}
+body{max-width:1540px;margin:auto;background:#fff;color:#171718}
+header{background:white;height:57px;border:0;padding:0}header strong{font-size:19px}header .muted{border-color:#ddd}
+body{padding:0 clamp(12px,3vw,44px)}button,select{color:#232321;background:#f3f3f2;border-radius:5px}button:hover,.ghost:hover,select:hover{background:#e6e6e6;color:#111}button:disabled{cursor:wait;opacity:.6}
+button.active,button[aria-pressed=true],.seg button.active,#mode button.active,.primary{color:white;background:#171717}
+.primary:hover{background:#383737;color:white}.ghost,#joint,.pick select,.seg button,#readout,.hint,#live,.note,#words,#help p,dialog p,label.row,.option{color:#535353}
+#joint{background:#f1f1f1}#help b{color:#111}#count{color:#bf2617}.seg{background:#f2f2f1}.seg button:hover{color:#222;background:#e2e2e2}.seg button.active:hover{background:#242424;color:white}
+#rail{display:flex;gap:16px;align-items:stretch;margin-bottom:14px}#sourceBtn,#strip button{border-radius:4px;display:flex;align-items:center;flex-direction:column;gap:0;padding:0;overflow:hidden;flex:1 0 92px;background:#f6f5f4;color:#1b1a1a;font-size:13px}
+#sourceBtn{flex:0 0 130px;border:1px dashed #a4a09d;justify-content:center;background:white;position:relative}#sourceBtn img{height:88px;max-width:100%;object-fit:contain}#sourceBtn b{font-size:26px;font-weight:400}#sourceBtn small{margin-top:5px;font-size:11px}
+#sourceBtn.has{border:1px solid #dedddc}#sourceBtn span{font-weight:600}#sourceBtn.over,#sourceBtn:hover{border-color:#d52d1b;background:#ffefeb}
+#strip{display:flex;gap:7px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#bbb #fff}
+#strip button img{height:88px;object-fit:contain;width:100%}#strip button span{display:block;padding:4px 0;width:100%;font-weight:500;background:#f0f0ef;text-align:center}
+#strip button:hover span{background:#ddd}#strip button.active span{background:#171717;color:white}
+#strip button.active{outline:2px solid #171717;outline-offset:-2px}
+#quick{display:flex;gap:9px;align-items:center}#clear{color:#96392d;background:#faf4f3}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(326px,32%,435px);gap:22px;height:clamp(574px,calc(100dvh - 220px),940px)}
+.stage{background:#161616;padding:0 15px;position:relative;top:0;height:100%;max-height:none;order:0;color:white;display:flex;border-radius:3px}
+.toolbar{height:49px;gap:8px}#mode{background:#2c2c2c}#mode button{color:#d1d1d1}#mode button.active{background:#fff;color:#111}
+.toolbar select,.toolbar .ghost{background:#2a2a2a;color:#eee}.toolbar .ghost[aria-pressed=true]{background:white;color:black}#readout{color:#ccc}
+#grid:before,#grid:after{border-color:#5555}
+#area{background:#161616}#frame{background:#fff}#poseLabel{color:#fff}
+#deck{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:15px;padding:10px 1px}
+#shoot{background:#da301c;width:70px;height:70px;padding:0;color:white;border:4px solid white;border-radius:50%;font-size:15px;margin:0}#shoot:hover{background:#ed4227}
+#shoot:disabled{background:#89382e;opacity:.9;font-size:13px}
+#hint{font-size:12px;line-height:1.6;color:#d0d0d0;text-align:left;margin:0;max-width:245px}
+#flow{display:flex;align-items:flex-end;flex-direction:column;gap:4px;font-size:12px;color:#e4e4e4;text-align:right}
+#flow label{display:flex;gap:6px;justify-content:flex-end;align-items:center}#flow small{color:#b8b8b8;max-width:200px;font-size:11px}
+aside#right{order:1;padding:0 6px 14px 0;border:0;overflow-y:auto;scrollbar-color:#c6c6c6 transparent;scrollbar-width:thin}
+#right section{margin-top:13px;padding-top:13px}#right #mapSection,#right #posePanel,#right #cameraSection{margin:0;padding:0;border:0}
+#map{max-height:none;background:#dbe3e4;margin:0 0 6px;border-radius:4px;height:clamp(132px,20vh,250px);width:100%}
+#presets{grid-template-columns:repeat(3,minmax(0,1fr));display:grid;margin:10px 0 14px;gap:6px;overflow:visible;padding:0}
+#presets button{color:#262626;background:#f4f4f4;align-items:center;border-radius:4px;text-align:center;font-size:13px;min-width:0;height:33px}
+#presets button:hover{background:#e6e6e4}#presets button.active{background:#171717;color:white}
+#sliders{gap:6px;margin-top:12px}#sliders>div,#turn>div{display:grid;grid-template-columns:1fr 62px;align-items:center;height:25px;position:relative;gap:8px}
+#sliders label,#turn label{display:contents}#sliders input,#turn input{position:absolute;left:90px;width:calc(100% - 160px);margin:0}
+output{text-align:right}input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,#222 var(--n),#d4d4d4 var(--n))}
+input[type=range]::-webkit-slider-thumb{background:#191919;width:14px;height:14px;margin-top:-5px}
+#modelSection h2,#poses{display:none}#modelSection{border:0!important;padding:0!important;margin:6px 0 0!important}
+#liveSection{display:none}#lightTip{color:#686767;font-size:12px}
+dialog{background:white;color:#1c1a1a}#toast{background:#272727;color:white;pointer-events:none}.thumb{color:#111}.thumb img{background:#f1f1f1}
+#samples{padding:20px 0 30px;margin:0;border:none}#samples h2{font-size:18px}
+#samplebar{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.sample{width:155px;padding:0;display:block;overflow:hidden;text-align:left;background:#f6f5f4}.sample img{width:100%;height:152px;object-fit:contain;background:#eeedec;display:block}.sample span{display:block;padding:9px;font-size:12px}
+#empty{color:#797875}#displayPhoto{display:block;max-width:100%;max-height:66vh;margin:13px auto;object-fit:contain}
+#result{width:min(850px,95vw)}#result .row{flex-wrap:wrap}#fileInfo{font-size:12px;color:#777;margin:10px 0}
+#review h2{margin-top:10px}#words{font-size:13px}
+#status{font-size:12px;color:#666}#resultStatus{color:#b02818;font-size:13px}
+#area.busy:after{content:'正在生成成片…';position:absolute;bottom:16px;font-size:13px;color:white;background:#191919df;border-radius:5px;padding:8px 14px;pointer-events:none}
+@media(max-width:980px){#hint{font-size:11px}#strip button{flex-basis:84px}main{gap:14px}#readout{display:none}#sourceBtn{flex-basis:106px}#deck{gap:8px}#flow small{font-size:10px}}
+@media(max-width:760px){
+header{padding:0;height:51px}header strong{font-size:16px}header .muted,#helpBtn span,#status{display:none}
+main{display:flex;flex-direction:column;height:auto;gap:14px}.stage,main.posing .stage,main.review .stage{order:0;position:sticky;top:0;z-index:6;padding:0 8px;height:54dvh;min-height:350px;max-height:none}
+aside#right,main.posing #right{order:1;overflow:visible;padding:0}
+#rail{gap:9px;margin-bottom:10px}#strip button span{padding:3px 0}#sourceBtn,#strip button{font-size:12px;flex:0 0 76px}#sourceBtn img,#strip button img{height:65px}#sourceBtn small{display:none}#shoot{width:56px;height:56px;font-size:14px;border-width:3px}#hint{font-size:10px}#flow{font-size:11px}#deck{padding:7px 0}#flow small{font-size:10px}#map{height:154px}#samples{margin-top:4px}
+#params{grid-template-columns:repeat(2,minmax(0,1fr))}#helpBtn{padding-inline:4px}#gallery{padding-inline:6px}#quick{gap:4px}#clear{font-size:11px;padding:5px}#mode{min-width:116px}#mode button{padding-inline:7px}
+}
+/* 接进网站时加的两个按钮：返回、点状态文字打开设置 */
+#home{padding:7px 12px 7px 5px;margin-left:-5px;gap:2px;font-size:14px;color:#171718}#status{padding:6px 8px}#status:disabled{opacity:1;cursor:default;background:none}
+@media(max-width:760px){#home{padding:6px 2px;margin-left:-6px}#home span{display:none}}
+</style>
+<body data-ui>
+<header><button id="home" class="ghost" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg><span>返回</span></button><strong><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none"><circle cx="12" cy="12" r="10"/><path d="m15 2.5-6 10.4m12.9-3.3H10m9.4 9.1-6-10.4m-4.5 13.2 6-10.4M2.2 14.5H14M4.5 5.3l6 10.4"/></svg>白棚摄影室</strong><span class="muted">3D 取景</span><div class="spacer"></div><div id="quick"><button id="status" class="ghost" title="打开设置"></button><button id="clear" hidden>移除底图</button></div><button id="helpBtn" class="ghost" aria-label="使用说明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2M12 16v2"/></svg><span>使用说明</span></button><button id="gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="3" width="15" height="15" rx="2"/><path d="M2 6v13q0 3 3 3h13M6 15l5-5 4 4 2-2 4 4"/><circle cx="16" cy="7" r="1"/></svg>已拍镜头 <b id="count">0</b></button></header>
+<div id="rail"><input type="file" accept="image/png,image/jpeg,image/webp" hidden id="file"><button id="sourceBtn"><img hidden id="sourceImage"><b id="plus">＋</b><span id="uploadText">上传底图</span><small id="uploadSub">或拖放到这里</small></button><div id="strip"></div></div>
+<main>
+<div class="stage"><div class="toolbar"><div id="mode" class="seg"><button id="shootMode">取景</button><button id="poseMode">摆姿</button></div><span id="readout"></span><div class="spacer"></div><select id="ratio" aria-label="画幅"></select><button id="gridBtn" class="ghost" title="三分线" aria-label="三分线" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><rect x="2.5" y="2.5" width="19" height="19" rx="2"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/></svg></button><button id="reset" class="ghost" title="重置当前预设与姿势" aria-label="重置当前预设与姿势"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 4v6h6M3.6 10a8.5 8.5 0 1 1 1.2 7"/></svg></button></div>
+<div id="area"><div id="frame"><div id="grid" hidden></div><div id="rig" hidden><svg id="bones"></svg><span id="poseLabel"></span></div></div></div>
+<div id="deck"><div class="hint" id="hint"></div><button id="shoot">拍摄</button><div id="flow"><label><input id="ai" type="checkbox" checked>直接生成成片</label><small id="policy">拍摄时发送两张图至 Gemini，可能计费</small></div></div></div>
+<aside id="right"><div id="controls">
+<section id="cameraSection"><div id="mapSection"><svg id="map" viewBox="0 0 340 154" aria-label="相机和灯光俯视图"></svg><div class="row"><small id="lightTip">拖动红色相机或白色主灯</small><small id="lamp"></small></div></div><section><h2>机位预设</h2><div id="presets"></div></section><div class="row"><h2>相机</h2><small>全画幅等效</small></div><div id="lenses" class="seg"></div><div id="sliders"></div></section>
+<section id="posePanel" hidden>
+<div class="row"><h2>自由摆姿</h2><div class="hist"><button id="undo" title="撤销姿势 ⌘Z">撤销</button><button id="redo" title="重做姿势 ⇧⌘Z">重做</button></div></div>
+<div class="row pick"><select id="joint" aria-label="编辑关节"></select><button id="oneReset">复位关节</button></div>
+<div id="params"></div>
+<div class="row pair"><button id="flip">左右镜像</button><button id="poseReset">重置姿势</button></div>
+<label class="option" hidden><input id="pants" type="checkbox" checked>长裤</label>
+<label hidden><input id="hold" type="checkbox" checked></label>
+<div class="row pair"><button id="stash">收藏姿势</button><button id="saved">姿势库</button></div>
+</section>
+<section id="modelSection"><h2>模特动作</h2><div id="poses" class="seg"></div><div id="turn"></div></section>
+<section id="liveSection"><h2>当前构图</h2><p id="live"></p></section>
+</div>
+<div id="review" hidden><button id="back" class="ghost">← 继续调整</button><h2 id="shotName"></h2><p class="note">图一决定模特与服装，图二提供动作、机位和裁切。</p><div id="variants" class="seg"></div><button class="primary full" id="copy">复制提示词</button><button class="full" id="save">下载构图图 PNG</button><p id="words"></p><button class="full" id="text">下载三版提示词 TXT</button></div>
+</aside></main>
+<div id="samples"><div class="row"><h2>样片</h2><span id="resultStatus"></span><button id="exportAll" hidden>导出整组提示词</button></div><div id="samplebar"><span id="empty">上传人物底图，选好动作和机位后，点「拍摄」。</span></div></div>
+<dialog id="result"><div class="row"><h2 id="resultTitle"></h2><button class="close">关闭</button></div><img id="displayPhoto"><div class="row"><button id="dlPhoto" class="primary">下载成片</button><button id="viewGuide">查看构图和提示词</button></div><div id="fileInfo"></div></dialog>
+<dialog id="help"><div class="row"><h3>用一张主视觉扩展一组照片</h3><button class="close">关闭</button></div>
+<p><b>上传底图。</b> 选择或拖入 JPG、PNG、WebP，也可直接粘贴图片。图片保留在本页，连续拍摄会沿用当前底图，点缩略图可替换。</p>
+<p><b>取景与摆姿。</b> 先从顶部选动作。拖动白模旁的空白处环绕，滚轮推拉。切到「摆姿」，拖动手腕、脚踝和其他关节，可在右侧微调、镜像、收藏。关节的左右按模特自身区分。回到「取景」，拖动俯视图的相机和主灯。换机位时保留姿势。极端动作可能穿模。</p>
+<p><b>拍摄。</b> 勾选「直接生成成片」时，每按一次快门，会将底图、白模构图和提示词从浏览器发送到 Google Gemini，使用你在「设置」里填的 API Key，按张计费。生成后自动存进「我的作品」。只想预览时取消勾选，不花钱，可单独导出构图与提示词。</p>
+<p>底图与样片列表只在本次页面保留，刷新前请保存。存进「我的作品」的成片不会随刷新清除。</p></dialog>
+<dialog id="library"><div class="row"><h3>已拍镜头</h3><button class="close">关闭</button></div><p class="note">点击镜头可回看或继续调整。刷新或关闭页面前请保存需要的内容。</p><div id="album"></div><button id="all" class="full">导出整组提示词 TXT</button></dialog>
+<dialog id="posesDlg"><div class="row"><h3>我的姿势</h3><button class="close">关闭</button></div><p class="note">在当前浏览器中收藏，应用时保留现在的机位。</p><div id="storage"></div></dialog><div id="toast" hidden role="status"></div><script>/* bundle */</script>
+</body></html>

@@ -165,4 +165,21 @@ select{border-radius:9px}
   header.top{grid-template-columns:1fr auto;gap:6px;padding:6px 0}
   .steps{justify-self:center}
   .lib{top:8px;right:8px;bottom:8px;width:min(320px,calc(100% - 16px))}
+  /* 点开作品时让画板直接占据首屏，返回后恢复原来的向导。 */
+  .app:has(#gallery:not([hidden])){height:100dvh;grid-template-rows:auto minmax(0,1fr)}
+  .app:has(#gallery:not([hidden])) :is(.wiz,.steps){display:none}
+}
+@media(max-width:600px){
+  header.top{grid-template-columns:1fr}
+  .brand{flex-wrap:nowrap;justify-content:space-between;gap:4px}
+  .brand-home{padding-right:4px;gap:5px}
+  .tright{justify-content:space-around}
+  .tright .btn{padding-inline:8px}
+  .steps{grid-row:3}
+  #gallery .bhead{gap:8px}
+  #gallery .bhead :is(h3,#galN,.sp,#galClose){order:-1}
+  #gallery .bhead select{flex:0 0 calc(50% - 4px)}
+}
+@media(max-width:760px) and (max-height:500px){
+  #gallery .bhead{position:static}
 }

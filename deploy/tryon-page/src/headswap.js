@@ -20,6 +20,7 @@ const HEAD_ROLE_ORDER = ['front', 'side', 'style'];
 
 const HS = {
   scope: 'full',       // 'full' 换整个头（脸+发型） | 'face' 仅换脸（保留原发型）
+  clothRatio: '0.75',  // 记住换衣服模式的画面比例，切回换衣服时还原
   autoCropRef: true,   // 自动按头肩中近景比例适配参考图（全身照裁头肩，大头特写柔和留白）
   twoStep: false,      // 可选：先校准角度生成同角度新头，确认后再无缝上身
   shrinkBoost: 0,      // 一键「头偏大？收小重抽」纠偏档位（0 常规 | 1 轻度收小 | 2 强力收小）
@@ -52,7 +53,7 @@ function roleFromNameMode(n) {
 function headDefaultParts() {
   return HS.scope === 'face'
     ? ['Face', 'Sunglasses']
-    : ['Face', 'Sunglasses', 'Hair', 'Hat'];
+    : ['Face', 'Sunglasses', 'Hair'];
 }
 
 // ---------- 纯本地头肩几何分析与颈部自动截断 ----------
@@ -361,7 +362,8 @@ function calcHeadRect(b) {
   const cx = (bx0 + bx1) / 2;
   // 垂直定位偏向保持顶部留白，避免比例扩高时全往上跑或全往下掉
   const topAnchor = by0;
-  const r = +$('#selRatio').value;
+  // 换头区域固定采用头肩 1:1 比例，不受换衣服模式画面比例设置影响
+  const r = 1;
   if (r) {
     if (w / h < r) w = h * r;
     else h = w / r;
@@ -819,10 +821,15 @@ function setWorkMode(mode) {
   }
   S.workMode = mode;
   segSet('workmode', mode);
-  // 换头构图（宽双肩+飘发+头到胸口）天然接近 1:1；换衣（长身服装）默认 3:4
+  // 换头构图（宽双肩+飘发+头到胸口）固定 1:1；切回换衣时还原之前的换衣比例（默认 3:4）
   const ratioEl = $('#selRatio');
   if (ratioEl) {
-    ratioEl.value = mode === 'head' ? '1' : '0.75';
+    if (mode === 'head') {
+      HS.clothRatio = ratioEl.value || '0.75';
+      ratioEl.value = '1';
+    } else {
+      ratioEl.value = HS.clothRatio || '0.75';
+    }
     ratioChips();
   }
   if (mode === 'head' && S.multi) {
@@ -859,7 +866,6 @@ function applyModeTexts() {
   $('#libTitle').textContent = head ? '我的模特头' : '我的衣服';
   $('#libMulti').hidden = head;
   $('#libDropTitle').textContent = head ? '拖到这里 = 新建一个模特头' : '拖到这里 = 新建一件衣服';
-  $('#libDropSub').textContent = head ? '同一个模特可放正脸+侧脸多张图；拖到下方已有模特上 = 加参考图' : '同一件衣服的几张图请一起拖进来；拖到下面某件衣服上 = 给它加图';
 
   $('#step2Title').textContent = head ? '选一个目标模特头' : '选一件衣服';
   $('#step2Lead').textContent = head ? '在右边“我的模特头”里点一位模特。还没有？把模特人像拖进右边即可。' : '在右边“我的衣服”里点一件。还没有衣服？把衣服图片或整个文件夹拖进右边。';
@@ -868,22 +874,21 @@ function applyModeTexts() {
     : '每件衣服最好有三张图：<b>白底图</b>（看款式）、<b>细节图</b>（看面料）、<b>fitting 图</b>（看上身效果）。只有一张白底图也能用。';
 
   $('#step3Title').textContent = head ? (faceOnly ? '确认要替换的脸部区域' : '确认要替换的头部区域') : '确认要换的区域';
-  $('#step3Lead').innerHTML = head
-    ? (faceOnly
-      ? '照片上<b style="color:var(--blue)">蓝色</b>是要替换的脸（已自动截断胸口并避开原头发），白色框带出双肩比例作参照。'
-      : '照片上<b style="color:var(--blue)">蓝色</b>是要换掉的头（已自动避开胸口与吊带），白色框精准框住头肩比例防大头。')
-    : '照片上<b style="color:var(--blue)">蓝色</b>的部分会被换成新衣服。';
-  $('#step3PartsCap').textContent = head ? '要替换的头部部位（已自动选好）' : '要换掉的部位（已按衣服类型自动选好）';
-  $('#step3Hint').innerHTML = head
-    ? '换头时白色框建议包住<b>头顶、完整双肩到胸口上沿</b>（不要拉到腰部，否则脸太小容易变大头）；第 5 步会自动锁死实拍衣服。'
-    : '不准确？用照片下方的<b>画笔</b>涂上漏掉的地方，用<b>橡皮</b>擦掉多余的地方。蓝色不用很精确，大致盖住就行。';
+  $('#step3Lead').hidden = !head;
+  if (head) {
+    $('#step3Lead').innerHTML = faceOnly
+      ? '照片上<b style="color:var(--blue)">蓝色</b>是要替换的脸，如有偏差可用画布下方画笔微调。'
+      : '照片上<b style="color:var(--blue)">蓝色</b>是要换掉的头，如有偏差可用画布下方画笔微调。';
+  }
+  $('#step3Hint').innerHTML = '不准确？用照片下方的<b>画笔</b>涂上漏掉的地方，用<b>橡皮</b>擦掉多余的地方。';
+  // 换头模式默认脸+发型、头肩比例固定，隐藏第 3 步部位选项、提示与画面比例整块区域以降低心智消耗
+  $('#step3PartsCard').hidden = head;
+  $('#step3Hint').hidden = head;
+  $('#step3RatioCard').hidden = head;
 
   $('#step4Title').textContent = head ? (faceOnly ? 'AI 换脸（保留原发型）' : 'AI 换头') : 'AI 试穿';
-  $('#step4Lead').textContent = head
-    ? (faceOnly
-      ? '已自动保护原图头发、背景与衣服，仅在原发际线内无缝替换面部五官与脸型。'
-      : '已按真实裸脸与双肩比例自动锚定防大头；若参考头角度差很大，可开启下方「先校准角度」分两步精修。')
-    : '点一下按钮，AI 会自动分析衣服、生成试穿效果，并贴回你的照片。';
+  $('#step4Lead').hidden = head;
+  $('#step4Lead').textContent = '点一下按钮，AI 会自动分析衣服、生成试穿效果，并贴回你的照片。';
   $('#btnOther').textContent = head ? '换个模特头' : '换件衣服';
   $('#galCloth').setAttribute('aria-label', head ? '按素材筛选' : '按衣服筛选');
   const prEl = $('#prompt');

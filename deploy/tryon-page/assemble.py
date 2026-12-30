@@ -12,9 +12,12 @@
   - src/retouch.js     第 5 步自动回擦保护引擎 + 高性能局部脏区手动修边画笔
   - src/headswap.js    换头模式、模特头库、本地大头特写提取、换头提示词与两步角度校准
   - src/theme.css      工作台的苹果风格外观和动效（只管样子，不改结构和功能）
-  - src/home.html / home.css / home.js   首页（大标题、分类、示例卡片、两排 Skill）和“首页 ⇄ 工作台”的切换
+  - src/home.html / home.css / home.js   首页（大标题、分类、示例卡片、创作工具）和“首页 ⇄ 工作台”的切换
      首页用的示例图在 samples/demo/，由 make-demo-assets.py 生成
-  - skills/index.json  首页两排 Skill 的清单：检查格式后原样嵌进页面（占位符 __SKILLS_JSON__，在 src/home.js 里）；
+  - src/studio、fidelity、lookbook、sku-import 的 JS/CSS  创作与导入
+  - src/white-studio.js / white-studio.css   白棚摄影室的外壳：开关、用学员的 Key 拍摄、成片存进作品。白棚本身是甲方做的网页，
+     源码在 white-studio/，用 white-studio/build.cjs 打包成 samples/white-studio/index.html，点开才下载，不拼进主页面
+  - skills/index.json  首页创作工具清单：检查格式后原样嵌进页面（占位符 __SKILLS_JSON__，在 src/home.js 里）；
      清单里每个 Skill 的压缩包要在 skills/files/ 里（由 make-skill-assets.py 生成），缺了就不让拼装
   - guide/guide.html + guide/img/*   上手教程：把图片嵌进网页，成为一个不带附件的单文件，
      既放在网站上（/tryon/guide.html），也能直接发给学员双击打开
@@ -32,10 +35,11 @@ SRC_DIR = os.path.join(HERE, 'src')
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'enhanced.html')
 GUIDE_OUT = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'guide.html')
 
-SKILL_GROUPS = ('tool', 'layout')              # 首页的两排：工具 Skill、排版 Skill（src/home.html 里的 data-skrow）
-SKILL_COVERS = ('gallery', 'editorial', 'film')  # src/home.js 里 SK_ART 现成的三种封面
+SKILL_GROUPS = ('tool', 'layout')              # 首页两组：试衣准备、成片创作
+SKILL_COVERS = ('gallery', 'editorial', 'film', 'lookbook', 'fidelity', 'sku')  # src/home.js 里 SK_ART 现成的六种封面
 SKILL_ID = re.compile(r'[a-z0-9][a-z0-9-]{0,47}')            # 也是上报统计时的编号，后台只收这种写法（server.py 的 ITEM_RE）
 SKILL_FILE = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,63}')
+WHITE_SRC = ('index.html', 'app.js', 'host.js', 'scene.js', 'rig.js', 'prompt.js', 'presets.js')   # 和 white-studio/build.cjs 里的顺序一致
 SKILL_PATH = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*\.(?:webp|jpg|jpeg|png)')
 
 
@@ -109,6 +113,10 @@ def skills_json():
         for key in ('name', 'tagline', 'intro', 'use'):
             item[key] = text(s, key)
         item['hint'] = text(s, 'hint', need=False)
+        item['summary'] = text(s, 'summary', need=False) or item['tagline']
+        item['order'] = s.get('order', 99)
+        if type(item['order']) is not int:
+            bad(sid, 'order 应为整数')
         for key in ('tags', 'outputs', 'needs', 'examples'):
             item[key] = texts(s, key)
         if s.get('image'):
@@ -157,6 +165,19 @@ def image_size(data, name):
     sys.exit(f'教程图片 {name} 不是能识别的 JPEG / PNG')
 
 
+def check_white_studio():
+    """白棚摄影室是单独打包的网页：确认成品在，而且是用现在的源码打的包。"""
+    want = hashlib.sha256()
+    for name in WHITE_SRC:
+        want.update(f'{name}\0{read_utf8(os.path.join(HERE, "white-studio", name))}\0'.encode('utf-8'))
+    out_dir = os.path.join(HERE, 'samples', 'white-studio')
+    for name in ('index.html', 'card-pose.webp', 'card-photo.webp'):
+        if not os.path.isfile(os.path.join(out_dir, name)):
+            sys.exit(f'缺少 samples/white-studio/{name}（网页用 node white-studio/build.cjs 打包，办法写在那个文件开头）')
+    if f'name="white-studio" content="{want.hexdigest()}"' not in read_utf8(os.path.join(out_dir, 'index.html')):
+        sys.exit('white-studio/ 的源码改过，还没重新打包：跑 node white-studio/build.cjs <装好依赖的文件夹>')
+
+
 def build_guide():
     """guide/guide.html 里的 <img src="img/…"> 换成嵌在网页里的图片，并写上真实宽高。"""
     gdir = os.path.join(HERE, 'guide')
@@ -194,6 +215,14 @@ def build_guide():
 def main():
     hf_dir = vendor_model_dir()
     sk_json, sk_count = skills_json()
+    for template in ('fidelity', 'casting'):
+        file = os.path.join(HERE, 'skills', 'files', 'studio', template + '.txt')
+        if not os.path.isfile(file) or not read_utf8(file).strip():
+            sys.exit(f'缺少私有模板 {template}.txt，请先按 README 准备创作素材')
+    check_white_studio()
+    modules = ('studio', 'fidelity', 'lookbook', 'sku-import', 'white-studio')
+    studio_js = '\n'.join(read_utf8(os.path.join(SRC_DIR, name + '.js')) for name in modules)
+    studio_css = '\n'.join(read_utf8(os.path.join(SRC_DIR, name + '.css')) for name in modules)
     base = read_utf8(os.path.join(SRC_DIR, 'base.html'))
     css = read_utf8(os.path.join(SRC_DIR, 'features.css'))
     retouch_js = read_utf8(os.path.join(SRC_DIR, 'retouch.js'))
@@ -213,6 +242,8 @@ def main():
         ('/* __HOME_CSS__ */', home_css),
         ('<!-- __HOME_HTML__ -->', home_html),
         ('// __HOME_JS__', home_js),
+        ('/* __STUDIO_CSS__ */', studio_css),
+        ('// __STUDIO_JS__', studio_js),
         ('__SKILLS_JSON__', sk_json),
     ]
     html = base
@@ -222,7 +253,7 @@ def main():
             sys.exit(f'拼装占位符数量异常：{marker} 应出现 1 次，实际 {cnt} 次')
         html = html.replace(marker, content)
 
-    for leftover in ('__HF_DIR__', '__FEATURES_CSS__', '__RETOUCH_JS__', '__HEADSWAP_JS__', '__THEME_CSS__', '__HOME_CSS__', '__HOME_HTML__', '__HOME_JS__', '__SKILLS_JSON__'):
+    for leftover in ('__HF_DIR__', '__FEATURES_CSS__', '__RETOUCH_JS__', '__HEADSWAP_JS__', '__THEME_CSS__', '__HOME_CSS__', '__HOME_HTML__', '__HOME_JS__', '__STUDIO_JS__', '__STUDIO_CSS__', '__SKILLS_JSON__'):
         if leftover in html:
             sys.exit(f'输出里存在未替换的占位符：{leftover}')
 
@@ -236,8 +267,13 @@ def main():
         'id="home"',
         'id="rowHot"',
         'id="btnHome"',
-        'id="rowSkTool"',
-        'id="rowSkLayout"',
+        'id="studioRow"',
+        'id="studioGroups"',
+        'id="skmRun"',
+        'id="lbFilm"',
+        'id="lbWhite"',
+        'data-act="white"',
+        'window.WhiteStudioHost',
         'id="skm"',
         'href="guide.html"',
         "'/tryon/gapi/tally'",
